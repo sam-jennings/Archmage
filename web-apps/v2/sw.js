@@ -6,7 +6,9 @@
 // only to force-drop old caches (e.g. after renaming files).
 //
 // tools/check-rules-data.mjs verifies that every file here exists and that every page,
-// script, style and the ACTIVE rules file is listed.
+// script, style and the ACTIVE rules file is listed. The Studio expansion pages
+// (studio/expansions/, studio.css, studio.js) are left out on purpose: they are designer
+// notes and need a connection.
 
 const VERSION = '2026-11-16.1';
 const CACHE = 'arcane-drought-v2-' + VERSION;
