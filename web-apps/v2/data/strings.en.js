@@ -27,6 +27,8 @@ export const STRINGS = {
   counters: ['{n} counter', '{n} counters'],
   cards: ['{n} card', '{n} cards'],
 
+  fan: { caption: 'Five cards, one spell: a Transfiguration', alt: 'Five game cards fanned out: Aether 5, Radiance 6, Void 7, Flux 8 and a wild' },
+
   effect: {
     draw: ['Draw {n} extra component from the Source.', 'Draw {n} extra components from the Source.'],
     trade: 'Discard {discard} from hand, take {take} from the Array.',
@@ -50,7 +52,7 @@ export const STRINGS = {
     },
     trials: 'Ascension Trials companion',
     board: 'The board (A3 print file)',
-    energies: 'The energies and the wild',
+    start: 'Learn in five minutes',
   },
 
   play: {

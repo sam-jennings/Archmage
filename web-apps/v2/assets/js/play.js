@@ -5,7 +5,7 @@ import './app.js';
 import {
   h, t, clear, rich, store, url, rulesUrl, symbolUrl, chips, callout, getGroup, onGroup, setGroup, segmented,
   spellTile, turnSteps, scoreTable, ladderTable, setupSteps, reminders, learningActions, whyNoCasting, variantNotes,
-  scoreCalculator, energyLegend, explainerMount, effectLine, energy, cardName, RULES, groupById, points,
+  scoreCalculator, energyLegend, explainerMount, effectLine, miniCards, icon, energy, cardName, RULES, groupById, points,
 } from './ui.js';
 import { deckProfile } from '../../data/current.js';
 import { findSpells, wholeHandSpell, groupByKind, validateHand, canAdd, WILD } from './hand-checker.js';
@@ -113,6 +113,7 @@ function viewCheck() {
     energyButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.e === selected)));
     wildLabel.textContent = t(C + 'wildCount', { n: wildCount(), max: deck.wilds });
     wildButton.disabled = wildCount() >= deck.wilds;
+    pad.dataset.e = selected;
     pad.setAttribute('aria-label', t(C + 'pickValue', { energy: energy(selected).name }));
     keys.forEach((key, i) => {
       const v = deck.minValue + i;
@@ -149,7 +150,7 @@ function viewSpells() {
     h('div', null, RULES.spellOrder.map((kind) => spellTile(kind, getGroup()))),
     h('details', { class: 'ax-disc', id: 'wilds', style: 'margin-top:8px' },
       h('summary', null,
-        h('span', { class: 'ax-spell-pattern', 'aria-hidden': 'true' }, RULES.wild.glyph),
+        miniCards([{ e: 'wild' }]),
         h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, t('play.spells.wilds')), h('span', { class: 'ax-disc-sub' }, t('play.spells.wildsSub')))),
       h('div', { class: 'ax-disc-body' },
         h('ul', null, W.lines.map((line) => h('li', null, rich(line)))),
@@ -271,7 +272,7 @@ function route(focus) {
   const tab = tabFor(raw);
   const view = raw === 'drought' ? () => viewTurn('drought') : VIEWS[tab];
   clear(main).append(h('div', { class: 'ax-view', id: 'view-' + tab }, view()));
-  clear(tabsNav).append(...TABS.map((key) => h('a', { href: '#' + key, 'aria-current': key === tab ? 'true' : null }, t('play.tabs.' + key))));
+  clear(tabsNav).append(...TABS.map((key) => h('a', { href: '#' + key, 'aria-current': key === tab ? 'true' : null }, icon(key), t('play.tabs.' + key))));
   // A deep link to something inside a view (#counters, #unlearn, #wilds…): open and show it.
   const inner = raw !== tab && raw !== 'drought' ? document.getElementById(raw) : null;
   if (inner) {

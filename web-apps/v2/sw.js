@@ -10,7 +10,7 @@
 // (studio/expansions/, studio.css, studio.js) are left out on purpose: they are designer
 // notes and need a connection.
 
-const VERSION = '2026-11-16.1';
+const VERSION = '2026-12-21.1';
 const CACHE = 'arcane-drought-v2-' + VERSION;
 
 const PRECACHE = [
@@ -69,6 +69,11 @@ const PRECACHE = [
   'assets/fonts/cinzel-var.woff2',
   'assets/fonts/cormorant-garamond-var.woff2',
   'assets/fonts/cormorant-garamond-italic-var.woff2',
+  'assets/art/card-aether-05.webp',
+  'assets/art/card-radiance-06.webp',
+  'assets/art/card-void-07.webp',
+  'assets/art/card-flux-08.webp',
+  'assets/art/card-wild.webp',
   '../../art/energy-symbols-export/symbol_radiance_icon.svg',
   '../../art/energy-symbols-export/symbol_void_icon.svg',
   '../../art/energy-symbols-export/symbol_flux_icon.svg',

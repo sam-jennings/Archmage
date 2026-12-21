@@ -37,13 +37,15 @@
     max-width: 38rem;
     margin: 0 auto;
   }
-  .energy-strip {
-    display: flex;
-    justify-content: center;
-    gap: 1.4rem;
-    margin-top: 1.6rem;
-  }
-  .energy-strip img { width: 40px; height: 40px; object-fit: contain; opacity: 0.92; }
+  /* The game's own cards, fanned (small copies of card-design/export-screentop/cards/). */
+  .fan { position: relative; isolation: isolate; display: flex; justify-content: center; max-width: 27rem; margin: 0 auto 1.6rem; padding: 1.2rem 0 2.2rem; }
+  .fan::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; height: 116%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); border: 1px solid var(--ax-gold-line); background: radial-gradient(circle, var(--ax-violet-line), transparent 68%); opacity: 0.5; }
+  .fan img { width: 25.5%; height: auto; border-radius: 7% / 5%; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12); transform: translateY(var(--drop, 0%)) rotate(var(--turn, 0deg)); }
+  .fan img + img { margin-left: -9%; }
+  .fan img:nth-child(1) { --turn: -16deg; --drop: 11%; }
+  .fan img:nth-child(2) { --turn: -8deg; --drop: 3%; }
+  .fan img:nth-child(4) { --turn: 8deg; --drop: 3%; }
+  .fan img:nth-child(5) { --turn: 16deg; --drop: 11%; }
 
   .jump {
     display: flex;
@@ -200,16 +202,16 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">A Wizards' Contest · 2–7 Players</p>
+    <div class="fan" role="img" aria-label="Five game cards fanned out: Aether 5, Radiance 6, Void 7, Flux 8 and a wild">
+      <img src="web-apps/v2/assets/art/card-aether-05.webp" alt="" width="400" height="568"/>
+      <img src="web-apps/v2/assets/art/card-radiance-06.webp" alt="" width="400" height="568"/>
+      <img src="web-apps/v2/assets/art/card-void-07.webp" alt="" width="400" height="568"/>
+      <img src="web-apps/v2/assets/art/card-flux-08.webp" alt="" width="400" height="568"/>
+      <img src="web-apps/v2/assets/art/card-wild.webp" alt="" width="400" height="568"/>
+    </div>
+    <p class="eyebrow">A Wizards' Contest · 2–6 Players</p>
     <h1>Archmage <span style="color:var(--ax-violet)" aria-hidden="true">·</span> Ascension</h1>
     <p class="tagline">Draw magical components from the depleting Source and arrange them into spells in your Spellbook. When the Drought ends, the wizard with the most refined Spellbook ascends.</p>
-    <div class="energy-strip" role="img" aria-label="The four energies and the wild: Radiance, Void, Flux, Aether, Wild">
-      <img src="art/energy-symbols-export/symbol_radiance.svg" alt="" title="Radiance"/>
-      <img src="art/energy-symbols-export/symbol_void.svg" alt="" title="Void"/>
-      <img src="art/energy-symbols-export/symbol_flux.svg" alt="" title="Flux"/>
-      <img src="art/energy-symbols-export/symbol_aether.svg" alt="" title="Aether"/>
-      <img src="art/energy-symbols-export/symbol_wild.svg" alt="" title="Wild"/>
-    </div>
     <nav aria-label="Sections on this page">
       <ul class="jump">
         <li><a href="#start">Start here</a></li>
@@ -224,7 +226,7 @@
 
   <section id="start" aria-labelledby="start-title">
     <h2 class="section-title" id="start-title">Start here</h2>
-    <p class="section-note">New to the game? A competitive card game for 2–7 players, 30–60 minutes: build spells from four energies while the shared Source runs dry. The player site below uses the game's new title, <em>Arcane Drought</em>. Current rules: v3.3.</p>
+    <p class="section-note">New to the game? A competitive card game for 2–6 players, 30–60 minutes: build spells from four energies while the shared Source runs dry. The player site below uses the game's new title, <em>Arcane Drought</em>. Current rules: v3.3.</p>
     <div class="grid">
       <a class="card primary" href="web-apps/v2/learn/index.html">
         <span class="tag current">Current · v3.3</span>

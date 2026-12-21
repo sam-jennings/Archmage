@@ -77,3 +77,12 @@ rule links back to the table view.
 
 Interactive explainers (Prompt 2), Trials rebuild (Prompt 3), expansions hub (Prompt 4),
 French strings (the table exists; nothing is translated), any change outside `web-apps/v2/`.
+
+## Visual refresh (2026-12-21)
+
+Sam asked for a more visually appealing site. The structure, rules text and calm rules above stand.
+What changed: the game's own cards (`assets/art/`, small copies of `card-design/export-screentop/cards/`)
+lead the landing, the first Learn step and the repo's front page; components are drawn as small cards;
+each spell shows its pattern with three mini-cards from its own example; values in hand light up in their
+energy; the Play tabs have icons; pages have a soft background glow (`--ax-ambient`). If the card design
+changes, re-export those five images.
