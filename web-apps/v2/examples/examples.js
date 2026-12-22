@@ -11,13 +11,17 @@ const fillIn = (text, vars) => text.replace(/\{(\w+)\}/g, (m, key) => (key in va
 const art = (name) => url('assets/art/table/' + name + '.webp');
 
 // ── Cards and zones ─────────────────────────────────────────────────────────────────
-/** One of the game's own cards, with its value and symbol enlarged so they read when small. */
-function face(c, glow) {
+/** One of the game's own cards, redrawn to read when small: a large value in the corner, and
+ *  the card's central art below it. A card covered by the next one shows only its left strip,
+ *  so there the symbol goes under the value instead of the art. Never both. */
+function face(c, glow, covered) {
   const wildAs = c.as ? ' ' + fillIn(Z.wildAs, { v: c.as.v }) : '';
   return h('span', { class: 'pl-card', role: 'img', 'aria-label': cardName(c) + wildAs, dataset: { e: c.e, glow: glow.some((g) => same(g, c)) ? '' : null } },
-    h('img', { class: 'pl-art', src: art(cardId(c)), alt: '', width: 240, height: 341, decoding: 'async' }),
-    h('span', { class: 'pl-corner' }, h('b', null, c.as ? c.as.v : c.v), h('img', { src: symbolUrl(c.e), alt: '', width: 16, height: 16 })));
+    covered ? null : h('img', { class: 'pl-art pl-emblem', src: art(cardId(c)), alt: '', width: 240, height: 341, decoding: 'async' }),
+    h('span', { class: 'pl-corner' }, h('b', null, c.as ? c.as.v : c.v), covered ? h('img', { src: symbolUrl(c.e), alt: '', width: 16, height: 16 }) : null));
 }
+/** Overlapped cards: every one but the last is covered. */
+const fan = (cards, glow, extra) => h('div', { class: 'pl-fan' }, cards.map((c, i) => face(c, glow, i < cards.length - 1)), extra);
 const label = (text, extra) => h('p', { class: 'pl-label' }, h('span', null, text), extra ? h('span', { class: 'pl-extra' }, extra) : null);
 const token = (kind) => h('img', { class: 'pl-token', src: art('counter'), alt: '', width: 96, height: 96, dataset: { kind } });
 
@@ -34,7 +38,7 @@ function spell(cards, i, s, mine) {
   const name = RULES.spells[kind.kind].name;
   const casting = mine && s.on.includes(i);
   return h('div', { class: 'pl-spell', role: 'group', 'aria-label': name + ', ' + t('pts', { n: kind.pts }) + (casting ? ', ' + Z.counterOn : ''), dataset: { active: mine && s.glowSpell === i ? '' : null } },
-    h('div', { class: 'pl-fan' }, cards.map((c) => face(c, mine ? s.glow : [])), casting ? token('on') : null),
+    fan(cards, mine ? s.glow : [], casting ? token('on') : null),
     mine ? h('p', { class: 'pl-spell-name' }, h('span', null, name), h('b', null, t('pts', { n: kind.pts }))) : null);
 }
 
@@ -59,7 +63,7 @@ function table(s) {
       label(Z.book, s.book.length ? t('pts', { n: bookPoints(s.book) }) : null),
       h('div', { class: 'pl-book', dataset: { scored: s.scored ? '' : null } }, s.book.length ? s.book.map((c, i) => spell(c, i, s, true)) : h('p', { class: 'pl-empty' }, Z.bookEmpty))),
     h('section', { class: 'pl-seat' },
-      h('div', { class: 'pl-hand' }, label(Z.hand), s.hand.length ? h('div', { class: 'pl-fan' }, s.hand.map((c) => face(c, s.glow))) : h('p', { class: 'pl-empty' }, Z.handEmpty)),
+      h('div', { class: 'pl-hand' }, label(Z.hand), s.hand.length ? fan(s.hand, s.glow) : h('p', { class: 'pl-empty' }, Z.handEmpty)),
       h('div', { class: 'pl-pool' }, label(Z.counters),
         h('div', { class: 'pl-tokens', role: 'img', 'aria-label': fillIn(Z.countersLabel, { free: s.free, total: s.capacity }) + (s.pending ? ', ' + fillIn(Z.pending, { n: s.pending }) : '') },
           Array.from({ length: s.free }, () => token('free')), Array.from({ length: s.on.length + kept }, () => token('used'))),

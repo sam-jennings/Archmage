@@ -93,5 +93,6 @@ Sam asked for example plays, using cards, that show how the game looks when play
 (first turn, a full turn, rebuilding into a Perfect Transmutation, the Drought and scoring), linked from Learn
 and the landing. `examples/plays.js` runs each one as real moves and refuses anything the rules do not allow,
 so `tests/examples.test.mjs` fails if a rules change breaks an example. Captions are in `examples/strings.en.js`.
-The card pictures in `assets/art/table/` are small copies of `card-design/export-screentop/cards/`; the large
-corner numbers are drawn by the page so they read on a phone.
+The card pictures in `assets/art/table/` are small copies of `card-design/export-screentop/cards/`; the page
+shows their central emblem and draws a large corner number so they read on a phone. A card covered by the
+next one shows number and symbol instead of the emblem; no card shows both (Sam, 2026-12-22).
