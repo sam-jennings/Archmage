@@ -1,8 +1,8 @@
 // The three small pages: landing (home), Learn, Studio. One module, switched on data-page.
 import './app.js';
 import {
-  h, t, clear, put, rich, url, playUrl, rulesUrl, symbolUrl, energyLegend, spellTile, turnSteps, scoreTable,
-  callout, explainerDisclosure, RULES, SITE,
+  h, t, clear, put, rich, url, playUrl, rulesUrl, energyLegend, spellTile, turnSteps, scoreTable,
+  callout, explainerDisclosure, cardFan, RULES, SITE,
 } from './ui.js';
 
 const main = document.getElementById('main');
@@ -17,13 +17,18 @@ function home() {
     h('p', null, t(H + 'doors.' + key + '.text')),
     h('span', { class: 'ax-go' }, t(H + 'doors.' + key + '.go') + ' →'),
   );
-  const symbols = RULES.energies.concat([RULES.wild]);
   return [
     h('div', { class: 'ax-hero' },
-      h('p', { class: 'ax-label' }, t(H + 'eyebrow', RULES.players)),
-      h('h1', null, SITE.title),
-      h('p', { class: 'ax-lead' }, t(H + 'lead')),
-      h('ul', { class: 'ax-strip', 'aria-label': t(H + 'energies') }, symbols.map((e) => h('li', null, h('img', { src: symbolUrl(e.key), alt: e.name, title: e.name, width: 28, height: 28 })))),
+      h('div', { class: 'ax-hero-text' },
+        h('p', { class: 'ax-label' }, t(H + 'eyebrow', RULES.players)),
+        h('h1', null, SITE.title),
+        h('p', { class: 'ax-lead' }, t(H + 'lead')),
+        h('div', { class: 'ax-hero-go' },
+          h('a', { class: 'ax-btn ax-btn-primary', href: url('learn/index.html') }, t(H + 'start')),
+          h('a', { class: 'ax-btn', href: playUrl() }, t(H + 'doors.play.go')),
+        ),
+      ),
+      cardFan(),
     ),
     h('div', { class: 'ax-doors' }, door('play', playUrl(), true), door('learn', url('learn/index.html')), door('rules', rulesUrl())),
     h('div', { class: 'ax-aside' },
@@ -40,7 +45,7 @@ function learn() {
   const D = RULES.drought;
   const min = RULES.limits.minSpellSize;
   const steps = [
-    { key: 'goal', body: () => [h('p', { class: 'ax-lead' }, rich(RULES.goal))] },
+    { key: 'goal', body: () => [cardFan(), h('p', { class: 'ax-lead' }, rich(RULES.goal))] },
     { key: 'cards', body: () => [energyLegend()] },
     { key: 'spells', body: () => [h('div', null, RULES.spellOrder.map((k) => spellTile(k)))] },
     { key: 'turn', body: () => [turnSteps('normal', false)] },

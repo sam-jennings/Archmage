@@ -11,7 +11,7 @@ export const STRINGS = {
   skip: 'Skip to content',
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
-  badgeTitle: 'What "under test" means',
+  badgeTitle: 'Rules version and the variants under test',
   pageTitle: { home: '{title}', play: 'Play · {title}', learn: 'Learn · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}' },
 
   status: { 'under-test': 'Under test', variant: 'Variant', clarification: 'Rule clarification', reminder: 'Reminder', proposed: 'Proposed', reconciling: 'In revision' },
@@ -26,6 +26,8 @@ export const STRINGS = {
   components: ['{n} component', '{n} components'],
   counters: ['{n} counter', '{n} counters'],
   cards: ['{n} card', '{n} cards'],
+
+  fan: { caption: 'Five cards, one spell: a Transfiguration', alt: 'Five game cards fanned out: Aether 5, Radiance 6, Void 7, Flux 8 and a wild' },
 
   effect: {
     draw: ['Draw {n} extra component from the Source.', 'Draw {n} extra components from the Source.'],
@@ -50,7 +52,7 @@ export const STRINGS = {
     },
     trials: 'Ascension Trials companion',
     board: 'The board (A3 print file)',
-    energies: 'The energies and the wild',
+    start: 'Learn in five minutes',
   },
 
   play: {
@@ -74,7 +76,7 @@ export const STRINGS = {
       largest: 'Not one spell together. Largest: {spell}, {size} · {pts}',
       alsoHeading: 'These components also make',
       wildAs: '= {card}',
-      wildNote: 'Wilds are shown with one legal declaration. You choose when you Learn the spell; then it is fixed.',
+      wildNote: 'In a run, a wild shows one number it can stand for. You choose the number when you Learn the spell; then it is fixed. In a Conjuration or an Enchantment a wild declares nothing.',
       results: 'Every spell in these components',
     },
     spells: { title: 'The four spells', wilds: 'Wilds', wildsSub: 'Any energy and value in this deck', example: 'Example', points: 'Recognition Points: {min} at {minSize} components, up to {max} at {maxSize}.', notAtThisCount: 'A {size}-component Enchantment needs Echo: 5–6 players only.' },

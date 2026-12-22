@@ -155,7 +155,7 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   }
   must(RB, 'Perfect Transmutation is both effects, mandatory', /Receives BOTH Conjuration and Transfiguration benefits \(both mandatory\)/.test(rulebook) && R.spells.perfect.cast.kind === 'both');
   must(RB, 'Reshape costs one counter per spell broken down', /Costs one counter per spell broken down/.test(rulebook) && R.learning.find((a) => a.key === 'reshape').cost.per === 'spell broken down');
-  must(RB, 'capacity gains arrive next turn, losses apply immediately', /start of your next turn/.test(rulebook) && /capacity loss applies \*\*immediately\*\*/.test(rulebook) && R.capacity.gain === 'next-turn' && R.capacity.loss === 'immediate');
+  must(RB, 'capacity gains arrive next turn, losses apply immediately', /start of your next turn/.test(rulebook) && /\*\*Less:\*\* you lose the difference immediately/.test(rulebook) && R.capacity.gain === 'next-turn' && R.capacity.loss === 'immediate');
   const tb = grab(rulebook, /Tiebreakers: (.+)\./, RB, 'tiebreakers');
   if (tb) check(RB, 'tiebreakers', tb[1].split(/, then /).map((s) => s.trim().toLowerCase()), R.tiebreakers.map((s) => s.toLowerCase().replace(' the ', ' ')));
   check(RB, 'learning actions', ['LEARN', 'EMPOWER', 'RESHAPE', 'UNLEARN'].filter((a) => new RegExp('^#### ' + a + '$', 'm').test(rulebook)), R.learning.map((a) => a.name.toUpperCase()));
@@ -200,13 +200,27 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   const files = walk(V2);
   const rel = (f) => path.relative(V2, f).split(path.sep).join('/');
 
+  // Studio expansion pages are generated word for word from expansion/**/*.md, so they keep
+  // the working title and old vocabulary (their own report is studio/expansions/LINT.md).
+  // They are online-only on purpose: players should not download designer notes. Instead of
+  // the player-page checks, each one must be marked as a draft and hidden from search.
+  const isDesignDoc = (f) => rel(f).startsWith('studio/expansions/');
+  const ONLINE_ONLY = ['studio/studio.css', 'studio/studio.js']; // used only by those pages
+  // Files that must spell a retired term: the builder names a concept, its test uses the
+  // terms as sample input, and the report describes both.
+  const NAMES_RETIRED_TERMS = ['tools/build-studio.mjs', 'studio/build-studio.test.mjs', 'REPORT_4.md'];
+
   // Title: one source (data/site.js); these are the mirrors that cannot import it.
   for (const file of files.filter((f) => f.endsWith('.html'))) {
     const html = readFileSync(file, 'utf8');
     const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
     must(S, `${rel(file)}: <title> carries the site title`, title.includes(SITE.title), title);
+    if (isDesignDoc(file)) {
+      must(S, `${rel(file)}: marked as a designer draft`, html.includes('<strong>Designer notes · draft · not rules</strong>'));
+      must(S, `${rel(file)}: hidden from search engines`, /<meta name="robots" content="noindex, ?nofollow">/.test(html));
+    }
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/\s(?:href|src|content)="[^"]*"/g, '');
-    must(S, `${rel(file)}: working title absent from page text`, !/Archmage/.test(visible));
+    if (!isDesignDoc(file)) must(S, `${rel(file)}: working title absent from page text`, !/Archmage/.test(visible));
     for (const m of html.matchAll(/<link rel="(?:modulepreload|preload|stylesheet)" href="([^"]+)"/g)) {
       must(S, `${rel(file)}: linked file exists — ${m[1]}`, existsSync(path.resolve(path.dirname(file), m[1])));
     }
@@ -231,6 +245,10 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
     must(S, `sw.js precaches the active rules file (data/${active})`, listed.includes('data/' + active));
     for (const file of files.filter((f) => /\.(js|css|html)$/.test(f) && !/\/(tools|tests)\//.test(f.split(path.sep).join('/')) && !f.endsWith('sw.js'))) {
       const entry = rel(file);
+      if (isDesignDoc(file) || ONLINE_ONLY.includes(entry)) {
+        must(S, `sw.js leaves ${entry} online-only`, !listed.includes(entry));
+        continue;
+      }
       must(S, `sw.js precaches ${entry}`, listed.includes(entry));
     }
   }
@@ -240,13 +258,13 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   const retired = (canon.retired_terms || '').split(',').map((s) => s.trim()).filter(Boolean);
   const banned = ['Vault', 'Wild Magic', 'Spades', 'Hearts', 'Diamonds', 'Clubs', 'suit', 'Unlimited'].concat(retired);
   const elements = /\b(Fire|Water|Earth|Air)\b/;
-  for (const file of files.filter((f) => /\.(html|js|css|webmanifest)$/.test(f) && !f.includes(path.sep + 'tools' + path.sep))) {
+  for (const file of files.filter((f) => /\.(html|js|css|webmanifest)$/.test(f) && !f.includes(path.sep + 'tools' + path.sep) && !isDesignDoc(f))) {
     const text = readFileSync(file, 'utf8');
     for (const term of banned) must(S, `${rel(file)}: no "${term}"`, !new RegExp('\\b' + term, 'i').test(text) || (term === 'suit' && !/\bsuits?\b/i.test(text)));
     must(S, `${rel(file)}: no classical-element energy names`, !elements.test(text));
     must(S, `${rel(file)}: no "exchange" (old Array term)`, !/exchang/i.test(text));
   }
-  for (const file of files.filter((f) => /\.(md|mjs|json)$/.test(f))) {
+  for (const file of files.filter((f) => /\.(md|mjs|json)$/.test(f) && !isDesignDoc(f) && !NAMES_RETIRED_TERMS.includes(rel(f)))) {
     const text = readFileSync(file, 'utf8');
     for (const term of retired) must(S, `${rel(file)}: retired canon term absent`, !text.includes(term));
   }

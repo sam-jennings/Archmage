@@ -70,6 +70,14 @@
   --ax-card-line: #3d3270;
   --ax-card-text: #ece6d8;
 
+  /* ── Atmosphere: page glow and the light on a panel ───────── */
+  --ax-ambient:
+    radial-gradient(60rem 34rem at 82% -8rem, rgba(124, 78, 214, 0.26), transparent 70%),
+    radial-gradient(44rem 30rem at -6% 22%, rgba(0, 200, 180, 0.07), transparent 70%),
+    radial-gradient(52rem 32rem at 60% 108%, rgba(217, 181, 96, 0.09), transparent 70%);
+  --ax-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 6rem);
+  --ax-card-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+
   /* ── Energies + wild (from the live card renderer) ────────── */
   --ax-radiance: #f5c518;
   --ax-void: #c060f0;
@@ -146,6 +154,11 @@
   --ax-on-accent: #fffaf0;
   --ax-ok: #0d6b58;
   --ax-no: #a3213a;
+  --ax-ambient:
+    radial-gradient(60rem 34rem at 82% -8rem, rgba(91, 52, 176, 0.13), transparent 70%),
+    radial-gradient(52rem 32rem at 10% 104%, rgba(176, 124, 20, 0.14), transparent 70%);
+  --ax-sheen: none;
+  --ax-card-shadow: 0 14px 30px rgba(60, 40, 10, 0.32);
   --ax-elev-1: 0 1px 2px rgba(60, 40, 10, 0.12);
   --ax-elev-2: 0 10px 30px rgba(60, 40, 10, 0.22);
 }

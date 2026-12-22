@@ -112,16 +112,16 @@ export function playerSwitch() {
 export const energy = (key) => (key === 'wild' ? RULES.wild : RULES.energies.find((e) => e.key === key));
 export const cardName = (card) => (card.e === 'wild' ? RULES.wild.name : energy(card.e).name + ' ' + card.v);
 
-/** A component chip: symbol + value, coloured border, spoken name. `as` shows a wild's declaration. */
+/** A component chip: symbol + value, coloured border, spoken name. `as` shows a wild's declared number (a run only). */
 export function chip(card, opts = {}) {
   const name = cardName(card);
-  const declaredAs = card.as && card.as.e ? cardName(card.as) : null;
+  const declaredAs = card.as && card.as.v != null ? (card.as.e ? cardName(card.as) : String(card.as.v)) : null;
   const label = opts.label || (declaredAs ? name + ' ' + t('play.check.wildAs', { card: declaredAs }) : name);
   const node = h(opts.onclick ? 'button' : 'span', {
     class: 'ax-chip', dataset: { e: card.e }, type: opts.onclick ? 'button' : null, onclick: opts.onclick,
     'aria-label': label, role: opts.onclick ? null : 'img',
   },
-    h('img', { src: symbolUrl(card.e), alt: '', width: 22, height: 22 }),
+    h('img', { src: symbolUrl(card.e), alt: '', width: 24, height: 24 }),
     h('span', { class: 'ax-chip-name', 'aria-hidden': 'true' }, energy(card.e).name + ' '),
     h('span', { class: 'ax-chip-v', 'aria-hidden': 'true' }, card.e === 'wild' ? RULES.wild.glyph : String(card.v)),
     declaredAs && h('span', { class: 'ax-chip-as', 'aria-hidden': 'true' }, t('play.check.wildAs', { card: declaredAs })),
@@ -134,8 +134,8 @@ export function energyLegend(groupId) {
   const deck = RULES.decks[groupById(groupId || RULES.players.groups.at(-1).id).deck];
   const all = !groupId;
   const list = RULES.energies.filter((e) => all || deck.energies.includes(e.key)).concat([RULES.wild]);
-  return h('ul', { class: 'ax-legend' }, list.map((e) => h('li', null,
-    h('img', { src: symbolUrl(e.key), alt: '', width: 34, height: 34 }),
+  return h('ul', { class: 'ax-legend' }, list.map((e) => h('li', { dataset: { e: e.key } },
+    h('img', { src: symbolUrl(e.key), alt: '', width: 44, height: 44 }),
     h('div', null, h('b', null, e.name), h('span', null, e.blurb), e.decks && h('em', null, t('energyOnly'))),
   )));
 }
@@ -181,8 +181,32 @@ export function effectRows(kind, groupId) {
   return dl;
 }
 
-// Decorative pattern marks (aria-hidden): same energy · values in a row · same value · both.
-const patternMark = { conjuration: '◆ ◆ ◆', transfiguration: '4·5·6', enchantment: '7·7·7', perfect: '◆4·5·6' };
+/** Decorative mini-cards (aria-hidden) that show a spell's pattern: the first three of its example. */
+export const miniCards = (cards) => h('span', { class: 'ax-spell-pattern', 'aria-hidden': 'true' }, cards.slice(0, 3).map((c) => h('span', { class: 'ax-mini', dataset: { e: c.e } },
+  c.e === 'wild' ? null : h('span', null, c.v), h('img', { src: symbolUrl(c.e), alt: '', width: 16, height: 16 }))));
+
+/** The game's own cards, fanned: a five-component Transfiguration. `assets/art/` holds small
+ *  copies of card-design/export-screentop/cards/; re-export them when the card design changes. */
+const FAN = ['aether-05', 'radiance-06', 'void-07', 'flux-08', 'wild'];
+const cardArt = (name) => url('assets/art/card-' + name + '.webp');
+export const cardFan = () => h('figure', { class: 'ax-fan' },
+  h('div', { class: 'ax-fan-cards', role: 'img', 'aria-label': t('fan.alt') }, FAN.map((name) => h('img', { src: cardArt(name), alt: '', width: 400, height: 568, decoding: 'async' }))),
+  h('figcaption', null, t('fan.caption')),
+);
+
+// Line icons for the Play tabs (decorative; the word is always beside them).
+const ICONS = {
+  check: '<rect x="3" y="6" width="10" height="14" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V16M5.8 13l1.7 1.8 3-3.6"/>',
+  spells: '<path d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1z"/>',
+  turn: '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3v4.2h-4.2"/>',
+  score: '<path d="M5 20v-6M12 20V4M19 20v-9"/>',
+  'set-up': '<path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>',
+};
+export function icon(name) {
+  const box = document.createElement('span');
+  box.innerHTML = '<svg class="ax-icon" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+  return box.firstChild;
+}
 
 /** Compact spell tile for Play (a disclosure). */
 export function spellTile(kind, groupId) {
@@ -191,7 +215,7 @@ export function spellTile(kind, groupId) {
   const max = kind === 'enchantment' && groupId ? enchantmentMax(groupById(groupId).deck) : spell.maxSize;
   return h('details', { class: 'ax-disc', id: 'spell-' + kind },
     h('summary', null,
-      h('span', { class: 'ax-spell-pattern', 'aria-hidden': 'true' }, patternMark[kind]),
+      miniCards(spell.example),
       h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, spell.name), h('span', { class: 'ax-disc-sub' }, plain(spell.requirement))),
     ),
     h('div', { class: 'ax-disc-body' },
