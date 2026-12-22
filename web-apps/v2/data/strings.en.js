@@ -12,7 +12,7 @@ export const STRINGS = {
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
   badgeTitle: 'Rules version and the variants under test',
-  pageTitle: { home: '{title}', play: 'Play · {title}', learn: 'Learn · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}' },
+  pageTitle: { home: '{title}', play: 'Play · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}' },
 
   status: { 'under-test': 'Under test', variant: 'Variant', clarification: 'Rule clarification', reminder: 'Reminder', proposed: 'Proposed', reconciling: 'In revision' },
   players: { label: 'Players', '2-4': '2–4', '5-6': '5–6', suffix: 'players' },
@@ -53,6 +53,7 @@ export const STRINGS = {
     trials: 'Ascension Trials companion',
     board: 'The board (A3 print file)',
     start: 'Learn in five minutes',
+    examples: 'See example plays',
   },
 
   play: {
@@ -173,6 +174,8 @@ export const STRINGS = {
       drought: { title: 'The Drought', before: 'When the Source runs dry, the game changes.', after: 'No more casting. A few last turns to shape your Spellbook.' },
       score: { title: 'Scoring', before: 'Bigger spells score far more than several small ones.', after: 'That is the whole game. Keep Play open on your phone for the details.' },
     },
+    examples: 'Example plays',
+    examplesIntro: 'See real turns laid out with cards, the way they look on the table.',
     explainers: 'Explainers',
     explainersEmpty: 'Interactive explainers for the trickier rules will appear here.',
     explainersIntro: 'The rules that trip people up, to try for yourself. Each one also sits next to its rule in Rules and in Play.',

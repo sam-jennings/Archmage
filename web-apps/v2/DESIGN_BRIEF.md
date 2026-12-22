@@ -86,3 +86,12 @@ lead the landing, the first Learn step and the repo's front page; components are
 each spell shows its pattern with three mini-cards from its own example; values in hand light up in their
 energy; the Play tabs have icons; pages have a soft background glow (`--ax-ambient`). If the card design
 changes, re-export those five images.
+
+## Example plays (2026-12-21)
+
+Sam asked for example plays, using cards, that show how the game looks when played. `examples/` holds four
+(first turn, a full turn, rebuilding into a Perfect Transmutation, the Drought and scoring), linked from Learn
+and the landing. `examples/plays.js` runs each one as real moves and refuses anything the rules do not allow,
+so `tests/examples.test.mjs` fails if a rules change breaks an example. Captions are in `examples/strings.en.js`.
+The card pictures in `assets/art/table/` are small copies of `card-design/export-screentop/cards/`; the large
+corner numbers are drawn by the page so they read on a phone.

@@ -1,0 +1,97 @@
+/* Example plays: the table, the cards on it, and the step controls. Tokens only. */
+.pl-page { max-width: 58rem; margin: 0 auto; padding: var(--ax-sp-2) var(--ax-sp-4) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ax-sp-3); }
+.pl-head h1 { font-size: 1.1875rem; }
+.pl-head .ax-more { min-height: 32px; }
+
+/* Turn track and caption */
+.pl-track { display: flex; gap: 4px; padding: 0; margin: 0 0 var(--ax-sp-2); list-style: none; }
+.pl-track li { margin: 0; flex: 1; text-align: center; padding: 4px 0; font-family: var(--ax-font-display); font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ax-text-dim); border-bottom: 3px solid var(--ax-line); }
+.pl-track li[aria-current='step'] { color: var(--ax-gold); border-bottom-color: var(--ax-gold); }
+.pl-say { min-height: 11.1rem; }
+.pl-say h2 { font-size: 1.1875rem; }
+.pl-say p { line-height: 1.35; margin-top: var(--ax-sp-1); }
+
+/* Cards. --w is the card width; each zone sets it. */
+.pl-table { --w: 46px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 calc(-1 * var(--ax-sp-2)); padding: var(--ax-sp-3) var(--ax-sp-2); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-lg); background: var(--ax-sheen), var(--ax-surface); }
+.pl-card { --e: var(--ax-card-line); position: relative; display: block; flex: 0 0 auto; width: var(--w); aspect-ratio: 600 / 852; border-radius: 7% / 5%; overflow: hidden; background: var(--ax-card-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--e) 55%, transparent), 0 2px 5px rgba(0, 0, 0, 0.45); }
+.pl-card[data-e='radiance'] { --e: var(--ax-radiance); }
+.pl-card[data-e='void'] { --e: var(--ax-void); }
+.pl-card[data-e='flux'] { --e: var(--ax-flux); }
+.pl-card[data-e='aether'] { --e: var(--ax-aether); }
+.pl-card[data-e='wild'] { --e: var(--ax-wild); }
+.pl-art { width: 100%; height: 100%; object-fit: cover; }
+.pl-corner { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; width: calc(var(--w) * 0.46); padding: calc(var(--w) * 0.05) 0; background: var(--ax-card-bg); border-bottom-right-radius: calc(var(--w) * 0.12); color: var(--e); }
+.pl-corner b { font-family: var(--ax-font-display); font-weight: 700; font-size: calc(var(--w) * 0.34); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: lining-nums; }
+.pl-corner img { width: calc(var(--w) * 0.28); height: calc(var(--w) * 0.28); }
+.pl-card[data-glow] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0 0 0 4px var(--ax-gold-bright), 0 0 14px 3px var(--ax-gold-line); }
+.pl-none { box-shadow: none; background: none; border: 1.5px dashed var(--ax-line-strong); }
+
+/* Overlapped cards: a spell or a hand, each showing its left half */
+.pl-fan { position: relative; display: flex; }
+.pl-fan .pl-card + .pl-card { margin-left: calc(var(--w) * -0.48); }
+
+.pl-label { display: flex; align-items: baseline; gap: var(--ax-sp-3); margin-bottom: 6px; font-family: var(--ax-font-display); font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ax-text-dim); }
+.pl-extra { margin-left: auto; color: var(--ax-gold); }
+.pl-empty { font-style: italic; color: var(--ax-text-dim); }
+
+/* Shared row: Source · Array · Reserve */
+.pl-shared { --gap: 5px; --w: calc((100cqw - 6 * var(--gap) - 2 * var(--ax-sp-2) - 8px) / 7); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--gap); padding: 10px 0; border-block: 1px solid var(--ax-line); }
+.pl-slot { container-type: inline-size; margin: 0; }
+.pl-pile, .pl-array { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pl-pile { width: var(--w); }
+.pl-array-cards { display: flex; gap: var(--gap); }
+.pl-pile-name { font-family: var(--ax-font-display); font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ax-text-dim); white-space: nowrap; }
+.pl-pile-n { font-size: 0.9375rem; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--ax-text-soft); }
+.pl-stack { position: relative; display: block; }
+.pl-stack[data-deep] .pl-card:not([data-glow]) { box-shadow: 0 0 0 1px var(--ax-card-line), 2px 2px 0 var(--ax-card-bg), 2px 2px 0 1px var(--ax-card-line), 4px 4px 0 var(--ax-card-bg), 4px 4px 0 1px var(--ax-card-line); }
+.pl-shared-dry { grid-template-columns: 1fr; justify-items: center; }
+.pl-shared-dry .pl-pile { width: auto; }
+
+/* Spellbooks */
+.pl-book { display: flex; flex-wrap: wrap; gap: var(--ax-sp-3); align-items: flex-start; }
+.pl-spell { width: min-content; padding: 5px; margin: -5px; border-radius: var(--ax-r-sm); }
+.pl-spell[data-active] { background: var(--ax-gold-wash); }
+.pl-spell-name { display: flex; gap: var(--ax-sp-2); flex-wrap: wrap; justify-content: space-between; gap: 0 var(--ax-sp-2); margin-top: 6px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-text-soft); }
+.pl-spell-name b { color: var(--ax-gold); font-weight: 700; white-space: nowrap; }
+.pl-book[data-scored] .pl-spell-name b { font-size: 1.1875rem; }
+.pl-mine:has([data-scored]) .pl-extra { font-size: 1.25rem; }
+.pl-rival { --w: 34px; display: flex; justify-content: space-between; align-items: center; gap: var(--ax-sp-3); }
+.pl-rival .pl-label { margin: 0; flex-wrap: wrap; gap: 0 var(--ax-sp-3); }
+.pl-rival .pl-label > * { flex: 1 0 auto; }
+.pl-rival .pl-extra { margin: 0; color: var(--ax-text-soft); }
+.pl-rival .pl-book { flex-wrap: nowrap; }
+
+/* Hand and counters */
+.pl-seat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ax-sp-3); padding-top: 10px; border-top: 1px solid var(--ax-line); }
+.pl-pool { width: 4.5rem; }
+.pl-tokens { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-token { width: 30px; height: 30px; border-radius: 50%; }
+.pl-token[data-kind='used'] { opacity: 0.28; filter: grayscale(1); }
+.pl-token[data-kind='on'] { position: absolute; z-index: 2; right: -9px; bottom: -7px; width: 34px; height: 34px; box-shadow: 0 0 0 2px var(--ax-gold-bright), 0 3px 8px rgba(0, 0, 0, 0.6); }
+.pl-pending { margin-top: 6px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-gold); }
+
+/* Step controls stay in reach of a thumb */
+.pl-nav { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--ax-sp-2); margin: 0 calc(-1 * var(--ax-sp-4)); padding: var(--ax-sp-2) var(--ax-sp-4) calc(var(--ax-sp-2) + env(safe-area-inset-bottom)); background: var(--ax-bg); border-top: 1px solid var(--ax-line); }
+
+@media (min-width: 720px) {
+  .pl-page { padding: var(--ax-sp-4) var(--ax-sp-5) 0; }
+  .pl-head h1 { font-size: 1.375rem; }
+  .pl-say { min-height: 8rem; }
+  .pl-table { --w: 70px; gap: var(--ax-sp-3); margin: 0; padding: var(--ax-sp-3) var(--ax-sp-5); }
+  .pl-rival { --w: 44px; }
+  .pl-rival .pl-book { gap: var(--ax-sp-5); }
+  .pl-shared { --w: 80px; --gap: 10px; justify-content: center; grid-template-columns: auto auto auto; column-gap: var(--ax-sp-6); }
+  .pl-book { column-gap: var(--ax-sp-6); }
+  .pl-pool { width: 9rem; }
+}
+/* Laptop: words and controls on the left, the whole table in view on the right. */
+@media (min-width: 1024px) {
+  .pl-page { max-width: 74rem; grid-template-columns: 17rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: var(--ax-sp-6); align-items: start; }
+  .pl-page > :not(.pl-slot) { grid-column: 1; }
+  .pl-slot { grid-column: 2; grid-row: 1 / span 4; }
+  .pl-say { min-height: 17rem; }
+  .pl-track { flex-wrap: wrap; }
+  .pl-track li { flex: 1 0 40%; }
+  .pl-nav { position: static; margin: 0; padding: var(--ax-sp-3) 0; background: none; flex-wrap: wrap; }
+  .pl-nav .ax-label { order: -1; flex: 1 0 100%; }
+}

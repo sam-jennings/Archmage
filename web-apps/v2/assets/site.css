@@ -488,6 +488,8 @@ div.ax-step { cursor: default; }
 .ax-links a:hover { border-color: var(--ax-gold-line); }
 .ax-links b { display: block; font-family: var(--ax-font-display); font-weight: 600; letter-spacing: var(--ax-track-title); }
 .ax-links span { font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
+.ax-links .ax-tile { display: flex; align-items: center; gap: var(--ax-sp-4); }
+.ax-links .ax-mini, .ax-links .ax-mini span { color: var(--e); font-size: 0.8125rem; }
 
 /* ── Mount slots for later sessions (invisible until filled) ──── */
 [data-mount]:empty { display: none; }

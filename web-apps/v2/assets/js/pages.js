@@ -4,6 +4,7 @@ import {
   h, t, clear, put, rich, url, playUrl, rulesUrl, energyLegend, spellTile, turnSteps, scoreTable,
   callout, explainerDisclosure, cardFan, RULES, SITE,
 } from './ui.js';
+import { playTiles } from '../../examples/tiles.js';
 
 const main = document.getElementById('main');
 const page = document.documentElement.dataset.page;
@@ -32,6 +33,7 @@ function home() {
     ),
     h('div', { class: 'ax-doors' }, door('play', playUrl(), true), door('learn', url('learn/index.html')), door('rules', rulesUrl())),
     h('div', { class: 'ax-aside' },
+      h('a', { class: 'ax-btn ax-btn-quiet', href: url('examples/index.html') }, t(H + 'examples')),
       h('a', { class: 'ax-btn ax-btn-quiet', href: url(SITE.links.trialsCompanion) }, t(H + 'trials')),
       h('a', { class: 'ax-btn ax-btn-quiet', href: url(SITE.links.boardPdf) }, t(H + 'board')),
     ),
@@ -81,6 +83,7 @@ function learn() {
   return h('div', { class: 'ax-path' },
     h('header', { class: 'ax-stack-sm' }, h('h1', null, t(L + 'title')), h('p', null, t(L + 'intro'))),
     slot,
+    h('section', { id: 'examples', class: 'ax-stack-sm' }, h('h2', null, t(L + 'examples')), h('p', { class: 'ax-note' }, t(L + 'examplesIntro')), playTiles()),
     // Prompt 2 mounts here: add entries to data/site.js → mounts.explainers.
     h('section', { id: 'explainers', class: 'ax-stack-sm', dataset: { mountList: 'explainers' } },
       h('h2', null, t(L + 'explainers')),
