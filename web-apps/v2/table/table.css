@@ -54,6 +54,13 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 :root[data-theme='day'] .ct-card[data-fits]::before { background: #f6c94a; }
 .ct-shared[data-go] { border: 2px solid var(--ax-gold-bright); padding: 9px 4px; }
 .ct-shared[data-array] .ct-array .ct-card { outline: 2px solid var(--ax-gold-bright); outline-offset: 1px; }
+/* Playing every seat yourself: whose cards are showing */
+.ct-solo { display: flex; gap: var(--ax-sp-2); }
+.ct-solo .ax-btn { flex: 1; letter-spacing: 0.03em; padding: 4px; }
+.ct-solo [aria-pressed='true'] { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); color: var(--ax-gold); }
+.ct-solo [data-next] { border-style: dashed; border-color: var(--ax-gold); }
+.ct-page:has(> .ct-solo) { grid-template-rows: auto auto 1fr auto; }
+.ct-page:has(> .ct-solo):has(> .ct-how) { grid-template-rows: auto auto auto 1fr auto; }
 .ct-page:has(> .ct-how) { grid-template-rows: auto auto 1fr auto; }
 .ct-how { padding: var(--ax-sp-3); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); display: grid; gap: var(--ax-sp-2); }
 .ct-how h2 { font-size: 1.0625rem; }

@@ -15,6 +15,11 @@ export const S = {
   connecting: 'Connecting…', offline: 'No connection. Trying again…', failed: 'That didn’t go through. Check your connection and try again.',
   update: 'This table was opened with a different version of the page. Reload on every device.', reload: 'Reload',
 
+  // One person playing every seat
+  solo: {
+    title: 'Or test it on your own', say: 'Play every seat yourself on this device. The table shows the cards of whoever goes next.', go: 'Play {n} seats', name: 'Player {n}',
+    how: 'You play every seat. After each turn, the table shows the next player’s cards. Tap a name at the top to look at someone else’s.', showing: 'Whose cards are showing', log: 'Test game: one person played every seat',
+  },
   you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
   hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',

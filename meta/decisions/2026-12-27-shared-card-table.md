@@ -26,6 +26,8 @@ version so they can playtest remotely).
   expansions (2026-12-27). All three were published that day.
 - Then, at Sam's request the same day: a third seat (every game but The Schism), Spell Duels, and
   Rituals & Mastery Seals. Blank cards are not built.
+- Also at Sam's request: one person can play every seat on one device, to test alone. It uses the
+  same rooms and moves; one device simply holds seats `id`, `id~2` and `id~3`.
 
 ## How it works
 
@@ -61,5 +63,5 @@ None. No rule, term or version changes.
 - [x] `web-apps/v2/table/`, `web-apps/v2/tests/table.test.mjs`, the 8 missing card pictures in
   `web-apps/v2/assets/art/table/`
 - [x] The Schism, The Schools and The Last Rites on the table
-- [x] Third seat, Spell Duels, Rituals & Mastery Seals (built and tested; publishing is Sam's call)
+- [x] Third seat, Spell Duels, Rituals & Mastery Seals (published 2026-12-27)
 - [x] `web-apps/v2/tools/check-rules-data.mjs`, `web-apps/v2/sw.js`: the table is online-only
