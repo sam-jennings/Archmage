@@ -120,11 +120,13 @@
 .tr-revealbar { position: sticky; bottom: var(--ax-sp-3); padding: var(--ax-sp-3); background: var(--ax-surface-2); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-lg); box-shadow: var(--ax-elev-2); }
 .tr-winner { font-family: var(--ax-font-display); font-weight: 700; font-size: 1.5rem; color: var(--ax-gold); }
 .tr-total { font-family: var(--ax-font-display); font-weight: 700; white-space: nowrap; color: var(--ax-gold); }
-.tr-standing .tr-col { font-size: 0.6875rem; max-width: 4.5rem; white-space: normal; line-height: 1.1; }
-@media (max-width: 559px) { .tr-standing .tr-col, .tr-standing td:not(:nth-child(2)):not(:last-child) { display: none; } }
+.tr-standing .tr-col { font-size: 0.625rem; letter-spacing: 0; white-space: normal; line-height: 1.15; } /* never narrower than its longest word */
+.tr-standing th, .tr-standing td { padding-left: var(--ax-sp-2); padding-right: var(--ax-sp-1); }
+.tr-standing td:nth-child(2) { min-width: 6rem; }
+@media (max-width: 899px) { .tr-standing .tr-col, .tr-standing td:not(:nth-child(2)):not(:last-child) { display: none; } }
 
 /* Laptop: a little more room. Table display: the reveal fills a shared screen. */
-@media (min-width: 900px) { .tr-main[data-phase='results'] { max-width: 46rem; } }
+@media (min-width: 900px) { .tr-main[data-phase='results'] { max-width: 52rem; } }
 .tr-display .tr-main { max-width: 84rem; font-size: 1.3125rem; }
 .tr-display .tr-grid { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
 .tr-display .tr-main h2 { font-size: 1.5rem; }
