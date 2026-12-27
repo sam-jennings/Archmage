@@ -6,18 +6,18 @@
 // The table helps; it does not police. `apply` does any move that is physically possible.
 // `check` lists what the rules would object to, and the page asks before going ahead.
 // Every rule number comes from data/current.js.
-import { RULES, groupById, deckSize, enchantmentMax, points, castTier } from '../data/current.js';
+import { RULES, deckSize, enchantmentMax, points, castTier } from '../data/current.js';
 
 /**
  * Which way of replaying a game was dealt with; phones must agree. Raise a number whenever the same
- * moves would give a different table. Three seats and the later expansions have their own numbers, so that
+ * moves would give a different table. Three seats, four or more (`many`) and the later expansions have their own numbers, so that
  * a page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id };
 export const TABLE_VERSION = VERSIONS[2];
-export const versionFor = (seats, game = null) => VERSIONS[game] || VERSIONS[seats];
+export const versionFor = (seats, game = null) => (seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
-export const MAX_SEATS = 3;
+export const MAX_SEATS = RULES.players.max;
 
 // The Schism v0.1, Tier 1 (expansion/the-schism/). What happens in its Drought is still open, so
 // the `start` move says which version this game tries: 'rift' keeps splitting, 'draw' drops it.
@@ -41,15 +41,21 @@ export const RITE_LIMIT = 2;
 // Spell Duels, Tier 2 "Resonance Gambits" (expansion/spell-duels/). Each form and its energy.
 export const FORMS = { flare: 'radiance', dampen: 'void', displace: 'flux', imprint: 'aether' };
 
-const GROUP = groupById('2-4');
-export const DECK = RULES.decks[GROUP.deck];
+/** The rulebook's group for this many players: five and six add Echo, two more wilds and a second starting counter. */
+export const groupFor = (seats) => RULES.players.groups.find((g) => seats >= g.min && seats <= g.max);
+export const deckFor = (seats) => RULES.decks[groupFor(seats).deck];
+/** The most cards an Enchantment can hold. */
+export const enchMaxFor = (seats) => enchantmentMax(groupFor(seats).deck);
+/** Every energy there is, in the order they are laid out; and the lowest and highest numbers, the same in both decks. */
+export const ENERGIES = RULES.decks.echo.energies;
+const { minValue: LOWEST, maxValue: HIGHEST } = deckFor(2);
 
 // Rituals & Mastery Seals v0.2 (expansion/rituals-and-seals/). `outer` Seals stop when the Drought begins.
 // `needs`: what each marked spell must be, in order. `also` looks at them together.
 const T = 'transfiguration'; const C = 'conjuration'; const E = 'enchantment';
 export const SEALS = {
   continuity: { outer: true, needs: [[T, 5]] },
-  breadth: { outer: true, needs: [[T, 4]], also: ([sp]) => new Set(sp.cards.filter((id) => !isWild(id)).map((id) => card(id).e)).size >= DECK.energies.length - 1 },
+  breadth: { outer: true, needs: [[T, 4]], also: ([sp], seats) => new Set(sp.cards.filter((id) => !isWild(id)).map((id) => card(id).e)).size >= deckFor(seats).energies.length - 1 },
   symmetry: { outer: true, needs: [[C, 0], [T, 0]], also: ([a, b]) => a.cards.length === b.cards.length },
   flame: { needs: [[E, 0], [E, 0], [E, 0]] },
   note: { needs: [[C, 0], [T, 0], [E, 0]] },
@@ -58,7 +64,6 @@ export const SEALS = {
 export const SEAL_LIMIT = 2;
 const MIN = RULES.limits.minSpellSize;
 const MAX = RULES.limits.maxSpellSize;
-const ENCH_MAX = enchantmentMax(GROUP.deck);
 
 // ── Cards: 'void-07', 'wild-1'; 'void-08~07' is Void 7 made into an 8 by Transposition ──────────────────────────────────────────────────────
 export function card(id) {
@@ -68,9 +73,9 @@ export function card(id) {
 /** The card as printed. */
 export const printed = (id) => (id.includes('~') ? id.split('-')[0] + '-' + id.split('~')[1] : id);
 const isWild = (id) => id.startsWith('wild');
-export const fullDeck = () => [
-  ...DECK.energies.flatMap((e) => Array.from({ length: DECK.maxValue - DECK.minValue + 1 }, (_, i) => e + '-' + String(DECK.minValue + i).padStart(2, '0'))),
-  ...Array.from({ length: DECK.wilds }, (_, i) => 'wild-' + (i + 1)),
+export const fullDeck = (seats = 2) => [
+  ...deckFor(seats).energies.flatMap((e) => Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => e + '-' + String(LOWEST + i).padStart(2, '0'))),
+  ...Array.from({ length: deckFor(seats).wilds }, (_, i) => 'wild-' + (i + 1)),
 ];
 
 function shuffle(list, seed) {
@@ -87,8 +92,9 @@ function shuffle(list, seed) {
  * `as` holds the number each wild stands for (runs only).
  * @param prev  the spell most of them came from: its wilds keep their numbers, and a spell
  *              with two or more wilds stays the kind it was named, while it still can.
+ * @param enchMax  the most cards an Enchantment can hold at this table
  */
-export function readings(ids, prev = null) {
+export function readings(ids, prev = null, enchMax = enchMaxFor(2)) {
   const size = ids.length;
   if (size < MIN || size > MAX) return [];
   const reals = ids.filter((id) => !isWild(id)).map(card);
@@ -100,8 +106,8 @@ export function readings(ids, prev = null) {
   const free = wilds.filter((w) => fixed[w] == null);
   const held = [...reals.map((c) => c.v), ...Object.values(fixed)];
   if (new Set(held).size === held.length) {
-    const from = Math.max(DECK.minValue, Math.max(...held) - size + 1);
-    const to = Math.min(DECK.maxValue - size + 1, Math.min(...held));
+    const from = Math.max(LOWEST, Math.max(...held) - size + 1);
+    const to = Math.min(HIGHEST - size + 1, Math.min(...held));
     for (let lo = from; lo <= to; lo++) {
       const gaps = Array.from({ length: size }, (_, i) => lo + i).filter((v) => !held.includes(v));
       out.push({ kind: oneEnergy ? 'perfect' : 'transfiguration', lo, as: { ...fixed, ...Object.fromEntries(free.map((w, i) => [w, gaps[i]])) } });
@@ -109,7 +115,7 @@ export function readings(ids, prev = null) {
   }
   // A same-energy run is always a Perfect Transmutation; only two wilds leave a choice.
   if (oneEnergy && (!out.length || wilds.length >= 2)) out.push({ kind: 'conjuration', as: {}, lo: null });
-  if (size <= ENCH_MAX && reals.every((c) => c.v === reals[0].v) && new Set(reals.map((c) => c.e)).size === reals.length) out.push({ kind: 'enchantment', as: {}, lo: null });
+  if (size <= enchMax && reals.every((c) => c.v === reals[0].v) && new Set(reals.map((c) => c.e)).size === reals.length) out.push({ kind: 'enchantment', as: {}, lo: null });
   const kept = prev && wilds.length >= 2 ? out.filter((r) => r.kind === prev.kind) : [];
   return (kept.length ? kept : out)
     .map((r) => ({ ...r, pts: points(r.kind, size) || 0 }))
@@ -120,12 +126,12 @@ const matches = (r, pick) => !pick || (r.kind === pick.kind && (r.lo ?? null) ==
 /** Cards in the order you would lay them: a run by number, anything else by energy, then number. */
 function ordered(ids, as = {}) {
   const at = (id) => (as[id] != null ? as[id] : isWild(id) ? 99 : card(id).v);
-  const energy = (id) => (isWild(id) ? 9 : DECK.energies.indexOf(card(id).e));
+  const energy = (id) => (isWild(id) ? 9 : ENERGIES.indexOf(card(id).e));
   const run = Object.keys(as).length || new Set(ids.map(at)).size === ids.length;
   return ids.slice().sort((a, b) => (run ? at(a) - at(b) : energy(a) - energy(b)) || at(a) - at(b));
 }
-function makeSpell(id, ids, pick, prev) {
-  const r = readings(ids, prev).find((x) => matches(x, pick)) || null;
+function makeSpell(id, ids, enchMax, pick, prev) {
+  const r = readings(ids, prev, enchMax).find((x) => matches(x, pick)) || null;
   return { id, kind: r ? r.kind : null, as: r ? r.as : {}, lo: r ? r.lo : null, cards: ordered(ids, r ? r.as : {}) };
 }
 export const spellPoints = (sp) => (sp.kind ? points(sp.kind, sp.cards.length) || 0 : 0);
@@ -172,9 +178,9 @@ export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.pl
 
 // ── The table ───────────────────────────────────────────────────────────────────────
 export function deal({ seed, first, at, game = null, ending = null }, seats = 2) {
-  const deck = shuffle(fullDeck(), seed);
+  const deck = shuffle(fullDeck(seats), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: groupFor(seats).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
   return {
     seed, first, startedAt: at, endedAt: null,
     phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
@@ -213,9 +219,10 @@ function change(player, before, after) {
 /** The Spellbook after a learning move, and what the move costs; null if it cannot be done. */
 function rebuilt(s, m, n) {
   const me = s.players[m.p];
+  const most = enchMaxFor(s.players.length);
   if (m.t === 'learn') {
     if (!holdsAll(me.hand, m.cards)) return null;
-    return { cost: 1, hand: without(me.hand, m.cards), book: [...me.book, makeSpell('s' + n, m.cards, m.pick)] };
+    return { cost: 1, hand: without(me.hand, m.cards), book: [...me.book, makeSpell('s' + n, m.cards, most, m.pick)] };
   }
   if (m.t === 'reshape') {
     const broken = me.book.filter((sp) => m.spells.includes(sp.id));
@@ -228,7 +235,7 @@ function rebuilt(s, m, n) {
     }
     const used = m.groups.flatMap((g) => g.cards);
     if (!broken.length || broken.length !== m.spells.length || used.length !== freed.length || !holdsAll(freed, used)) return null;
-    return { cost: broken.length, hand, book: [...me.book.filter((sp) => !broken.includes(sp)), ...m.groups.map((g, i) => makeSpell('s' + n + '-' + i, g.cards, g.pick))] };
+    return { cost: broken.length, hand, book: [...me.book.filter((sp) => !broken.includes(sp)), ...m.groups.map((g, i) => makeSpell('s' + n + '-' + i, g.cards, most, g.pick))] };
   }
   const sp = me.book.find((x) => x.id === m.spell);
   if (!sp) return null;
@@ -237,41 +244,41 @@ function rebuilt(s, m, n) {
     if (!holdsAll(me.hand, m.cards)) return null;
     if (m.back && (!holdsSeal(s, m.p, 'note') || !sp.cards.includes(m.back))) return null;
     const stay = m.back ? without(sp.cards, [m.back]) : sp.cards;
-    return { cost: 1, hand: [...without(me.hand, m.cards), ...(m.back ? [m.back] : [])], book: swap(makeSpell(sp.id, [...stay, ...m.cards], m.pick, asGrown(sp, me.school))) };
+    return { cost: 1, hand: [...without(me.hand, m.cards), ...(m.back ? [m.back] : [])], book: swap(makeSpell(sp.id, [...stay, ...m.cards], most, m.pick, asGrown(sp, me.school))) };
   }
   if (m.t === 'unlearn') {
     if (!holdsAll(sp.cards, m.cards)) return null;
     const stay = without(sp.cards, m.cards);
-    const all = !readings(stay, sp).length; // what would stay is not a spell, so all of it returns
+    const all = !readings(stay, sp, most).length; // what would stay is not a spell, so all of it returns
     const back = (all ? sp.cards : m.cards).map(printed); // a transposed card gets its own number back
-    return { cost: 1, all, back, hand: [...me.hand, ...back], book: swap(all ? null : makeSpell(sp.id, stay, m.pick, sp)) };
+    return { cost: 1, all, back, hand: [...me.hand, ...back], book: swap(all ? null : makeSpell(sp.id, stay, most, m.pick, sp)) };
   }
   return null;
 }
 // ── Rituals & Mastery Seals ─────────────────────────────────────────────────────────
 const earns = (sp, [kind, size]) => !!sp && sp.kind === kind && sp.cards.length >= size;
-const meets = (key, spells) => SEALS[key].needs.every((need, i) => earns(spells[i], need)) && (!SEALS[key].also || SEALS[key].also(spells));
+const meets = (key, spells, seats) => SEALS[key].needs.every((need, i) => earns(spells[i], need)) && (!SEALS[key].also || SEALS[key].also(spells, seats));
 /** Every set of spells in this Spellbook that meets a Ritual, as lists of spell ids. */
-export function ritualFits(key, book) {
+export function ritualFits(key, book, seats = 2) {
   const { needs } = SEALS[key];
   const grow = (chosen) => {
-    if (chosen.length === needs.length) return meets(key, chosen) ? [chosen.map((sp) => sp.id)] : [];
+    if (chosen.length === needs.length) return meets(key, chosen, seats) ? [chosen.map((sp) => sp.id)] : [];
     const last = chosen.length && needs[chosen.length][0] === needs[chosen.length - 1][0] ? book.indexOf(chosen.at(-1)) : -1; // no set twice
     return book.filter((sp, i) => i > last && !chosen.includes(sp) && earns(sp, needs[chosen.length])).flatMap((sp) => grow([...chosen, sp]));
   };
   return grow([]);
 }
 /** The Rituals a player could set Seals from now: [{ key, sets }]. */
-export const sealChoices = (s, p) => Object.keys(SEALS).filter((key) => s.phase === 'main' || !SEALS[key].outer).map((key) => ({ key, sets: ritualFits(key, s.players[p].book) })).filter((x) => x.sets.length);
+export const sealChoices = (s, p) => Object.keys(SEALS).filter((key) => s.phase === 'main' || !SEALS[key].outer).map((key) => ({ key, sets: ritualFits(key, s.players[p].book, s.players.length) })).filter((x) => x.sets.length);
 export const holdsSeal = (s, p, key) => s.players[p].seals.some((x) => x.key === key);
 /** One spell, one Seal. */
 export const sealsClash = (list) => { const ids = list.flatMap((x) => x.spells); return new Set(ids).size !== ids.length; };
 /** The Seals that still work with this Spellbook. One moves to other spells if those still meet its Ritual. */
-function keepSeals(seals, book) {
-  const stay = seals.filter((x) => meets(x.key, x.spells.map((id) => book.find((sp) => sp.id === id))));
+function keepSeals(seals, book, seats) {
+  const stay = seals.filter((x) => meets(x.key, x.spells.map((id) => book.find((sp) => sp.id === id)), seats));
   for (const x of seals) {
     if (stay.some((y) => y.key === x.key)) continue;
-    const spells = ritualFits(x.key, book).find((set) => !sealsClash([...stay, { spells: set }]));
+    const spells = ritualFits(x.key, book, seats).find((set) => !sealsClash([...stay, { spells: set }]));
     if (spells) stay.push({ key: x.key, spells });
   }
   return seals.map((x) => stay.find((y) => y.key === x.key)).filter(Boolean);
@@ -281,7 +288,7 @@ export function sealsLost(s, m) {
   const { seals } = s.players[m.p];
   const r = seals.length && rebuilt(s, m, 0);
   if (!r) return [];
-  const kept = keepSeals(seals, r.book);
+  const kept = keepSeals(seals, r.book, s.players.length);
   return seals.filter((x) => !kept.some((y) => y.key === x.key)).map((x) => x.key);
 }
 const noteSeal = (s, p, key, k) => { s.stats.seals.push({ p, key, k, round: s.round, dry: s.phase === 'drought' }); };
@@ -321,7 +328,7 @@ export function check(s, m) {
   if (inPlay(s) && (m.back || m.swap)) {
     const r = rebuilt(s, m, 0);
     const key = m.back ? 'note' : 'magnitude';
-    if (r && !keepSeals(s.players[m.p].seals, r.book).some((x) => x.key === key)) out.push({ k: 'sealBreaks' });
+    if (r && !keepSeals(s.players[m.p].seals, r.book, s.players.length).some((x) => x.key === key)) out.push({ k: 'sealBreaks' });
   }
   return out;
 }
@@ -368,6 +375,7 @@ function objections(s, m) {
     if (s.dueled) out.push({ k: 'duelTwice' });
     if (s.used) out.push({ k: 'duelLate' });
     if (s.players[m.target]?.warded) out.push({ k: 'warded' });
+    if (!neighbours(s, m.p).includes(m.target)) out.push({ k: 'notBeside' });
   }
   return out;
 }
@@ -407,7 +415,7 @@ function riteProblems(s, m) {
   if (m.rite === 'dusk' && s.lastTurn) out.push({ k: 'duskLast' });
   return out;
 }
-export const canShift = (id, by) => !isWild(id) && !id.includes('~') && card(id).v + by >= DECK.minValue && card(id).v + by <= DECK.maxValue;
+export const canShift = (id, by) => !isWild(id) && !id.includes('~') && card(id).v + by >= LOWEST && card(id).v + by <= HIGHEST;
 const shifted = (id, by) => { const c = card(id); return c.e + '-' + String(c.v + by).padStart(2, '0') + '~' + id.split('-')[1]; };
 
 function perform(s, m, n) {
@@ -448,8 +456,11 @@ function perform(s, m, n) {
 /** A spell an Imprint can go on: one that gets cast. */
 export const canImprint = (sp) => !!sp.kind && sp.kind !== 'enchantment';
 /** What a card is worth in a duel. A wild is one below the highest card. */
-export const duelValue = (id) => (isWild(id) ? DECK.maxValue - 1 : card(id).v);
-export const fitsForm = (id, form) => isWild(id) || card(id).e === FORMS[form];
+export const duelValue = (id) => (isWild(id) ? HIGHEST - 1 : card(id).v);
+/** Echo has no form of its own, so it can take any (the draft's rule for five and six players). */
+export const fitsForm = (id, form) => isWild(id) || card(id).e === 'echo' || card(id).e === FORMS[form];
+/** The players sitting on either side: with two or three, that's everyone. */
+export const neighbours = (s, p) => { const n = s.players.length; return [...new Set([(p + 1) % n, (p + n - 1) % n])]; };
 /** Could this player start a duel now, within the rules? */
 export const canDuel = (s, p) => s.expansion === 'duels' && s.phase === 'main' && s.turn === p && !s.peek && !s.trade && s.players[p].hand.length > 0
   && s.players.some((q, i) => i !== p && !check(s, { t: 'duel', p, target: i }).length);
@@ -816,7 +827,7 @@ export function apply(before, m, n) {
     s.trade = null;
     if (r.back && me.school === 'menders' && s.phase === 'main') s.swap = r.back.slice();
     log(m.t, { made: made.map((sp) => ({ kind: sp.kind, size: sp.cards.length })), was, back: r.back && r.back.length, broke: m.spells && m.spells.length, soon: c.soon, loss: c.loss });
-    if (me.seals.length) dropSeals(s, m.p, keepSeals(me.seals, me.book), 'lost');
+    if (me.seals.length) dropSeals(s, m.p, keepSeals(me.seals, me.book, s.players.length), 'lost');
   } else if (m.t === 'continuity') {
     if (!mayContinue || !me.hand.includes(m.card) || s.phase !== 'main') return before;
     me.hand = without(me.hand, [m.card]); s.source.push(m.card);
@@ -903,7 +914,8 @@ export function replay(moves) {
   moves.forEach((m, n) => {
     if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name }); return; }
     if (m.t === 'start') {
-      const players = m.v === VERSIONS[2] ? 2 : seats.length;
+      // Only a `many` deal has more than three, even if more have sat down by now.
+      const players = m.v === VERSIONS[2] ? 2 : Math.min(seats.length, m.v === VERSIONS.many ? MAX_SEATS : 3);
       if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
       version = m.v; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }];
       return;
@@ -1013,4 +1025,4 @@ export function winner(s) {
   return rank[0].by.every((x, i) => x === rank[1].by[i]) ? null : rank[0].i;
 }
 export const totalCards = (s) => s.players.reduce((n, p) => n + p.hand.length + (s.phase === 'binding' && p.bound ? 1 : 0) + p.book.reduce((k, sp) => k + sp.cards.length, 0), 0) + s.source.length + s.array.filter(Boolean).length + s.reserve.length + (s.released || []).length + (s.rift ? s.rift.cards.length : 0) + (s.peek ? s.peek.held.length : 0) + s.players.filter((p) => p.aside).length + s.banished.length;
-export const DECK_SIZE = deckSize(DECK);
+export const DECK_SIZE = deckSize(deckFor(2));

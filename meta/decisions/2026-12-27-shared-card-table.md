@@ -105,3 +105,7 @@ Sam finished the Trials from a link with the Spellbooks filled in, which has no 
 ## Power allocations in the log (2026-12-27)
 
 Sam asked whether the log includes how power was allocated. It now has a line per trial with what each player put in and a line per player with what they left unspent. The Trials page sends a result it already sent once more, so a result already in a log is filled in when the finished Trials are opened again from the table's button.
+
+## Four, five and six seats (2026-12-27)
+
+Sam asked for up to six players. Set-up follows rulebook v3.3 for each count: at 5 and 6 the deck adds Echo and two more Wilds (79 cards), Capacity starts at 2 counters, and Enchantments go to five cards. The Schools market is players + 2, only neighbours can be challenged in Spell Duels, and the Spanning Arc needs four energies at 5 and 6. The Schism stays two-player. Games of four or more carry their own version number, so an older open page asks to be reloaded; games of two and three replay exactly as before. The current rulebook text of the Ascension Trials covers 2 to 5, so at six the companion says so and the other packages have to be used. On a phone, three or more opponents fold to one line each.

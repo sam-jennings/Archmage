@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -478,7 +478,7 @@ test('three seats: who can sit, who is dealt in, and which games allow it', () =
   const sit = (id) => ({ t: 'sit', id, name: id });
   const start3 = { t: 'start', v: versionFor(3), seed: 4, first: 2, at: T0 };
   const three = replay([sit('a'), sit('b'), sit('c'), sit('d'), start3]);
-  assert.deepEqual(three.seats.map((x) => x.id), ['a', 'b', 'c']);
+  assert.deepEqual(three.seats.map((x) => x.id), ['a', 'b', 'c', 'd']);
   const s = three.table;
   assert.deepEqual([s.players.length, s.source.length, s.array.length, s.turn], [3, 36, 5, 2]);
   assert.equal(totalCards(s), DECK_SIZE);
@@ -491,6 +491,39 @@ test('three seats: who can sit, who is dealt in, and which games allow it', () =
   assert.equal(replay(two).seats.length, 2, 'not in the middle of a game');
   const after = replay([...two, { t: 'finish', p: 0, at: T0 }, sit('c')]);
   assert.deepEqual([after.seats.length, after.table.players.length], [3, 2], 'in the next deal, not this one');
+});
+
+test('four to six seats: the right deck, starting counters and Enchantments', () => {
+  const sit = (id) => ({ t: 'sit', id, name: id });
+  const at = (n, more = {}) => replay([...['a', 'b', 'c', 'd', 'e', 'f', 'g'].slice(0, n).map(sit), { t: 'start', v: versionFor(Math.min(n, 6), more.game), seed: 4, first: 1, at: T0, ...more }]);
+  const shape = (s) => [s.players.length, totalCards(s), s.source.length, s.players[0].counters, s.players[0].hand.length];
+  assert.deepEqual(shape(at(4).table), [4, 62, 29, 1, 7]);
+  assert.deepEqual(shape(at(5).table), [5, 79, 39, 2, 7]);
+  assert.deepEqual(shape(at(6).table), [6, 79, 32, 2, 7]);
+  assert.deepEqual([at(7).seats.length, at(7).table.players.length], [6, 6], 'nobody else can sit');
+  assert.equal(at(6, { game: 'schools' }).table.market.length, 8);
+  assert.equal(at(4, { game: 'schism', ending: 'rift' }).table, null);
+  assert.ok(canReplay(versionFor(4)) && ![2, 3].map((n) => versionFor(n)).concat(versionFor(2, 'duels'), versionFor(3, 'seals')).includes(versionFor(4, 'duels')), 'a page from before four seats asks to be reloaded');
+  const five = ['void-09', 'flux-09', 'radiance-09', 'aether-09', 'echo-09'];
+  const kind = (ids, n) => readings(ids, null, enchMaxFor(n)).map((r) => [r.kind, r.pts]);
+  assert.deepEqual(kind(five, 5), [['enchantment', 16]]);
+  assert.deepEqual(kind([...five.slice(0, 4), 'wild-1'], 4), [], 'four at most with up to four players');
+  assert.deepEqual(kind([...five, 'wild-1'], 6), []);
+  // On the table: a fifth card brings the counters up from +3 to +5 next turn.
+  const s = structuredClone(at(5).table);
+  Object.assign(s, { phase: 'main', turn: 0, collected: true });
+  s.players[0].hand = ['echo-09']; s.players[0].book = [{ id: 'x', kind: 'enchantment', as: {}, lo: null, cards: five.slice(0, 4) }];
+  const next = apply(s, { t: 'empower', p: 0, spell: 'x', cards: ['echo-09'] }, 9);
+  assert.deepEqual([next.players[0].book[0].kind, next.players[0].book[0].cards.length, next.players[0].soon], ['enchantment', 5, 2]);
+});
+
+test('four or more: duels only with the players beside you, Echo fits any form, and the Spanning Arc needs one energy fewer than the deck', () => {
+  const s = { players: Array(5).fill({}) };
+  assert.deepEqual([neighbours(s, 0), neighbours({ players: [1, 2, 3] }, 1), neighbours({ players: [1, 2] }, 1)], [[1, 4], [2, 0], [0]]);
+  assert.ok(Object.keys(FORMS).every((f) => fitsForm('echo-03', f)));
+  const arc = [{ id: 'a', kind: 'transfiguration', cards: ['void-04', 'flux-05', 'radiance-06', 'void-07'] }];
+  assert.deepEqual([ritualFits('breadth', arc, 4).length, ritualFits('breadth', arc, 5).length], [1, 0]);
+  assert.equal(ritualFits('breadth', [{ ...arc[0], cards: ['void-04', 'flux-05', 'radiance-06', 'echo-07'] }], 6).length, 1);
 });
 
 test('three players: Schools are picked in reverse turn order, and turns go round', () => {
@@ -709,17 +742,17 @@ test('Inner Flame, Held Note and Magnitude', () => {
 const seen = new Set();
 const powers = new Set(); // Schools whose power the story saw used
 const GAMES = 100;
-for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3], ['Spell Duels', { game: 'duels' }], ['Spell Duels, three players', { game: 'duels' }, 3], ['Rituals and Seals', { game: 'seals' }], ['Rituals and Seals, three players', { game: 'seals' }, 3]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
+for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3], ['Spell Duels', { game: 'duels' }], ['Spell Duels, three players', { game: 'duels' }, 3], ['Rituals and Seals', { game: 'seals' }], ['Rituals and Seals, three players', { game: 'seals' }, 3], ['plain, four players', {}, 4], ['plain, five players', {}, 5], ['plain, six players', {}, 6], ['The Schools, six players', { game: 'schools' }, 6], ['The Last Rites, five players', { game: 'rites' }, 5], ['Spell Duels, six players', { game: 'duels' }, 6], ['Rituals and Seals, five players', { game: 'seals' }, 5]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
   let x = 42;
   const rnd = (n) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return (x >> 8) % n; };
   for (let g = 0; g < GAMES; g++) {
     const moves = opening(g + 1);
     if (!g) seen.clear();
-    if (seats === 3) moves.splice(2, 0, { t: 'sit', id: 'c', name: 'Cy' });
+    if (seats > 2) moves.splice(2, 0, ...['c', 'd', 'e', 'f'].slice(0, seats - 2).map((id) => ({ t: 'sit', id, name: id })));
     moves.at(-1).v = versionFor(seats, extra.game);
     Object.assign(moves.at(-1), extra, { first: g % seats });
     let s = replay(moves).table;
-    const play = (m) => { const n = moves.length; const next = apply(s, m, n); if (next === s) return false; moves.push(m); s = next; assert.equal(totalCards(s), DECK_SIZE); return true; };
+    const play = (m) => { const n = moves.length; const next = apply(s, m, n); if (next === s) return false; moves.push(m); s = next; assert.equal(totalCards(s), fullDeck(seats).length); return true; };
     while (s.phase === 'schools') play({ t: 'school', p: s.turn, school: s.market[rnd(s.market.length)] });
     for (const p of s.players.keys()) play({ t: 'bind', p, card: s.players[p].hand[rnd(7)] });
     assert.equal(s.players.length, seats);
@@ -786,7 +819,8 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
     assert.equal(own.length, s.log.filter((e) => e.k === 'turn' || e.k === 'begins').length);
     H.players.forEach((q, p) => { if (q.school) powers.add(s.players[p].school); });
   }
-  if (name.startsWith('Rituals')) assert.deepEqual([...seen].sort(), ['breadth', 'continuity', 'flame', 'magnitude', 'note', 'symmetry']);
+  // With more seats, a Conjuration of 7 that can trade a card is too rare to count on.
+  if (name.startsWith('Rituals')) assert.deepEqual([...seen, ...(seats > 3 ? ['magnitude'] : [])].filter((k, i, all) => all.indexOf(k) === i).sort(), ['breadth', 'continuity', 'flame', 'magnitude', 'note', 'symmetry']);
   if (name.startsWith('Spell Duels')) assert.deepEqual([...seen].sort(), ['displace', 'guard', 'mark', 'paid', ...(seats > 2 ? ['spoils'] : []), 'toss']);
   if (name.startsWith('The Schools')) assert.deepEqual([...powers].sort(), SCHOOLS.filter((k) => k !== 'depthseekers').sort());
   if (name.startsWith('The Schools')) assert.deepEqual([...seen].sort(), ['archive', 'aside', 'late', 'refill', 'swap']);

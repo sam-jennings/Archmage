@@ -1,11 +1,11 @@
 // SHARED CARD TABLE — words. {placeholders} are filled by the page.
 export const S = {
   title: 'Card table',
-  intro: 'Play {title} together, two or three of you, each on your own phone or laptop. The table deals, hides your hands, names spells and adds up the score. It reminds you of the rules, but you decide.',
+  intro: 'Play {title} together, two to six of you, each on your own phone or laptop. The table deals, hides your hands, names spells and adds up the score. It reminds you of the rules, but you decide.',
   name: 'Your name', create: 'Open a new table', creating: 'Opening…', haveCode: 'Or join with a code', join: 'Join', code: 'Code',
   rejoin: 'Go back to table {code}',
   noTable: 'There is no table with that code. Check the link, or open a new one.',
-  and: ' & ', third: 'Playing with three? Send the link and wait for them before you deal.', wasHere: 'Already at this table on another device?',
+  and: ' & ', more_: 'You have {n} players, and up to {max} can play. If anyone else is coming, send the link and wait for them before you deal.', wasHere: 'Already at this table on another device?',
   nextDeal: 'They’re finishing a game', nextDealNote: 'You have a seat, and you’ll be in the next deal.',
   wait: 'Send this link to the other players', waitNote: 'You can deal once someone joins. Stay on a call so you can talk.',
   share: 'Share the link', copy: 'Copy the link', copied: 'Copied', shareText: 'Join my Arcane Drought table',
@@ -17,12 +17,12 @@ export const S = {
 
   // One person playing every seat
   solo: {
-    title: 'Or test it on your own', say: 'Play every seat yourself on this device. The table shows the cards of whoever goes next.', go: 'Play {n} seats', name: 'Player {n}',
+    title: 'Or test it on your own', say: 'Play every seat yourself on this device. The table shows the cards of whoever goes next. How many seats?', go: '{n}', goLabel: 'Play {n} seats', name: 'Player {n}',
     how: 'You play every seat. After each turn, the table shows the next player’s cards. Tap a name at the top to look at someone else’s.', showing: 'Whose cards are showing', log: 'Test game: one person played every seat',
   },
   you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
-  hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',
+  hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', openBook: 'Show or hide {name}’s Spellbook', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',
   countersLabel: 'Counters', counters: '{free} of {all} counters', soon: '+{n} next turn', sort: { energy: '⇅ by energy', value: '⇅ by number' }, sortLabel: 'Sort your hand',
   steps: { rift: 'Rift', collection: 'Collect', casting: 'Cast', learning: 'Learn' },
   counterOn: 'cast this turn', wildAs: 'as {v}', notSpell: 'Not a spell', notSpellLog: 'cards that don’t make a spell', faceDown: 'face down',
@@ -115,6 +115,7 @@ export const S = {
       'There are no duels in the Drought.',
     ],
     spoilsTwo: 'If they answer, both cards go to the Arcane Reserve.', spoilsThree: 'If they answer, the winner takes either card into hand and the other goes to the Arcane Reserve.',
+    besideRule: 'You can only challenge the players on either side of you: whoever plays just before you and just after you.', echoRule: 'An Echo card matches any form.',
     wardedRule: 'After a duel, the defender is Warded. Nobody can challenge them until their next turn starts.',
     imprints: 'Imprints', imprintRule: 'The next time the marked spell is cast, whoever placed the Imprint draws 1 from the Source, then discards 1. You can have one Imprint out at a time. It goes if the spell isn’t cast before your next turn starts, or if the spell is broken up. On your own spell, it stays until your next turn ends. All Imprints go when the Drought begins.',
     forms: {
@@ -145,7 +146,7 @@ export const S = {
     rowSet: 'Seals set', rowLost: 'Lost by breaking the shape', rowLeft: 'Not renewed', rowDry: 'Stopped by the Drought', rowUsed: 'Times used',
     list: {
       continuity: { ritual: 'The Unbroken Run', seal: 'Continuity', short: 'Continuity', need: 'a Transfiguration of 5 or more cards.', does: 'Once a turn, right after you collect, you may put 1 card from your hand on the bottom of the Source, then draw 1.' },
-      breadth: { ritual: 'The Spanning Arc', seal: 'Breadth', short: 'Breadth', need: 'a Transfiguration of 4 or more cards with at least 3 energies. Wilds don’t count as an energy.', does: 'When you cast a Transfiguration, look at the top 3 cards of the Arcane Reserve before you discard. You may take 1 of them instead of a card from the Array. If you do, move 1 Array card to the Arcane Reserve.' },
+      breadth: { ritual: 'The Spanning Arc', seal: 'Breadth', short: 'Breadth', need: 'a Transfiguration of 4 or more cards with all but one of the energies in the deck: at least 3 with up to four players, or 4 with five or six. Wilds don’t count as an energy.', does: 'When you cast a Transfiguration, look at the top 3 cards of the Arcane Reserve before you discard. You may take 1 of them instead of a card from the Array. If you do, move 1 Array card to the Arcane Reserve.' },
       symmetry: { ritual: 'The Twin Pillars', seal: 'Symmetry', short: 'Symmetry', need: 'a Conjuration and a Transfiguration of equal size.', does: 'When you cast a Conjuration, you may take 1 of its cards from the Array instead of the Source.' },
       flame: { ritual: 'The Inward Turn', seal: 'The Inner Flame', short: 'Inner Flame', need: '3 or more Enchantments.', does: 'When you collect from the Source or the Released Reserve, look at the top card first. Take it, or put it on the bottom and take the next one.' },
       note: { ritual: 'The Threefold Voice', seal: 'The Held Note', short: 'Held Note', need: 'a Conjuration, a Transfiguration and an Enchantment.', does: 'When you add cards to a spell, you may also take 1 card back from it. It must still be a spell.' },
@@ -180,7 +181,7 @@ export const S = {
   spellsTitle: 'The four spells', points: 'Points by number of cards',
   guide: {
     conjuration: 'The numbers don’t matter.', transfiguration: 'Any energies, such as 5, 6, 7.',
-    enchantment: 'The same number from different energies, 4 cards at most.', perfect: 'Like 8, 9, 10 of one energy. This scores the most.',
+    enchantment: 'The same number from different energies, {n} cards at most.', perfect: 'Like 8, 9, 10 of one energy. This scores the most.',
   },
   howTitle: 'How this table works', gotIt: 'Got it',
   how: [
@@ -200,7 +201,7 @@ export const S = {
     collectFirst: 'You haven’t collected a card yet this turn.',
     castAfterLearning: 'You have started learning, so Casting is over this turn.',
     sealBreaks: 'This would break the shape its Seal needs, so the Seal can’t be used for it.',
-    castAfterDuel: 'You have fought a duel, so Casting is over this turn.', duelTwice: 'You have already started a duel this turn.', duelLate: 'You have started learning. Duels come before that.', warded: 'That player is Warded until their next turn starts.',
+    castAfterDuel: 'You have fought a duel, so Casting is over this turn.', duelTwice: 'You have already started a duel this turn.', duelLate: 'You have started learning. Duels come before that.', warded: 'That player is Warded until their next turn starts.', notBeside: 'You can only challenge the players on either side of you.',
     castTwice: 'You have already cast that spell this turn.',
     noCounters: ['You don’t have enough counters left. You have {n} in total.', 'You don’t have enough counters left. You have {n} in total.'],
     sourceShort: ['The Source has only {n} card left, which isn’t enough for this spell.', 'The Source has only {n} cards left, which isn’t enough for this spell.'],

@@ -27,6 +27,8 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 .ct-tools .ax-btn { letter-spacing: 0.05em; }
 
 .ct-table { --w: 46px; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ax-sp-3); }
+/* What is not an opponent. It becomes a column of its own on a wide screen with many players. */
+.ct-mid { display: contents; }
 .ct-label { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--ax-sp-3); margin-bottom: 6px; font-size: var(--ax-fs-small); line-height: 1.3; color: var(--ax-text-soft); }
 .ct-label > span:first-child { font-family: var(--ax-font-display); font-weight: 600; font-size: 0.8125rem; color: var(--ax-text); }
 .ct-label > b { margin-left: auto; color: var(--ax-gold); }
@@ -38,6 +40,7 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 .ct-card[data-e='void'] { --e: var(--ax-void); }
 .ct-card[data-e='flux'] { --e: var(--ax-flux); }
 .ct-card[data-e='aether'] { --e: var(--ax-aether); }
+.ct-card[data-e='echo'] { --e: var(--ax-echo); }
 .ct-card[data-e='wild'] { --e: var(--ax-wild); }
 .ct-back img { width: 100%; height: 100%; object-fit: cover; }
 .ct-emblem { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; transform: translateY(16%) scale(1.2); -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 calc(var(--w) * 0.29), transparent calc(var(--w) * 0.35)); mask-image: radial-gradient(circle at 50% 45%, #000 calc(var(--w) * 0.29), transparent calc(var(--w) * 0.35)); }
@@ -57,6 +60,8 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 /* Playing every seat yourself: whose cards are showing */
 .ct-solo { display: flex; gap: var(--ax-sp-2); }
 .ct-solo .ax-btn { flex: 1; letter-spacing: 0.03em; padding: 4px; }
+.ct-solo:is([data-n='4'], [data-n='5'], [data-n='6']) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ct-solo:is([data-n='5'], [data-n='6']) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ct-solo [aria-pressed='true'] { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); color: var(--ax-gold); }
 .ct-solo [data-next] { border-style: dashed; border-color: var(--ax-gold); }
 .ct-page:has(> .ct-solo) { grid-template-rows: auto auto 1fr auto; }
@@ -141,6 +146,15 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-rivals[data-n='2'] .ct-rival[data-on] { border-color: var(--ax-gold); }
 .ct-rivals[data-n='2'] .ct-book { flex-wrap: nowrap; overflow-x: auto; padding: 4px; margin: -4px; }
 .ct-rivals[data-n='2'] .ct-spell { flex: none; }
+/* Three or more: one line each on a phone. */
+.ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { gap: 4px; }
+.ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) .ct-rival { position: relative; padding: 5px 8px 5px 26px; border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); }
+.ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) .ct-rival[data-on] { border-color: var(--ax-gold); }
+.ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) .ct-label { min-height: 34px; margin: 0; }
+.ct-fold { position: absolute; inset: 0 0 auto; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ct-fold::before { content: ''; position: absolute; left: 10px; top: 17px; width: 7px; height: 7px; border: solid var(--ax-text-soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.ct-rival[data-open] .ct-fold::before { transform: rotate(45deg); }
+.ct-fold ~ .ct-label button.ct-badge { z-index: 1; }
 .ct-rival { --w: 34px; padding-bottom: 2px; }
 .ct-rival .ct-spell-name { font-size: 0.875rem; }
 
@@ -186,6 +200,9 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-over dl { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ax-sp-3); font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
 .ct-over dd { text-align: right; color: var(--ax-text); }
 
+.ct-over > *, .ct-over .ax-disc-body > * { min-width: 0; }
+.ct-over .ax-disc-body { grid-template-columns: minmax(0, 1fr); }
+.ct-wide { overflow-x: auto; }
 .ct-rounds { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
 .ct-rounds caption { text-align: left; }
 .ct-rounds th, .ct-rounds td { padding: 3px var(--ax-sp-2) 3px 0; text-align: right; border-bottom: 1px solid var(--ax-line); font-weight: 400; overflow-wrap: break-word; }
@@ -208,6 +225,10 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 
 /* On a phone the site menu gives its space to the table, and can't be tapped by accident. */
 @media (max-width: 719px) {
+  /* Playing every seat yourself, the names at the top already lead to everyone's cards. */
+  .ct-solo ~ .ct-table > .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { display: none; }
+  .ct-fold ~ .ct-book { display: none; }
+  .ct-rival[data-open] .ct-fold ~ .ct-book { display: flex; margin-top: 6px; }
   .ct-playing .ax-top { display: none; }
   .ct-playing .ct-page { min-height: 100dvh; padding-top: calc(var(--ax-sp-2) + env(safe-area-inset-top)); }
 }
@@ -218,6 +239,11 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-rivals[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ct-rivals[data-n='2'] .ct-rival { --w: 40px; }
   .ct-rivals[data-n='2'] .ct-book { flex-wrap: wrap; }
+  .ct-fold { display: none; }
+  .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ax-sp-2); }
+  .ct-rivals[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) .ct-rival { --w: 34px; padding: 6px 8px; }
+  .ct-solo:is([data-n='4'], [data-n='5'], [data-n='6']) { display: flex; }
   .ct-hand { --w: 62px; gap: 10px 8px; }
   .ct-shared { --w: 72px; --gap: 10px; grid-template-columns: auto auto auto; justify-content: center; column-gap: var(--ax-sp-5); }
   .ct-shared-dry { grid-template-columns: 1fr; --w: 56px; }
@@ -228,4 +254,11 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-status { position: relative; }
   .ct-track { margin-left: 0; }
   .ct-last { padding-right: 24rem; }
+}
+/* Four or more on a wide screen: opponents down the side, so your hand stays in view. */
+@media (min-width: 1080px) {
+  .ct-page:has(.ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5'])) { max-width: 82rem; }
+  .ct-table:has(> .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5'])) { grid-template-columns: minmax(0, 1fr) 24rem; column-gap: var(--ax-sp-5); }
+  .ct-table > .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { order: 2; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .ct-table:has(> .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5'])) > .ct-mid { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ax-sp-3); }
 }

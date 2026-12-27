@@ -50,7 +50,7 @@ export const STRINGS = {
       play: { when: 'At the table · on your phone', title: 'Table Companion', text: 'A quick reference for during the game: the turn, the four spells, the score and the set-up.', go: 'Open the Table Companion' },
       learn: { when: 'Before your first game', title: 'Learn', text: 'The whole game in five minutes, one screen at a time.', go: 'Start the first-game path' },
       rules: { when: 'First read · settling a dispute', title: 'Rules', text: 'Every rule in the board’s order. Searchable and printable.', go: 'Read the full rules' },
-      online: { when: '2 or 3 players · in your browser', title: 'Play online', text: 'A shared card table, each of you on your own phone or laptop. It deals, hides your hands and adds up the score.', go: 'Open the card table' },
+      online: { when: '2 to 6 players · in your browser', title: 'Play online', text: 'A shared card table, each of you on your own phone or laptop. It deals, hides your hands and adds up the score.', go: 'Open the card table' },
       expansions: { when: 'Once you know the game', title: 'Expansions', text: 'New ways to play, all still in development. Several can be tried on the card table.', go: 'See the expansions' },
       trials: { when: 'End of game · advanced', title: 'Ascension Trials', text: 'Swap the final score for six secret contests. The companion does the sums.', go: 'Open the Trials companion' },
     },
