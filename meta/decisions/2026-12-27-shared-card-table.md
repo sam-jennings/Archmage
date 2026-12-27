@@ -65,3 +65,13 @@ None. No rule, term or version changes.
 - [x] The Schism, The Schools and The Last Rites on the table
 - [x] Third seat, Spell Duels, Rituals & Mastery Seals (published 2026-12-27)
 - [x] `web-apps/v2/tools/check-rules-data.mjs`, `web-apps/v2/sw.js`: the table is online-only
+
+## On to the Ascension Trials (2026-12-27)
+
+Sam asked for a direct link after playing a solo game. The scores screen has "Go on to the
+Ascension Trials", which opens the companion (`web-apps/v2/trials/`) with every player and
+Spellbook already entered (`trials/from-table.js`). One device playing every seat gets
+pass-and-play; separate devices each press the button and meet in one room, with the first
+seat as host. Cards go by their printed numbers. The rules package is still the host's
+choice: no default is set, and this does not unpark the Trials playtests. The button is
+offered after every kind of game, though no expansion has been tested with the Trials.

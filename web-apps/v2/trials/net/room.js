@@ -7,7 +7,7 @@
 // can see an allocation early, and nobody can change theirs after seeing another's.
 //
 // Room shape (the transport stores it as one JSON tree; empty values vanish):
-//   meta:    { app, round, phase: 'books' | 'allocate' | 'reveal', host, rulesetId, options, order: [playerId] }
+//   meta:    { app, from (a game from the card table), round, phase: 'books' | 'allocate' | 'reveal', host, rulesetId, options, order: [playerId] }
 //   players: { <id>: { name, joined, spells: [...], done, seal, open: { allocation, salt } } }
 //
 // This file is the protocol: pure functions plus one small controller that takes a
@@ -125,6 +125,16 @@ export function connectRoom({ transport, store, meId, onChange, onError = () => 
       const existing = await transport.get('meta');
       if (existing) throw Object.assign(new Error('room-exists'), { code: 'room-exists' });
       await transport.put('', { meta: { app: APP, round: 1, phase: 'books', host: meId, rulesetId, options: options || {}, created: Date.now() }, players: { [meId]: { name, joined: Date.now() } } });
+    },
+    /**
+     * A room whose players and Spellbooks are already known (from the card table): fill it if
+     * it is empty, go in if it is this game's. False when another game holds the code.
+     */
+    async enter(tree) {
+      const existing = await transport.get('meta');
+      if (existing) return existing.app === APP && existing.from === tree.meta.from;
+      await transport.put('', tree);
+      return true;
     },
     /** Join (or rejoin) a room that is still taking wizards. */
     async join({ name }) {

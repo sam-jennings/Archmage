@@ -1,0 +1,71 @@
+// From the shared card table (../table/) to the Trials: a finished game's players and their
+// Spellbooks, carried in the address after the '#', so they are never sent to a server on the
+// way. Pure: both pages import this file, and tests run it without a browser.
+//
+// A game played on several devices opens one room: everyone who follows the link from their
+// own scores screen works out the same room code from `from`, and whoever arrives first fills
+// the room. A game played on one device opens pass-and-play.
+
+import { makeSpell, TYPE_OF_KIND } from './book.js';
+import { newSession } from './state.js';
+import { APP } from './net/room.js';
+
+const MARK = '#table=';
+const NEEDS_ENERGY = ['conjuration', 'perfect'];
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // the letters room codes use
+const card = (text) => { const [e, v] = text.split(':'); return { e, v: v ? Number(v) : null }; };
+
+/**
+ * @param from     what makes this game unique: its table code and when it started
+ * @param me       this device's player id, or null when one device plays every seat
+ * @param players  [{ id, name, spells: [{ kind, cards: [{ e, v }] }] }]; kinds as the hand checker names them
+ */
+export function toHash({ from, me, players }) {
+  const pack = players.map((p) => [p.id, p.name, p.spells.filter((sp) => TYPE_OF_KIND[sp.kind]).map((sp) => [sp.kind, sp.cards.map((c) => (c.v == null ? c.e : c.e + ':' + c.v)).join(' ')])]);
+  return MARK + encodeURIComponent(JSON.stringify({ from, me: me || null, players: pack }));
+}
+
+/** The game in an address, with Spellbooks as the companion keeps them; null when there is none or it can't be read. */
+export function fromHash(hash) {
+  if (!String(hash || '').startsWith(MARK)) return null;
+  try {
+    const { from, me, players } = JSON.parse(decodeURIComponent(hash.slice(MARK.length)));
+    let n = 1;
+    const list = players.map(([id, name, spells]) => ({
+      id: String(id), name: String(name).slice(0, 24),
+      spells: spells.map(([kind, text]) => {
+        const cards = text.split(' ').map(card);
+        if (!TYPE_OF_KIND[kind]) throw new Error('unknown spell');
+        const real = cards.find((c) => c.v != null);
+        return makeSpell('s' + n++, { type: TYPE_OF_KIND[kind], size: cards.length, energy_domain: NEEDS_ENERGY.includes(kind) ? real.e : null }, cards);
+      }),
+    }));
+    if (!from || list.length < 2 || (me && !list.some((p) => p.id === me))) return null;
+    return { from: String(from), me: me || null, players: list };
+  } catch { return null; }
+}
+
+/** One device for everyone: a pass-and-play session with the Spellbooks already entered. */
+export function tableSession(game, { rulesetId = null, options = {} } = {}) {
+  return {
+    ...newSession({ rulesetId, options }), from: game.from, phase: 'books',
+    players: game.players.map(({ id, name }) => ({ id, name })),
+    books: Object.fromEntries(game.players.map((p) => [p.id, p.spells])),
+    nextId: game.players.reduce((n, p) => n + p.spells.length, 1),
+  };
+}
+
+/** The room code for this game: the same on every device. `attempt` moves on when another game holds the code. */
+export function tableRoomCode(from, attempt = 0) {
+  let x = 2166136261;
+  for (const ch of from + '/' + attempt) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return Array.from({ length: 4 }, () => { const c = LETTERS[x % LETTERS.length]; x = Math.floor(x / LETTERS.length); return c; }).join('');
+}
+
+/** The whole room as it starts: everyone seated in table order, Spellbooks entered, the first seat as host. */
+export function tableRoom(game, { rulesetId = null, options = {} } = {}, at = Date.now()) {
+  return {
+    meta: { app: APP, from: game.from, round: 1, phase: 'books', host: game.players[0].id, rulesetId, options, created: at },
+    players: Object.fromEntries(game.players.map((p, i) => [p.id, { name: p.name, joined: i + 1, spells: p.spells, done: true }])),
+  };
+}

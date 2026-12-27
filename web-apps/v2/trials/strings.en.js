@@ -98,6 +98,14 @@ export const TRIALS_STRINGS = {
     inactive: 'This trial is not run at this player count.',
   },
 
+  table: {
+    intro: 'These are the final Spellbooks from your card table. Check them, then begin.',
+    introNet: 'These are the final Spellbooks from your card table. Each of you opens the Trials from your own scores screen, and you all meet here.',
+    opening: 'Bringing your Spellbooks from the card table…',
+    failed: 'Your Spellbooks are here, but the shared room did not open.',
+    retry: 'Try again',
+    onePhone: 'Pass one phone round instead',
+  },
   book: {
     heading: 'Spellbooks',
     intro: 'Enter each final Spellbook. They are public: everyone can see everyone\'s power.',

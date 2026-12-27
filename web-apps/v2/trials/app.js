@@ -8,13 +8,14 @@ import { makeT } from './describe.js';
 import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, playableCounts, optionValues } from './rulesets/index.js';
 import { newSession, reduce, tableStates } from './state.js';
 import { render as renderViews } from './views.js';
+import { fromHash, tableSession, tableRoom, tableRoomCode } from './from-table.js';
 
 const T = makeT(TRIALS_STRINGS);
 const main = document.getElementById('main');
 const query = new URLSearchParams(location.search);
 
 // ── What this phone remembers ───────────────────────────────────────────────────────
-const KEY = { session: 'trials:session', pack: 'trials:pack', me: 'trials:me', room: 'trials:room' };
+const KEY = { session: 'trials:session', table: 'trials:table', pack: 'trials:pack', me: 'trials:me', room: 'trials:room' };
 // Who this phone is in a room, and its sealed allocation. With ?net=local (several tabs of
 // one browser standing in for several phones) each TAB must be its own wizard, so that
 // identity lives in the tab; otherwise it lives on the phone and survives a restart.
@@ -33,19 +34,23 @@ function startingPack() {
   return { rulesetId: DEFAULT_RULESET_ID && findRuleset(DEFAULT_RULESET_ID) ? DEFAULT_RULESET_ID : null, options: {} };
 }
 
-let session = store.get(KEY.session, null);
+// A finished game from the shared card table. It is kept apart from the pass-and-play game stored here.
+let table = fromHash(location.hash);
+const sessionKey = () => (table ? KEY.table : KEY.session);
+let session = store.get(sessionKey(), null);
 if (query.get('room')) session = null; // a join link never disturbs a pass-and-play game stored here
-if (!session || session.v !== 1 || session.mode !== 'pass' || (session.rulesetId && !findRuleset(session.rulesetId))) session = newSession(startingPack());
+if (table) { if (!session || session.v !== 1 || session.from !== table.from || (session.rulesetId && !findRuleset(session.rulesetId))) session = tableSession(table, startingPack()); }
+else if (!session || session.v !== 1 || session.mode !== 'pass' || (session.rulesetId && !findRuleset(session.rulesetId))) session = newSession(startingPack());
 else if (query.get('ruleset') && findRuleset(query.get('ruleset')) && session.phase !== 'results' && session.rulesetId !== query.get('ruleset')) session = reduce(session, { type: 'set-ruleset', rulesetId: query.get('ruleset'), options: {} });
 
 // Screen state that is never stored: who is holding the phone, open editors, messages.
 const ui = {
-  mode: query.get('room') ? 'net' : 'pass',
+  mode: query.get('room') ? 'net' : 'pass', arriving: !!(table && table.me),
   holder: null, gate: null, confirmLock: false, confirmBack: false,
   bookFor: null, entry: 'cards', cards: [], energy: null, quick: { type: 'conjuration', size: 3, energy: null },
   revealed: 0, display: false, seals: null, error: null, nameDraft: '', codeDraft: (query.get('room') || '').toUpperCase(), busy: false, copied: false,
 };
-const net = { api: null, code: null, me: seat.get(KEY.me, null), room: null };
+const net = { api: null, code: null, me: table && table.me ? table.me : seat.get(KEY.me, null), room: null };
 
 // ── Derived context for the views ───────────────────────────────────────────────────
 function context() {
@@ -65,7 +70,8 @@ function context() {
     domainName,
     trialName: (id) => (ruleset && ruleset.ui.trials[id] ? ruleset.ui.trials[id].name : id),
     playerName: (id) => (session.players.find((p) => p.id === id) || { name: '?' }).name,
-    act, set, choosePack, netCreate, netJoin, netLeave,
+    fromTable: !!table,
+    act, set, choosePack, netCreate, netJoin, netLeave, netTable, onePhone,
   };
 }
 
@@ -97,7 +103,7 @@ function act(action, uiPatch = {}) {
   if (session.mode !== 'net') {
     session = next;
     if (action.type === 'reveal') ui.revealed = 0;
-    if (ui.mode !== 'net') store.set(KEY.session, session);
+    if (ui.mode !== 'net') store.set(sessionKey(), session);
     return paint();
   }
   const api = net.api; const me = net.me;
@@ -171,10 +177,37 @@ async function netJoin(code, name, rejoin = false) {
     seat.set(KEY.room, code); api.start();
   } catch (error) { if (rejoin) { seat.set(KEY.room, null); ui.busy = false; paint(); } else fail(error); }
 }
+/** From the card table, a phone each: everyone's link leads to the same room, and whoever arrives first fills it. */
+async function netTable() {
+  set({ busy: true, error: null });
+  const first = table.players[0].id === table.me;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = tableRoomCode(table.from, attempt);
+    try {
+      const api = await openRoom(code);
+      if (!(await api.enter(tableRoom(table, first ? startingPack() : {})))) continue;
+      ui.arriving = false; ui.mode = 'net';
+      api.start();
+      return;
+    } catch (error) { return fail(error); }
+  }
+  fail({ code: 'room-exists' });
+}
+/** From the card table, but everyone shares this phone after all. */
+function onePhone() {
+  session = tableSession(table, startingPack());
+  set({ arriving: false, busy: false, error: null });
+}
+/** Back to an ordinary visit: a refresh no longer returns to the card table's game. */
+function forgetTable() {
+  if (!table) return;
+  table = null; net.me = seat.get(KEY.me, null);
+  history.replaceState(null, '', location.pathname + location.search);
+}
 function netLeave() {
   if (net.api) net.api.stop();
   net.api = null; net.code = null; net.room = null;
-  seat.set(KEY.room, null);
+  if (table) forgetTable(); else seat.set(KEY.room, null);
   session = newSession({ ...startingPack(), mode: 'pass' });
   set({ mode: 'net', busy: false, error: null });
 }
@@ -182,4 +215,5 @@ function netLeave() {
 paint();
 // A refresh in the middle of a networked game puts this phone back in its seat.
 const lastRoom = seat.get(KEY.room, null);
-if (lastRoom && net.me && (!query.get('room') || query.get('room').toUpperCase() === lastRoom)) { ui.mode = 'net'; netJoin(lastRoom, '', true); }
+if (table) { if (table.me) netTable(); }
+else if (lastRoom && net.me && (!query.get('room') || query.get('room').toUpperCase() === lastRoom)) { ui.mode = 'net'; netJoin(lastRoom, '', true); }

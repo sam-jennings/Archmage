@@ -235,7 +235,7 @@ function viewBooks(c) {
   const blocked = issues.length > 0 || !c.counts.includes(c.n) || waiting.length > 0 || session.players.length < 2;
   return [
     h('div', { class: 'ax-view-head' }, h('h1', null, T('book.heading')), netMode ? roomBadge(c) : null),
-    h('p', { class: 'ax-note' }, T('book.intro')),
+    h('p', { class: 'ax-note' }, T(!c.fromTable ? 'book.intro' : netMode ? 'table.introNet' : 'table.intro')),
     netMode ? roomPanel(c) : null,
     packPanel(c, { compact: true }),
     panels,
@@ -478,11 +478,24 @@ function viewResults(c) {
   ];
 }
 
+// ── Arriving from the card table ────────────────────────────────────────────────────
+function viewArriving(c) {
+  const { T, ui } = c;
+  return [
+    h('header', { class: 'ax-stack-sm' }, h('h1', null, T('title')), h('p', { class: 'ax-lead' }, ui.busy ? T('table.opening') : T('table.failed'))),
+    errorNote(c, 'net.errors'),
+    ui.busy ? null : h('div', { class: 'ax-row' },
+      h('button', { type: 'button', class: 'ax-btn ax-btn-primary', onclick: c.netTable }, T('table.retry')),
+      h('button', { type: 'button', class: 'ax-btn', onclick: c.onePhone }, T('table.onePhone'))),
+  ];
+}
+
 // ── Which screen ────────────────────────────────────────────────────────────────────
 export function render(c) {
   const { session, ui } = c;
   let view;
-  if (session.phase === 'setup') view = viewSetup(c);
+  if (ui.arriving) view = viewArriving(c);
+  else if (session.phase === 'setup') view = viewSetup(c);
   else if (session.phase === 'books') view = viewBooks(c);
   else if (session.phase === 'allocate') {
     if (session.mode === 'net') view = session.locked[c.me] || session.net.revealing ? viewNetWaiting(c) : viewAllocate(c, c.me);

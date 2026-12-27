@@ -4,6 +4,7 @@ import '../assets/js/app.js';
 import { h, put, clear, store, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
 import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, winner } from './game.js';
+import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
@@ -746,6 +747,12 @@ function resultText(s) {
     ...(game.notes.length ? ['', S.notes.heading, ...game.notes.map((x) => '- ' + names[x.p] + ', ' + noteWhen(x) + ': ' + x.text.replace(/\s*\n\s*/g, ' '))] : []),
   ].filter((x) => x != null).join('\n');
 }
+/** The Trials companion, opened with this game's players and Spellbooks. Cards go by their printed numbers, so none appears twice. */
+function trialsLink(s) {
+  const real = (id) => { const c = card(printed(id)); return c.e === 'wild' ? { e: 'wild', v: null } : { e: c.e, v: c.v }; };
+  return url('trials/index.html') + toHash({ from: code + '-' + s.startedAt, me: solo() ? null : game.seats[seat()].id,
+    players: s.players.map((p, i) => ({ id: game.seats[i].id, name: game.seats[i].name, spells: p.book.filter((sp) => sp.kind).map((sp) => ({ kind: sp.kind, cards: sp.cards.map(real) })) })) });
+}
 function results(s) {
   const r = summary(s);
   const O = S.over;
@@ -760,7 +767,8 @@ function results(s) {
     h('h2', null, O.facts),
     h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null, duelRows(s).map(([k, v]) => row(k, v))),
     h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
-    h('div', { class: 'ct-buttons' }, copy, btn(S.notes.add, showNotes), btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
+    h('p', { class: 'ax-note' }, solo() ? O.trialsNote : O.trialsNoteShared),
+    h('div', { class: 'ct-buttons' }, copy, h('a', { class: 'ax-btn', href: trialsLink(s) }, O.trials), btn(S.notes.add, showNotes), btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
 }
 
 function table(s) {

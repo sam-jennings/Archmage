@@ -1,0 +1,74 @@
+// A finished game from the shared card table, carried into the Trials.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { toHash, fromHash, tableSession, tableRoom, tableRoomCode } from '../from-table.js';
+import { connectRoom, cleanCode } from '../net/room.js';
+import { memoryHub } from '../net/transport-memory.js';
+import { reduce, tableStates } from '../state.js';
+import { readCards, checkTable } from '../book.js';
+import { loadRuleset, RULESETS } from '../rulesets/index.js';
+import { deckProfile, RULES } from '../../data/current.js';
+
+const run = (e, from, n) => Array.from({ length: n }, (_, i) => ({ e, v: from + i }));
+const WILD = { e: 'wild', v: null };
+const players = [
+  { id: 'aa1', name: 'Ana & Co', spells: [{ kind: 'perfect', cards: [...run('void', 5, 3), WILD] }, { kind: 'enchantment', cards: ['void', 'flux', 'aether'].map((e) => ({ e, v: 12 })) }] },
+  { id: 'bb2', name: 'Ben #2', spells: [{ kind: 'conjuration', cards: [{ e: 'flux', v: 2 }, { e: 'flux', v: 5 }, { e: 'flux', v: 9 }] }, { kind: null, cards: [{ e: 'flux', v: 1 }] }] },
+];
+const game = { from: 'ABCDEF-1766800000000', me: 'bb2', players };
+const pack = { rulesetId: RULESETS[0].id, options: {} };
+
+test('the address carries names, seats and Spellbooks, and leaves out cards that are not a spell', () => {
+  const back = fromHash(toHash(game));
+  assert.equal(back.from, game.from); assert.equal(back.me, 'bb2');
+  assert.deepEqual(back.players.map((p) => p.name), ['Ana & Co', 'Ben #2']);
+  assert.deepEqual(back.players[0].spells.map((s) => [s.type, s.size, s.energy_domain]), [['perfect_transmutation', 4, 'void'], ['enchantment', 3, null]]);
+  assert.deepEqual(back.players[0].spells[0].cards, players[0].spells[0].cards);
+  assert.equal(back.players[1].spells.length, 1);
+  const ids = back.players.flatMap((p) => p.spells.map((s) => s.id));
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('an address that is not a card table game is ignored', () => {
+  for (const bad of ['', '#turn', '#table=', '#table=%7B', '#table=%E0%A4%A', toHash({ ...game, me: 'zz9' }), toHash({ ...game, players: players.slice(0, 1) })]) assert.equal(fromHash(bad), null, bad);
+});
+
+test('each spell reads the same here as at the table, with no complaint about the cards', () => {
+  const deck = deckProfile(RULES.players.groups[0].id);
+  const session = tableSession(fromHash(toHash(game)), pack);
+  for (const p of session.players) for (const s of session.books[p.id]) assert.ok(readCards(s.cards, deck, () => 1).options.some((o) => o.type === s.type && o.energy_domain === s.energy_domain));
+  assert.deepEqual(checkTable(session.players.map((p) => ({ playerId: p.id, spells: session.books[p.id] })), deck), []);
+});
+
+test('one device: straight to the Spellbooks, and on to the allocation', () => {
+  let s = tableSession(fromHash(toHash({ ...game, me: null })), pack);
+  assert.equal(s.phase, 'books');
+  assert.ok(Object.values(tableStates(s, loadRuleset(pack.rulesetId))).every((x) => Object.values(x.normal_power).some((n) => n > 0)));
+  s = reduce(s, { type: 'add-spell', playerId: 'aa1', spell: { type: 'conjuration', size: 3, energy_domain: 'aether', cards: null } });
+  const ids = Object.values(s.books).flat().map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length);
+  s = reduce(s, { type: 'start-allocation' });
+  assert.equal(s.phase, 'allocate'); assert.equal(s.from, game.from);
+});
+
+test('several devices: every link leads to one room, whoever arrives first, and later arrivals change nothing', async () => {
+  const hub = memoryHub();
+  const code = tableRoomCode(game.from);
+  assert.equal(cleanCode(code), code); assert.equal(code.length, 4);
+  assert.notEqual(tableRoomCode('ABCDEF-1766800009999'), code); assert.notEqual(tableRoomCode(game.from, 1), code);
+  const g = fromHash(toHash(game));
+  const seen = {};
+  const phone = (id) => { const kept = new Map(); return connectRoom({ transport: hub.room(code), meId: id, store: { get: (k, f) => (kept.has(k) ? kept.get(k) : f), set: (k, v) => kept.set(k, v) }, onChange: (s) => { seen[id] = s; } }); };
+  const ben = phone('bb2'); const ana = phone('aa1');
+  assert.equal(await ben.enter(tableRoom(g)), true); ben.start();
+  assert.equal(await ana.enter(tableRoom(g, pack)), true); ana.start();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(seen.aa1.rulesetId, null); // the first to arrive was not the host, so the host still chooses
+  assert.equal(seen.aa1.net.host, 'aa1');
+  await ana.setRuleset(pack.rulesetId, {}); await ana.startAllocation(); await ben.seal();
+  await ana.enter(tableRoom(g, pack)); // a refresh
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(seen.aa1.phase, 'allocate'); assert.ok(seen.aa1.locked.bb2);
+  assert.deepEqual(seen.bb2.players.map((p) => p.id), ['aa1', 'bb2']);
+  assert.equal(await phone('x').enter(tableRoom({ ...g, from: 'other' })), false);
+});
