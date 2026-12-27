@@ -104,6 +104,11 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-outcomes dd { margin: 0 0 4px; }
 .ct-mark { display: block; width: max-content; max-width: 100%; margin-top: 2px; padding: 0 6px; border: 1px solid var(--ax-aether); border-radius: 999px; font-size: 0.8125rem; color: var(--ax-text); }
 
+/* Seals */
+.ct-mark[data-seal] { border-color: var(--ax-gold); color: var(--ax-gold); }
+.ct-setspell { display: inline-block; margin: 0 var(--ax-sp-3) 0 0; vertical-align: top; }
+.ct-pickspell:disabled { opacity: 0.5; }
+
 /* Choosing the game */
 .ct-options { display: grid; gap: var(--ax-sp-2); min-width: 0; margin: 0; padding: 0 0 var(--ax-sp-2); border: 0; }
 .ct-option { display: flex; gap: var(--ax-sp-3); align-items: flex-start; padding: var(--ax-sp-2) var(--ax-sp-3); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); cursor: pointer; }

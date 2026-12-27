@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, check, apply, replay, summary, winner } from './game.js';
+import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, winner } from './game.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
@@ -86,7 +86,7 @@ async function lay(move, list, size) {
 }
 
 function logLine(e) {
-  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), form: e.form && S.duels.forms[e.form].name, other: e.q != null && (e.q === seat() ? S.youObject : who(e.q)), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
+  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), seals: e.seals && e.seals.map((k) => S.seals.list[k].seal).join(', '), form: e.form && S.duels.forms[e.form].name, other: e.q != null && (e.q === seat() ? S.youObject : who(e.q)), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
   const list = (made) => made.map((x) => (x.kind ? RULES.spells[x.kind].name + ' (' + x.size + ')' : S.notSpellLog)).join(', ');
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
@@ -210,13 +210,12 @@ function performRite(key) {
   draw();
 }
 /** Trade a card for one in the Array: the Menders, or Displace in a duel. */
-function showSwap(from, words, go) {
-  const s = game.table;
+function showSwap(from, words, go, to = game.table.array.filter(Boolean), toWords = S.swap.take, title = S.swap.title) {
   let give = from.length === 1 ? from[0] : null; let take = null;
   const body = h('div', { class: 'ct-stack' });
-  const box = dialog(S.swap.title, body);
+  const box = dialog(title, body);
   const row = (ids, on, tap) => h('div', { class: 'ct-hand' }, ids.map((id) => face(id, { on: on === id, onclick: () => { tap(id); draw(); } })));
-  const draw = () => put(clear(body), h('p', { class: 'ax-label' }, words), row(sorted(from), give, (id) => { give = id; }), h('p', { class: 'ax-label' }, S.swap.take), row(s.array.filter(Boolean), take, (id) => { take = id; }),
+  const draw = () => put(clear(body), h('p', { class: 'ax-label' }, words), row(sorted(from), give, (id) => { give = id; }), h('p', { class: 'ax-label' }, toWords), row(to, take, (id) => { take = id; }),
     h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(S.swap.go, () => { box.close(''); go({ give, take }); }, 'primary', { disabled: !give || !take })));
   draw();
 }
@@ -265,11 +264,67 @@ function duelView(s, p) {
     side(d.d, d.guard, d.result === 'parry'));
 }
 const spellNamed = (s, d) => { const sp = s.players[d.d].book.find((x) => x.id === d.spell); return sp ? spellName(sp, sp.cards.length) : ''; };
+/** Pick one card from a few. */
+function pickCard(title, ids, words, goWords, go) {
+  let one = null;
+  const body = h('div', { class: 'ct-stack' });
+  const box = dialog(title, body);
+  const draw = () => put(clear(body), h('p', null, words), h('div', { class: 'ct-hand' }, ids.map((id) => face(id, { on: one === id, onclick: () => { one = id; draw(); } }))),
+    h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(goWords, () => { box.close(''); go(one); }, 'primary', { disabled: !one })));
+  draw();
+}
+const sealName = (key) => S.seals.list[key].seal;
+/** The six Rituals: what each needs, what its Seal does, and who holds it. */
+function showRituals() {
+  const s = game.table;
+  const p = seat();
+  const now = sealChoices(s, p).map((x) => x.key);
+  const W = S.seals;
+  const box = dialog(W.title, [h('ul', null, W.rules.map((x) => h('li', null, x))),
+    [true, false].map((outer) => [h('h3', null, outer ? W.outer : W.inner), Object.keys(SEALS).filter((k) => !!SEALS[k].outer === outer).map((key) => {
+      const holders = s.players.map((_, i) => i).filter((i) => holdsSeal(s, i, key));
+      const gone = outer && s.phase === 'drought';
+      return h('section', { class: 'ct-info', dataset: { done: gone ? '' : null } }, h('h3', null, W.list[key].ritual), h('p', null, h('b', null, W.need + ' '), W.list[key].need), h('p', null, h('b', null, W.list[key].seal + ': '), W.list[key].does),
+        h('p', { class: 'ax-note' }, gone ? W.stopped : [holders.length ? fill(W.heldBy, { name: names(holders) }) + ' ' : '', !holders.includes(p) && s.phase !== 'binding' ? (now.includes(key) ? W.met : W.notMet) : ''])); })]),
+    btn(S.close, () => box.close(''), 'primary')]);
+}
+/** At the end of a turn: choose up to two Seals. Resolves to the choice, or null for "go back". */
+async function chooseSeals() {
+  const s = game.table;
+  const p = seat();
+  const { book, seals } = s.players[p];
+  const choices = sealChoices(s, p);
+  if (!choices.length || s.lastTurn) return [];
+  const W = S.seals;
+  const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  let picked = seals.filter((x) => choices.some((c) => c.key === x.key)).map((x) => ({ key: x.key, spells: x.spells }));
+  const body = h('div', { class: 'ct-stack' });
+  const box = dialog(W.setTitle, body);
+  const draw = () => put(clear(body), h('p', null, fill(W.setSay, { n: SEAL_LIMIT })),
+    choices.map(({ key, sets }) => h('section', { class: 'ct-info' }, h('h3', null, W.list[key].seal), h('p', null, W.list[key].does),
+      sets.map((set) => {
+        const on = picked.some((x) => x.key === key && same(x.spells, set));
+        const others = picked.filter((x) => x.key !== key);
+        const clash = !on && sealsClash([...others, { spells: set }]);
+        const full = !on && others.length >= SEAL_LIMIT;
+        return [h('button', { type: 'button', class: 'ct-pickspell', disabled: clash || full, 'aria-pressed': String(on), onclick: () => { picked = on ? others : [...others, { key, spells: set }]; draw(); } },
+          set.map((id) => book.find((sp) => sp.id === id)).map((sp) => h('span', { class: 'ct-setspell' }, spellView(sp, null, true)))), clash ? h('p', { class: 'ax-note' }, W.clash) : null];
+      }))),
+    h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(picked.length ? S.do.end : W.endNone, () => box.close('go'), 'primary')));
+  draw();
+  return (await answer(box)) === 'go' ? picked : null;
+}
+async function endTurn() {
+  if (game.table.expansion !== 'seals') return act({ t: 'end' });
+  const seals = await chooseSeals();
+  return seals && act({ t: 'end', seals });
+}
 async function showReshape(startWith) {
   const book = game.table.players[seat()].book;
   let broken = [startWith];
   let groups = null;
   let picked = [];
+  let traded = null; // Magnitude: { give, take }
   const body = h('div', { class: 'ct-stack' });
   const box = dialog(S.reshape.title, body);
   const draw = () => {
@@ -279,15 +334,19 @@ async function showReshape(startWith) {
         h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(S.reshape.next, () => { groups = []; draw(); }, 'primary', { disabled: !broken.length })));
       return;
     }
-    const left = book.filter((sp) => broken.includes(sp.id)).flatMap((sp) => sp.cards).filter((id) => !groups.some((g) => g.cards.includes(id)));
+    const freed = book.filter((sp) => broken.includes(sp.id)).flatMap((sp) => sp.cards).filter((id) => !traded || id !== traded.give).concat(traded ? [traded.take] : []);
+    const left = freed.filter((id) => !groups.some((g) => g.cards.includes(id)));
     const list = readings(picked);
+    const { hand } = game.table.players[seat()];
+    const canTrade = !traded && !groups.length && hand.length && holdsSeal(game.table, seat(), 'magnitude');
     put(body, h('p', null, S.reshape.sort),
+      canTrade ? btn(S.seals.magnitude, () => showSwap(sorted(freed), S.seals.magnitudeGive, (x) => { traded = x; picked = []; draw(); }, sorted(hand), S.seals.magnitudeTake, sealName('magnitude'))) : traded ? h('p', { class: 'ax-note' }, fill(S.seals.magnitudeDone, { give: nameOf(traded.give), take: nameOf(traded.take) })) : null,
       groups.map((g, i) => h('div', { class: 'ct-group' }, spellView({ ...g, id: 'g' + i }), btn(S.reshape.drop, () => { groups.splice(i, 1); draw(); }, 'quiet'))),
       left.length ? [h('p', { class: 'ax-label' }, fill(S.reshape.left, { n: left.length })), h('div', { class: 'ct-hand' }, sorted(left).map((id) => face(id, { on: picked.includes(id), onclick: () => { picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]; draw(); } })))] : null,
-      h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => { if (groups.length || picked.length) { groups = []; picked = []; } else groups = null; draw(); }),
+      h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => { if (groups.length || picked.length || traded) { groups = []; picked = []; traded = null; } else groups = null; draw(); }),
         left.length
           ? btn(list.length ? fill(S.reshape.make, { spell: spellShort(list[0], picked.length) }) : S.reshape.makeNone, async () => { const r = await choose(list, picked.length); if (!r) return; groups.push({ cards: picked, kind: r.kind, as: r.as, lo: r.lo, pick: pickOf(r) }); picked = []; draw(); }, 'primary', { disabled: !list.length })
-          : btn(S.reshape.done, () => { box.close(''); act({ t: 'reshape', spells: broken, groups: groups.map((g) => ({ cards: g.cards, pick: g.pick })) }); }, 'primary')));
+          : btn(S.reshape.done, () => { box.close(''); act({ t: 'reshape', spells: broken, groups: groups.map((g) => ({ cards: g.cards, pick: g.pick })), ...(traded ? { swap: traded } : {}) }); }, 'primary')));
   };
   draw();
 }
@@ -364,10 +423,11 @@ function peekBar(s, p, out) {
     const [id] = sel.hand;
     return out(P.say, id ? btn(fill(P.go, { card: nameOf(id) }), () => act({ t: 'choose', card: id }), 'primary') : null, btn(P.pass, () => act({ t: 'choose', card: null })));
   }
-  const id = sel.peek;
+  const id = k.kind === 'flame' ? k.cards[0] : sel.peek;
   if (!id) return out(P.say);
   const rest = k.cards.filter((x) => x !== id);
   const v = { card: nameOf(id), other: rest[0] && nameOf(rest[0]) };
+  if (k.kind === 'flame') return out(fill(P.then, v), btn(P.top, () => act({ t: 'choose', card: id }), 'primary'), btn(P.bottom, () => act({ t: 'choose', card: id, bottom: true }), 'primary'));
   if (k.kind === 'archive') return out(fill(P.then, v), btn(P.top, () => act({ t: 'choose', card: id }), 'primary'), btn(P.bottom, () => act({ t: 'choose', card: id, bottom: true }), 'primary'));
   if (k.kind === 'song' && rest.length > 1) return out(fill(P.then, v), rest.map((x) => btn(nameOf(x), () => act({ t: 'choose', card: id, rest: [x, ...rest.filter((y) => y !== x)] }), 'primary')));
   return out(P.say, btn(fill(P.go, v), () => act({ t: 'choose', card: id }), 'primary'));
@@ -378,7 +438,7 @@ function market(s, p) {
     s.market.map((key) => schoolCard(key, mineToDo ? btn(fill(S.schoolPick, { school: S.schools[key].name }), () => act({ t: 'school', school: key })) : null)));
 }
 /** Whose Imprints are on this spell. */
-const marks = (s, q, sp) => s.imprints.filter((x) => x.q === q && x.spell === sp.id).map((x) => h('span', { class: 'ct-mark' }, x.p === seat() ? S.duels.yourMark : fill(S.duels.mark, { name: who(x.p) })));
+const marks = (s, q, sp) => [...s.players[q].seals.filter((x) => x.spells.includes(sp.id)).map((x) => h('span', { class: 'ct-mark', dataset: { seal: '' } }, S.seals.list[x.key].short)), ...s.imprints.filter((x) => x.q === q && x.spell === sp.id).map((x) => h('span', { class: 'ct-mark' }, x.p === seat() ? S.duels.yourMark : fill(S.duels.mark, { name: who(x.p) })))];
 const badge = (s, p) => schoolBadge(s, p) || (s.players[p].warded && s.players.length > 2 ? h('span', { class: 'ct-badge' }, S.duels.warded) : null) || (s.severance === p ? h('span', { class: 'ct-badge' }, S.severance) : null);
 /** The Schism: the cards on offer. The splitter sets one aside, then moves cards between two shares. */
 function rift(s, p) {
@@ -422,7 +482,7 @@ function mine(s, p) {
   const live = inPlay(s);
   const on = s.turn === p ? s.casts : [];
   const free = countersLeft(s, p);
-  const tapHand = (id) => { sel = s.phase === 'binding' || (s.peek && s.peek.p === p) ? { ...none(), hand: sel.hand.includes(id) ? [] : [id] } : { ...sel, pile: null, part: [], hand: toggle(sel.hand, id) }; paint(); };
+  const tapHand = (id) => { sel = s.phase === 'binding' || (s.peek && s.peek.p === p) ? { ...none(), hand: sel.hand.includes(id) ? [] : [id] } : { ...sel, pile: null, part: holdsSeal(s, p, 'note') ? sel.part.slice(0, 1) : [], hand: toggle(sel.hand, id) }; paint(); };
   const fits = live ? fitting(s, p) : [];
   // Nothing is cast in the Drought, so only Enchantments still do anything there.
   const does = (sp) => (s.phase === 'main' || sp.kind === 'enchantment' ? effectOf(sp, m.school) : '');
@@ -446,6 +506,9 @@ function mine(s, p) {
 }
 
 // ── The bar at the bottom: what you can do with what you have picked ─────────────────
+const tray = (spell, words, tap) => h('div', { class: 'ct-tray' }, h('p', { class: 'ct-say' }, words), h('div', { class: 'ct-tray-cards' }, spell.cards.map((id) => face(id, { fk: 'tray-' + id, as: spell.as[id], on: sel.part.includes(id), onclick: () => { tap(id); paint(); } }))));
+/** Says which Seals this move would stop. */
+function stopNote(s, move) { const gone = sealsLost(s, move); return gone.length ? ' ' + fill(S.seals.stops, { seals: gone.map(sealName).join(S.and) }) : ''; }
 function bar(s, p) {
   const m = s.players[p];
   const other = who(s.turn); // only used while it's someone else's turn, or in The Schism
@@ -467,7 +530,10 @@ function bar(s, p) {
   if (sel.pile && myTurn && !s.rift) return out(sel.pile === 'source' ? (s.released ? S.released : S.source) : S.array, sel.pile === 'source' ? btn(fill(S.do.draw, { n: drawSize(s) }), () => act({ t: 'draw' }), 'primary') : btn(fill(S.do.take, { card: nameOf(sel.pile) }), () => act({ t: 'take', card: sel.pile }), 'primary'), clearBtn);
 
   if (n || spell) {
-    const all = spell ? [...spell.cards, ...sel.hand] : sel.hand;
+    // The Held Note: one card may come back while others go in.
+    const noting = n && spell && myTurn && holdsSeal(s, p, 'note');
+    const back = noting ? sel.part[0] : null;
+    const all = spell ? [...spell.cards.filter((id) => id !== back), ...sel.hand] : sel.hand;
     const list = n ? readings(all, spell && asGrown(spell, m.school)) : [];
     const about = (r) => spellShort(r, all.length) + '. ' + RULES.spells[r.kind].pattern + '.';
     const fits = fitting(s, p).length;
@@ -475,13 +541,17 @@ function bar(s, p) {
     const made = (list[0] ? about(list[0]) : n ? (few ? fill(S.pickMore, { n: RULES.limits.minSpellSize - n }) : S.noSpellYet) : spell.kind ? about({ ...spell, pts: spellPoints(spell) }) : S.notSpell + '.') + (fits ? ' ' + S.marked : n >= RULES.limits.minSpellSize - 1 && few ? ' ' + S.noneFit : '');
     if (!myTurn || s.rift) return out(made, clearBtn);
     const buttons = [];
+    let stops = '';
     const owed = s.trade && s.trade.discard > 0;
     if (n && !spell) {
       if (owed) buttons.push(btn(fill(S.do.discard, { n }), () => act({ t: 'discard', cards: sel.hand }), 'primary'));
       if (list.length) buttons.push(btn(fill(S.do.learn, { spell: RULES.spells[list[0].kind].name }), () => lay({ t: 'learn', cards: sel.hand }, list, all.length), owed ? '' : 'primary'));
       else if (n >= RULES.limits.minSpellSize && !owed) buttons.push(btn(S.do.layAnyway, () => act({ t: 'learn', cards: sel.hand, pick: null })));
     } else if (n) {
-      buttons.push(list.length ? btn(fill(S.do.empower, { spell: RULES.spells[list[0].kind].name }), () => lay({ t: 'empower', spell: spell.id, cards: sel.hand }, list, all.length), 'primary') : btn(S.do.empowerAnyway, () => act({ t: 'empower', spell: spell.id, cards: sel.hand, pick: null })));
+      const move = { t: 'empower', spell: spell.id, cards: sel.hand, ...(back ? { back } : {}) };
+      stops = list.length ? stopNote(s, { ...move, p, pick: pickOf(list[0]) }) : '';
+      buttons.push(list.length ? btn(fill(S.do.empower, { spell: RULES.spells[list[0].kind].name }), () => lay(move, list, all.length), 'primary') : btn(S.do.empowerAnyway, () => act({ ...move, pick: null })));
+      if (noting) return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made + stops), tray(spell, S.seals.note, (id) => { sel = { ...sel, part: sel.part.includes(id) ? [] : [id] }; }), h('div', { class: 'ct-buttons' }, buttons, clearBtn));
     } else {
       const back = async () => {
         const cards = sel.part.length ? sel.part : spell.cards;
@@ -493,13 +563,15 @@ function bar(s, p) {
       const canCastNow = s.phase === 'main' && spell.kind && spell.kind !== 'enchantment' && !s.used && !s.recalled && !sel.part.length;
       const fx = castEffect(spell, m.school);
       if (canCastNow && canDrawThree(spell, m.school)) buttons.push(btn(fill(S.do.cast, { effect: fill(S.effect.draw, { n: 3 }) }), () => act({ t: 'cast', spell: spell.id, extra: true }), 'primary'));
+      if (canCastNow && spell.kind === 'conjuration' && holdsSeal(s, p, 'symmetry')) buttons.push(btn(S.seals.symmetry, () => pickCard(sealName('symmetry'), s.array.filter(Boolean), fill(S.seals.symmetrySay, { n: fx.draw - 1 }), S.seals.symmetryGo, (id) => act({ t: 'cast', spell: spell.id, from: id }))));
       if (canCastNow) buttons.push(btn(fill(S.do.cast, { effect: fill(fx.draw && fx.take ? S.effect.both : fx.draw ? S.effect.draw : S.effect.trade, { n: fx.draw, d: fx.discard }) }), () => act({ t: 'cast', spell: spell.id }), 'primary'));
       buttons.push(btn(sel.part.length ? fill(S.do.unlearnSome, { n: sel.part.length }) : S.do.unlearn, back, sel.part.length ? 'primary' : ''));
       buttons.push(btn(S.do.reshape, () => showReshape(spell.id)));
-      const tray = h('div', { class: 'ct-tray' }, h('p', { class: 'ct-say' }, S.tray), h('div', { class: 'ct-tray-cards' }, spell.cards.map((id) => face(id, { fk: 'tray-' + id, as: spell.as[id], on: sel.part.includes(id), onclick: () => { sel = { ...sel, part: toggle(sel.part, id) }; paint(); } }))));
-      return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made), tray, h('div', { class: 'ct-buttons' }, buttons, clearBtn));
+      const stay = readings(spell.cards.filter((id) => !sel.part.includes(id)), spell)[0];
+      if (sel.part.length) stops = stopNote(s, { t: 'unlearn', p, spell: spell.id, cards: sel.part, pick: stay && pickOf(stay) });
+      return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made + stops), tray(spell, S.tray, (id) => { sel = { ...sel, part: toggle(sel.part, id) }; }), h('div', { class: 'ct-buttons' }, buttons, clearBtn));
     }
-    return out(made, buttons, clearBtn);
+    return out(made + stops, buttons, clearBtn);
   }
 
   if (s.rift) {
@@ -525,13 +597,16 @@ function bar(s, p) {
     s.swap ? btn(S.do.swap, () => showSwap(s.swap, S.swap.give, (x) => act({ t: 'swap', ...x })), 'primary') : null,
     s.rites && !riteBlock(s, p) ? btn(S.do.rite, showRites) : null,
     canDuel(s, p) ? btn(S.do.duel, showDuel) : null,
+    canContinue(s, p) ? btn(S.seals.continuity, () => pickCard(sealName('continuity'), sorted(m.hand), S.seals.continuitySay, S.seals.continuityGo, (id) => act({ t: 'continuity', card: id })), 'primary') : null,
+    s.trade && s.trade.look ? (s.trade.discard ? btn(S.seals.look, () => { const box = dialog(sealName('breadth'), [h('p', null, S.seals.lookSay), h('div', { class: 'ct-share-cards' }, s.trade.look.map((id) => face(id))), btn(S.close, () => box.close(''), 'primary')]); })
+      : btn(S.seals.breadth, () => showSwap(s.trade.look, S.seals.breadthTake, (x) => act({ t: 'breadth', card: x.give, out: x.take }), s.array.filter(Boolean), S.seals.breadthOut, sealName('breadth')))) : null,
   ];
   const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }) }) : S.say.tradeTake)
     : s.swap ? S.say.swap : s.delayed && !s.collected && s.phase === 'main' ? S.say.delayed
-    : now === 'collection' ? (s.released && m.aside ? S.say.aside : s.released && m.song === 'now' ? S.say.song : s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
+    : canContinue(s, p) ? S.seals.offer : now === 'collection' ? (s.released && m.aside ? S.say.aside : s.released && m.song === 'now' ? S.say.song : s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
       : s.lastTurn ? (s.expansion && s.ending === 'rift' ? S.say.lastRift : S.say.lastTurn)
         : now === 'casting' ? (canCast ? S.say.casting : S.say.castingNone) : free > 0 ? S.say.learning : S.say.spent;
-  return out(say, extra, btn(S.do.end, () => act({ t: 'end' }), s.collected && !s.trade && !s.swap ? 'primary' : ''));
+  return out(say, extra, btn(S.do.end, endTurn, s.collected && !canContinue(s, p) && !s.trade && !s.swap ? 'primary' : ''));
 }
 
 // ── Screens ─────────────────────────────────────────────────────────────────────────
@@ -595,7 +670,7 @@ function setupForm(done = () => {}) {
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo]]),
+    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
       h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 ? ' ' + S.schismTwo : '')),
       btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary'));
@@ -616,12 +691,22 @@ const duelRows = (s) => (s.expansion !== 'duels' ? [] : Object.keys(FORMS).map((
   const n = (...r) => list.filter((x) => r.includes(x.result)).length;
   return [S.duels.forms[f].name, list.length ? fill(S.duels.tally, { n: list.length, a: n('strike'), d: n('parry'), y: n('yield', 'fizzle') }) : S.over.none];
 }));
+/** When this player set, lost and used each Seal. */
+function sealRows(s, p) {
+  const W = S.seals;
+  const mine = s.stats.seals.filter((x) => x.p === p);
+  const when = (x) => sealName(x.key) + ', ' + fill(S.round, { n: x.round });
+  const list = (k) => mine.filter((x) => x.k === k).map(when).join('; ') || S.over.none;
+  const used = Object.keys(SEALS).map((key) => [sealName(key), mine.filter((x) => x.key === key && x.k === 'used').length]).filter(([, n]) => n).map((x) => x.join(' ')).join('; ');
+  return [[W.rowSet, list('set')], [W.rowLost, list('lost')], [W.rowLeft, list('left')], [W.rowDry, list('drought')], [W.rowUsed, used || S.over.none]];
+}
 /** What this expansion adds to a player's result. */
 function extraRows(s, p) {
   const O = S.over;
   if (s.expansion === 'schism') return [[O.chose, p.chose], [O.tookMore, p.tookMore]];
   if (s.expansion === 'schools') return p.school ? [[O.lean + ' (' + S.schools[p.school].name + ')', '+' + p.lean]] : [];
   if (s.expansion === 'duels') return [[O.duelsStarted, p.duelsStarted], [O.duelsWon, p.duelsWon]];
+  if (s.expansion === 'seals') return sealRows(s, p.seat);
   if (s.expansion === 'rites') return [...p.rites.map((r) => [fill(O.rite, { rite: S.rites[r.rite].name }), '+' + r.pts]), [O.dryTurns, p.dryTurns]];
   return [];
 }
@@ -672,7 +757,7 @@ function table(s) {
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
-      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
+      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
     h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i))), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
     bar(s, p));

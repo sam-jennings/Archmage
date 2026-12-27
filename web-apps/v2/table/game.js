@@ -10,10 +10,10 @@ import { RULES, groupById, deckSize, enchantmentMax, points, castTier } from '..
 
 /**
  * Which way of replaying a game was dealt with; phones must agree. Raise a number whenever the same
- * moves would give a different table. Three seats and Spell Duels have their own numbers, so that a
- * page loaded before they existed asks to be reloaded instead of dealing the wrong table.
+ * moves would give a different table. Three seats and the later expansions have their own numbers, so that
+ * a page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id };
 export const TABLE_VERSION = VERSIONS[2];
 export const versionFor = (seats, game = null) => VERSIONS[game] || VERSIONS[seats];
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
@@ -43,6 +43,19 @@ export const FORMS = { flare: 'radiance', dampen: 'void', displace: 'flux', impr
 
 const GROUP = groupById('2-4');
 export const DECK = RULES.decks[GROUP.deck];
+
+// Rituals & Mastery Seals v0.2 (expansion/rituals-and-seals/). `outer` Seals stop when the Drought begins.
+// `needs`: what each marked spell must be, in order. `also` looks at them together.
+const T = 'transfiguration'; const C = 'conjuration'; const E = 'enchantment';
+export const SEALS = {
+  continuity: { outer: true, needs: [[T, 5]] },
+  breadth: { outer: true, needs: [[T, 4]], also: ([sp]) => new Set(sp.cards.filter((id) => !isWild(id)).map((id) => card(id).e)).size >= DECK.energies.length - 1 },
+  symmetry: { outer: true, needs: [[C, 0], [T, 0]], also: ([a, b]) => a.cards.length === b.cards.length },
+  flame: { needs: [[E, 0], [E, 0], [E, 0]] },
+  note: { needs: [[C, 0], [T, 0], [E, 0]] },
+  magnitude: { needs: [[C, 6]] },
+};
+export const SEAL_LIMIT = 2;
 const MIN = RULES.limits.minSpellSize;
 const MAX = RULES.limits.maxSpellSize;
 const ENCH_MAX = enchantmentMax(GROUP.deck);
@@ -161,7 +174,7 @@ export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.pl
 export function deal({ seed, first, at, game = null, ending = null }, seats = 2) {
   const deck = shuffle(fullDeck(), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
   return {
     seed, first, startedAt: at, endedAt: null,
     phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
@@ -169,12 +182,13 @@ export function deal({ seed, first, at, game = null, ending = null }, seats = 2)
     expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
     market: game === 'schools' ? shuffle(SCHOOLS, seed + 101).slice(0, seats + 2) : null,
     rites: game === 'rites' ? {} : null, banished: [], riteDone: false, dryTurn: false,
+    offer: false, // Continuity may be used now
     duel: null, dueled: false, imprints: [], due: [], // Spell Duels: `due` lists Imprints to pay once the marked spell has finished
     peek: null, // someone must choose a card before anything else happens: { kind, p, cards, held }
     swap: null, delayed: false, recalled: false, // the Menders' offer; the Chronomancers' late Collection
     rift: null, severance: game === 'schism' ? first : null, lead: first,
     turn: game === 'schools' ? (first + seats - 1) % seats : first, round: 1, collected: false, casts: [], used: 0, trade: null, lastTurn: false,
-    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0), dryTurns: Array(seats).fill(0), duels: [] },
+    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0), dryTurns: Array(seats).fill(0), duels: [], seals: [] },
     fresh: [], log: [],
   };
 }
@@ -205,17 +219,25 @@ function rebuilt(s, m, n) {
   }
   if (m.t === 'reshape') {
     const broken = me.book.filter((sp) => m.spells.includes(sp.id));
-    const freed = broken.flatMap((sp) => sp.cards);
+    let freed = broken.flatMap((sp) => sp.cards);
+    let hand = me.hand;
+    if (m.swap) { // Magnitude
+      if (!holdsSeal(s, m.p, 'magnitude') || !freed.includes(m.swap.give) || !hand.includes(m.swap.take)) return null;
+      freed = [...without(freed, [m.swap.give]), m.swap.take];
+      hand = [...without(hand, [m.swap.take]), m.swap.give];
+    }
     const used = m.groups.flatMap((g) => g.cards);
     if (!broken.length || broken.length !== m.spells.length || used.length !== freed.length || !holdsAll(freed, used)) return null;
-    return { cost: broken.length, hand: me.hand, book: [...me.book.filter((sp) => !broken.includes(sp)), ...m.groups.map((g, i) => makeSpell('s' + n + '-' + i, g.cards, g.pick))] };
+    return { cost: broken.length, hand, book: [...me.book.filter((sp) => !broken.includes(sp)), ...m.groups.map((g, i) => makeSpell('s' + n + '-' + i, g.cards, g.pick))] };
   }
   const sp = me.book.find((x) => x.id === m.spell);
   if (!sp) return null;
   const swap = (next) => me.book.flatMap((x) => (x === sp ? (next ? [next] : []) : [x]));
   if (m.t === 'empower') {
     if (!holdsAll(me.hand, m.cards)) return null;
-    return { cost: 1, hand: without(me.hand, m.cards), book: swap(makeSpell(sp.id, [...sp.cards, ...m.cards], m.pick, asGrown(sp, me.school))) };
+    if (m.back && (!holdsSeal(s, m.p, 'note') || !sp.cards.includes(m.back))) return null;
+    const stay = m.back ? without(sp.cards, [m.back]) : sp.cards;
+    return { cost: 1, hand: [...without(me.hand, m.cards), ...(m.back ? [m.back] : [])], book: swap(makeSpell(sp.id, [...stay, ...m.cards], m.pick, asGrown(sp, me.school))) };
   }
   if (m.t === 'unlearn') {
     if (!holdsAll(sp.cards, m.cards)) return null;
@@ -226,6 +248,67 @@ function rebuilt(s, m, n) {
   }
   return null;
 }
+// ── Rituals & Mastery Seals ─────────────────────────────────────────────────────────
+const earns = (sp, [kind, size]) => !!sp && sp.kind === kind && sp.cards.length >= size;
+const meets = (key, spells) => SEALS[key].needs.every((need, i) => earns(spells[i], need)) && (!SEALS[key].also || SEALS[key].also(spells));
+/** Every set of spells in this Spellbook that meets a Ritual, as lists of spell ids. */
+export function ritualFits(key, book) {
+  const { needs } = SEALS[key];
+  const grow = (chosen) => {
+    if (chosen.length === needs.length) return meets(key, chosen) ? [chosen.map((sp) => sp.id)] : [];
+    const last = chosen.length && needs[chosen.length][0] === needs[chosen.length - 1][0] ? book.indexOf(chosen.at(-1)) : -1; // no set twice
+    return book.filter((sp, i) => i > last && !chosen.includes(sp) && earns(sp, needs[chosen.length])).flatMap((sp) => grow([...chosen, sp]));
+  };
+  return grow([]);
+}
+/** The Rituals a player could set Seals from now: [{ key, sets }]. */
+export const sealChoices = (s, p) => Object.keys(SEALS).filter((key) => s.phase === 'main' || !SEALS[key].outer).map((key) => ({ key, sets: ritualFits(key, s.players[p].book) })).filter((x) => x.sets.length);
+export const holdsSeal = (s, p, key) => s.players[p].seals.some((x) => x.key === key);
+/** One spell, one Seal. */
+export const sealsClash = (list) => { const ids = list.flatMap((x) => x.spells); return new Set(ids).size !== ids.length; };
+/** The Seals that still work with this Spellbook. One moves to other spells if those still meet its Ritual. */
+function keepSeals(seals, book) {
+  const stay = seals.filter((x) => meets(x.key, x.spells.map((id) => book.find((sp) => sp.id === id))));
+  for (const x of seals) {
+    if (stay.some((y) => y.key === x.key)) continue;
+    const spells = ritualFits(x.key, book).find((set) => !sealsClash([...stay, { spells: set }]));
+    if (spells) stay.push({ key: x.key, spells });
+  }
+  return seals.map((x) => stay.find((y) => y.key === x.key)).filter(Boolean);
+}
+/** Seals this move would stop. */
+export function sealsLost(s, m) {
+  const { seals } = s.players[m.p];
+  const r = seals.length && rebuilt(s, m, 0);
+  if (!r) return [];
+  const kept = keepSeals(seals, r.book);
+  return seals.filter((x) => !kept.some((y) => y.key === x.key)).map((x) => x.key);
+}
+const noteSeal = (s, p, key, k) => { s.stats.seals.push({ p, key, k, round: s.round, dry: s.phase === 'drought' }); };
+function dropSeals(s, p, kept, k) {
+  const me = s.players[p];
+  const gone = me.seals.filter((x) => !kept.some((y) => y.key === x.key)).map((x) => x.key);
+  me.seals = kept;
+  gone.forEach((key) => noteSeal(s, p, key, k));
+  if (gone.length) s.log.push({ p, k: k === 'drought' ? 'sealsDry' : 'sealsLost', seals: gone });
+}
+/** At the end of a turn: the Seals this player chose, if their Spellbook meets them. */
+function setSeals(s, p, list) {
+  const me = s.players[p];
+  const can = sealChoices(s, p);
+  const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const good = (Array.isArray(list) ? list : []).filter((x) => x && Array.isArray(x.spells) && can.some((c) => c.key === x.key && c.sets.some((set) => same(set, x.spells))));
+  if (good.length > SEAL_LIMIT || sealsClash(good) || new Set(good.map((x) => x.key)).size !== good.length) return;
+  for (const x of me.seals) if (!good.some((y) => y.key === x.key)) noteSeal(s, p, x.key, 'left');
+  const added = good.filter((x) => !holdsSeal(s, p, x.key));
+  added.forEach((x) => noteSeal(s, p, x.key, 'set'));
+  me.seals = good.map((x) => ({ key: x.key, spells: x.spells.slice() }));
+  if (added.length) s.log.push({ p, k: 'sealsSet', seals: me.seals.map((x) => x.key) });
+}
+/** Continuity follows the Collection pick, before anything else. */
+export const canContinue = (s, p) => !!s.offer && s.turn === p && s.phase === 'main' && !s.peek && s.players[p].hand.length > 0;
+function offerContinuity(s, p) { s.offer = holdsSeal(s, p, 'continuity') && s.phase === 'main' && s.source.length > 0; }
+
 const LEARNING = ['learn', 'empower', 'reshape', 'unlearn'];
 
 /**
@@ -233,16 +316,27 @@ const LEARNING = ['learn', 'empower', 'reshape', 'unlearn'];
  * Whether it is possible at all is `apply`'s business.
  */
 export function check(s, m) {
+  const out = objections(s, m);
+  // A Seal can't pay for its own breaking.
+  if (inPlay(s) && (m.back || m.swap)) {
+    const r = rebuilt(s, m, 0);
+    const key = m.back ? 'note' : 'magnitude';
+    if (r && !keepSeals(s.players[m.p].seals, r.book).some((x) => x.key === key)) out.push({ k: 'sealBreaks' });
+  }
+  return out;
+}
+function objections(s, m) {
   const out = [];
   if (!inPlay(s) || s.peek) return out;
   const me = s.players[m.p];
-  if (s.trade && !['discard', 'take', 'cap'].includes(m.t)) out.push({ k: 'tradeOpen', n: s.trade.discard });
+  if (s.trade && !['discard', 'take', 'breadth', 'cap'].includes(m.t)) out.push({ k: 'tradeOpen', n: s.trade.discard });
   if (s.rift) { if (m.t === 'sever' && s.rift.tithe && !m.tithe) out.push({ k: 'noTithe' }); return out; }
   const collected = { k: s.expansion === 'schism' && !drawsInstead(s) ? 'riftOnly' : 'collected' };
   if (m.t === 'draw' && s.collected) out.push(collected);
   if (m.t === 'take') {
     if (s.trade) { if (s.trade.discard) out.push({ k: 'discardFirst', n: s.trade.discard }); } else if (s.collected) out.push(collected);
   }
+  if (m.t === 'breadth' && s.trade?.discard) out.push({ k: 'discardFirst', n: s.trade.discard });
   if (m.t === 'discard' && (!s.trade || m.cards.length > s.trade.discard)) out.push({ k: 'discardExtra' });
   if (m.t === 'cast') {
     const sp = me.book.find((x) => x.id === m.spell);
@@ -488,6 +582,14 @@ function choose(s, m, n) {
   if (!k.cards.includes(m.card)) return false;
   let rest = without(k.cards, [m.card]);
   s.peek = null;
+  if (k.kind === 'flame') {
+    const from = s.released || s.source;
+    if (m.bottom) { from.push(m.card); log('flameUnder'); } else from.unshift(m.card);
+    toHand(s, m.p, from, 1);
+    noteSeal(s, m.p, 'flame', m.bottom ? 'used' : 'looked');
+    log(s.released ? 'drewReleased' : 'drew', { n: 1 });
+    offerContinuity(s, m.p);
+  }
   if (k.kind === 'refill') { s.array[k.slot] = m.card; s.source.unshift(...rest); log('refilled', { card: m.card }); }
   if (k.kind === 'archive' || k.kind === 'song') { me.hand.push(m.card); s.fresh.push(m.card); }
   if (k.kind === 'archive') { if (m.bottom) s.source.push(...rest); else s.source.unshift(...rest); log(m.bottom ? 'keptBottom' : 'keptTop'); }
@@ -521,10 +623,11 @@ function settle(s, p, n) {
 }
 function beginDrought(s, p, n) {
   s.released = shuffle([...s.array.filter(Boolean), ...s.reserve], s.seed + n * 7919);
-  s.array = []; s.reserve = []; s.casts = []; s.phase = 'drought';
+  s.array = []; s.reserve = []; s.casts = []; s.phase = 'drought'; s.offer = false;
   s.collected = s.collected || !s.delayed; // a delayed Collection is now taken from the Released Reserve
   s.stats.droughtRound = s.round; s.stats.emptiedBy = p; // a seat, or 'rift'
   s.log.push({ p: s.turn, k: 'drought', n: s.released.length });
+  s.players.forEach((q, i) => dropSeals(s, i, q.seals.filter((x) => !SEALS[x.key].outer), 'drought'));
 }
 function endTurn(s, p, at) {
   const schism = s.expansion === 'schism';
@@ -551,7 +654,7 @@ function startTurn(s, p) {
   s.collected = s.expansion === 'schism' && !(drawsInstead(s) && s.round > s.stats.droughtRound);
   const me = s.players[p];
   me.counters += me.soon; me.soon = 0;
-  me.warded = false; s.duel = null; s.dueled = false; s.due = [];
+  me.warded = false; s.duel = null; s.dueled = false; s.due = []; s.offer = false;
   s.imprints = s.imprints.filter((x) => x.p !== p || x.q === p);
   if (me.song) me.song = 'now';
   s.log.push({ p, k: 'turn', round: s.round });
@@ -633,7 +736,8 @@ export function apply(before, m, n) {
   s.fresh = without(s.fresh, me.hand); // the other player's new cards stay marked until they move
   const pile = s.phase === 'drought' ? s.released : s.source;
   const offer = s.swap;
-  s.swap = null;
+  const mayContinue = s.offer;
+  s.swap = null; s.offer = false;
 
   if (m.t === 'draw') {
     if (s.released && me.aside) {
@@ -651,8 +755,15 @@ export function apply(before, m, n) {
       return s;
     }
     s.recalled = s.delayed;
+    if (!s.collected && pile.length > 1 && holdsSeal(s, m.p, 'flame')) {
+      const cards = pile.splice(0, 1);
+      s.peek = { kind: 'flame', p: m.p, cards, held: cards }; s.collected = true;
+      return s;
+    }
+    const first = !s.collected;
     const got = toHand(s, m.p, pile, drawSize(s)); s.collected = true;
     log(s.phase === 'drought' ? 'drewReleased' : 'drew', { n: got });
+    if (first) offerContinuity(s, m.p);
   } else if (m.t === 'take') {
     const i = s.array.indexOf(m.card);
     if (i < 0) return before;
@@ -662,6 +773,7 @@ export function apply(before, m, n) {
       s.array[i] = null; s.peek = { kind: 'refill', slot: i, p: m.p, cards, held: cards };
     } else s.array[i] = s.source.shift() || null;
     if (!s.trade) s.recalled = s.delayed;
+    if (!s.trade && !s.collected) offerContinuity(s, m.p);
     if (s.trade) { s.trade.take -= 1; if (s.trade.take <= 0 && s.trade.discard <= 0) s.trade = null; } else s.collected = true;
     log('took', { card: m.card });
   } else if (m.t === 'discard') {
@@ -678,10 +790,16 @@ export function apply(before, m, n) {
     const sp = me.book.find((x) => x.id === m.spell);
     if (!sp || s.phase !== 'main' || !sp.kind || sp.kind === 'enchantment') return before;
     const fx = castEffect(sp, me.school, m.extra);
+    const slot = m.from ? s.array.indexOf(m.from) : -1; // Symmetry
+    if (m.from && (slot < 0 || sp.kind !== 'conjuration' || !holdsSeal(s, m.p, 'symmetry'))) return before;
     s.casts.push(sp.id); s.stats.spellsCast[m.p] += 1;
     log('cast', { kind: sp.kind, size: sp.cards.length, drew: Math.min(fx.draw, s.source.length) });
-    toHand(s, m.p, s.source, fx.draw);
-    if (fx.take && s.array.some(Boolean)) s.trade = { discard: fx.discard, take: fx.take };
+    if (m.from) {
+      me.hand.push(m.from); s.fresh.push(m.from); s.array[slot] = s.source.shift() || null;
+      noteSeal(s, m.p, 'symmetry', 'used'); log('took', { card: m.from });
+    }
+    toHand(s, m.p, s.source, fx.draw - (m.from ? 1 : 0));
+    if (fx.take && s.array.some(Boolean)) s.trade = { discard: fx.discard, take: fx.take, ...(sp.kind === 'transfiguration' && s.reserve.length && holdsSeal(s, m.p, 'breadth') ? { look: s.reserve.slice(0, 3) } : {}) };
     s.due.push(...s.imprints.filter((x) => x.spell === sp.id && x.q === m.p).map((x) => x.p));
     s.imprints = s.imprints.filter((x) => x.spell !== sp.id || x.q !== m.p);
   } else if (LEARNING.includes(m.t)) {
@@ -692,10 +810,26 @@ export function apply(before, m, n) {
     const was = (me.book.find((x) => x.id === m.spell) || {}).kind;
     me.book = r.book; me.hand = r.hand;
     if (r.back) s.fresh = r.back.slice();
+    if (m.back) noteSeal(s, m.p, 'note', 'used');
+    if (m.swap) noteSeal(s, m.p, 'magnitude', 'used');
     s.used += r.cost; me.counters = Math.max(0, me.counters - c.loss); me.soon += c.soon;
     s.trade = null;
     if (r.back && me.school === 'menders' && s.phase === 'main') s.swap = r.back.slice();
     log(m.t, { made: made.map((sp) => ({ kind: sp.kind, size: sp.cards.length })), was, back: r.back && r.back.length, broke: m.spells && m.spells.length, soon: c.soon, loss: c.loss });
+    if (me.seals.length) dropSeals(s, m.p, keepSeals(me.seals, me.book), 'lost');
+  } else if (m.t === 'continuity') {
+    if (!mayContinue || !me.hand.includes(m.card) || s.phase !== 'main') return before;
+    me.hand = without(me.hand, [m.card]); s.source.push(m.card);
+    toHand(s, m.p, s.source, 1);
+    noteSeal(s, m.p, 'continuity', 'used'); log('continued');
+  } else if (m.t === 'breadth') {
+    const i = s.array.indexOf(m.out);
+    if (!s.trade?.look?.includes(m.card) || !m.out || i < 0) return before;
+    me.hand.push(m.card); s.fresh.push(m.card);
+    s.reserve = [m.out, ...without(s.reserve, [m.card])];
+    s.array[i] = s.source.shift() || null;
+    s.trade.take -= 1; if (s.trade.take <= 0 && s.trade.discard <= 0) s.trade = null;
+    noteSeal(s, m.p, 'breadth', 'used'); log('breadth', { card: m.card, give: m.out });
   } else if (m.t === 'swap') {
     const i = s.array.indexOf(m.take);
     if (!offer || !offer.includes(m.give) || !me.hand.includes(m.give) || i < 0) return before;
@@ -710,6 +844,7 @@ export function apply(before, m, n) {
     if (!startDuel(s, m)) return before;
   } else if (m.t === 'end') {
     s.trade = null; me.hand = me.hand.map(printed);
+    if (s.expansion === 'seals') setSeals(s, m.p, m.seals);
     settle(s, m.p, n);
     if (s.peek) s.peek.end = m.at || 1; else endTurn(s, m.p, m.at);
     return s;
@@ -754,9 +889,9 @@ export function summary(s) {
   const drought = s.stats.droughtRound;
   return {
     minutes: s.endedAt ? Math.max(1, Math.round((s.endedAt - s.startedAt) / 60000)) : null,
-    first: s.first, rounds: drought || s.round, droughtRounds: drought ? s.round - drought : 0, emptiedBy: s.stats.emptiedBy, duels: s.stats.duels,
+    first: s.first, rounds: drought || s.round, droughtRounds: drought ? s.round - drought : 0, emptiedBy: s.stats.emptiedBy, duels: s.stats.duels, seals: s.stats.seals,
     players: s.players.map((p, i) => ({
-      total: score(s, i), school: p.school, lean: lean(s, i), ritePts: p.ritePts, rites: p.rites, dryTurns: s.stats.dryTurns[i], cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
+      seat: i, total: score(s, i), school: p.school, lean: lean(s, i), ritePts: p.ritePts, rites: p.rites, dryTurns: s.stats.dryTurns[i], cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
       spells: p.book.map((sp) => ({ kind: sp.kind, size: sp.cards.length, pts: spellPoints(sp) })).sort((a, b) => b.pts - a.pts),
       cast: s.stats.spellsCast[i], discards: s.stats.spellDiscards[i],
       duelsStarted: s.stats.duels.filter((x) => x.a === i).length, duelsWon: s.stats.duels.filter((x) => (x.result === 'strike' ? x.a : x.result === 'parry' ? x.d : -1) === i).length,

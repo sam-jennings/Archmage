@@ -33,6 +33,7 @@ export const S = {
     game: 'Which game?', plain: 'Plain game', plainNote: 'The base rules.', schism: 'The Schism', schismNote: 'Each round, one of you splits the cards and the other chooses.',
     schools: 'The Schools', schoolsNote: 'You each pick a wizard identity with its own power.', rites: 'The Last Rites', ritesNote: 'Eight powerful endings you can only use in the Drought.',
     duels: 'Spell Duels', duelsNote: 'Bluff and clash with one hidden card each.', duelsNoteTwo: 'Bluff and clash with one hidden card each. The draft expects this to work better with three.',
+    seals: 'Rituals & Mastery Seals', sealsNote: 'Shape your Spellbook to earn small powers. A new draft, so wording may change.',
     drought: 'In the Drought', endings: { rift: ['Keep the Rift', 'Split 3 cards each round, as in the draft.'], draw: ['Draw 2 each', 'No Rift. You each draw 2 cards on your turn.'] },
     short: { rift: 'Rift in the Drought', draw: 'draw 2 in the Drought' },
   },
@@ -62,6 +63,7 @@ export const S = {
   swap: { title: 'Swap with the Array', give: 'Give one card that came back', take: 'Take one card from the Array', go: 'Swap' },
   peek: {
     archive: { title: 'From the Source', say: 'Tap the card you want to keep.', then: 'Keep {card}. Where does {other} go?', top: 'Top of the Source', bottom: 'Bottom of the Source', theirs: '{name} is choosing which card to keep.' },
+    flame: { title: 'Top card', then: 'The Inner Flame shows you {card}. Take it, or put it on the bottom and take the next card?', top: 'Take it', bottom: 'Put it on the bottom', theirs: '{name} is looking at the top card.' },
     refill: { title: 'Next from the Source', say: 'Tap the card that should fill the gap in the Array. The other goes back on top of the Source.', go: 'Put {card} in the Array', theirs: '{name} is choosing which card refills the Array.' },
     aside: { title: 'The Arcane Reserve', say: 'The Source is empty. Before the Drought begins, tap one card to set aside for your next Collection.', go: 'Set {card} aside', theirs: 'The Source is empty. {name} is setting a card aside before the Drought begins.' },
     song: { title: 'Top of the Released Reserve', say: 'Tap the card you want to take.', then: 'Take {card}. Which card goes back on top, to be drawn next?', go: 'Take {card}', theirs: '{name} is choosing from the top of the Released Reserve.' },
@@ -118,6 +120,34 @@ export const S = {
     },
   },
 
+  // Rituals & Mastery Seals v0.2
+  seals: {
+    title: 'The six Rituals', outer: 'Until the Drought begins', inner: 'All game', need: 'Your Spellbook needs:', met: 'You meet this now.', notMet: 'You don’t meet this yet.', heldBy: 'Held by: {name}.', stopped: 'Stopped when the Drought began.',
+    rules: [
+      'At the end of each of your turns, choose up to 2 Seals from the Rituals your Spellbook meets. It’s free.',
+      'Each spell can count for only one Seal. Two players can hold the same Seal.',
+      'Perfect Transmutations never count.',
+      'If you break the shape, the Seal stops at once. You can set it again at the end of a turn.',
+      'Seals never score points.',
+    ],
+    setTitle: 'Set your Seals', setSay: 'Choose up to {n}. They work until the end of your next turn, as long as you keep the shape.', clash: 'One of these spells is already used for another Seal.', endNone: 'End turn with no Seals',
+    stops: 'This would stop {seals}.',
+    offer: 'You may use Continuity now, before you do anything else.', continuity: 'Use Continuity', continuitySay: 'Tap a card in your hand. It goes to the bottom of the Source, then you draw 1.', continuityGo: 'Put it under the Source',
+    look: 'See the top 3 of the Reserve', lookSay: 'Once you’ve discarded, you may take one of these instead of a card from the Array.', breadth: 'Take from the Reserve', breadthTake: 'Take one of the top cards of the Arcane Reserve', breadthOut: 'Move one Array card to the Arcane Reserve',
+    symmetry: 'Cast, taking 1 from the Array', symmetrySay: 'Tap the card to take from the Array. You’ll draw {n} from the Source as well.', symmetryGo: 'Cast and take it',
+    note: 'The Held Note: you may also tap 1 card here to take it back.',
+    magnitude: 'Swap 1 card with your hand', magnitudeGive: 'Take one freed card into your hand', magnitudeTake: 'Put in one card from your hand', magnitudeDone: 'Magnitude: {give} goes to your hand and {take} comes in.',
+    rowSet: 'Seals set', rowLost: 'Lost by breaking the shape', rowLeft: 'Not renewed', rowDry: 'Stopped by the Drought', rowUsed: 'Times used',
+    list: {
+      continuity: { ritual: 'The Unbroken Run', seal: 'Continuity', short: 'Continuity', need: 'a Transfiguration of 5 or more cards.', does: 'Once a turn, right after you collect, you may put 1 card from your hand on the bottom of the Source, then draw 1.' },
+      breadth: { ritual: 'The Spanning Arc', seal: 'Breadth', short: 'Breadth', need: 'a Transfiguration of 4 or more cards with at least 3 energies. Wilds don’t count as an energy.', does: 'When you cast a Transfiguration, look at the top 3 cards of the Arcane Reserve before you discard. You may take 1 of them instead of a card from the Array. If you do, move 1 Array card to the Arcane Reserve.' },
+      symmetry: { ritual: 'The Twin Pillars', seal: 'Symmetry', short: 'Symmetry', need: 'a Conjuration and a Transfiguration of equal size.', does: 'When you cast a Conjuration, you may take 1 of its cards from the Array instead of the Source.' },
+      flame: { ritual: 'The Inward Turn', seal: 'The Inner Flame', short: 'Inner Flame', need: '3 or more Enchantments.', does: 'When you collect from the Source or the Released Reserve, look at the top card first. Take it, or put it on the bottom and take the next one.' },
+      note: { ritual: 'The Threefold Voice', seal: 'The Held Note', short: 'Held Note', need: 'a Conjuration, a Transfiguration and an Enchantment.', does: 'When you add cards to a spell, you may also take 1 card back from it. It must still be a spell.' },
+      magnitude: { ritual: 'The Great Work', seal: 'Magnitude', short: 'Magnitude', need: 'a Conjuration of 6 or more cards.', does: 'When you Reshape, you may swap 1 of the freed cards with 1 from your hand before you rebuild.' },
+    },
+  },
+
   bind: { say: 'Choose 1 card from your hand for the Arcane Reserve.', done: 'Waiting for {name} to choose a card.', go: 'Put {card} in the Reserve', theirs: 'Already chosen: {name}.' },
   say: {
     collection: 'Collect 1 card: tap the Source or a card in the Array.',
@@ -136,7 +166,7 @@ export const S = {
   do: {
     draw: ['Draw {n} card', 'Draw {n} cards'], take: 'Take {card}', discard: ['Discard {n} card', 'Discard {n} cards'], learn: 'Learn {spell}', layAnyway: 'Lay these down anyway',
     empower: 'Add to make {spell}', empowerAnyway: 'Add these anyway', cast: 'Cast: {effect}', unlearnSome: ['Take back {n} card', 'Take back {n} cards'], unlearn: 'Take back the whole spell',
-    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'All moves so far', notes: 'Notes', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', duel: 'Duel', duels: 'Duels', swap: 'Swap a card', delay: 'Cast first, collect later',
+    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'All moves so far', notes: 'Notes', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', duel: 'Duel', duels: 'Duels', rituals: 'Rituals', swap: 'Swap a card', delay: 'Cast first, collect later',
   },
   effect: { draw: 'draw {n}', trade: 'discard {d}, take 1', both: 'draw {n}, then discard {d} and take 1' },
   effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for 1', both: 'Draw {n}, trade {d} for 1', always: ['+{n} counter', '+{n} counters'] },
@@ -164,6 +194,7 @@ export const S = {
     discardExtra: 'No spell is asking you to discard that many cards now.',
     collectFirst: 'You haven’t collected a card yet this turn.',
     castAfterLearning: 'You have started learning, so Casting is over this turn.',
+    sealBreaks: 'This would break the shape its Seal needs, so the Seal can’t be used for it.',
     castAfterDuel: 'You have fought a duel, so Casting is over this turn.', duelTwice: 'You have already started a duel this turn.', duelLate: 'You have started learning. Duels come before that.', warded: 'That player is Warded until their next turn starts.',
     castTwice: 'You have already cast that spell this turn.',
     noCounters: ['You don’t have enough counters left. You have {n} in total.', 'You don’t have enough counters left. You have {n} in total.'],
@@ -190,6 +221,7 @@ export const S = {
     bound: '{who} put {card} in the Reserve', begins: '{who} went first', turn: '{who} started round {round}', drew: '{who} drew from the Source', drewReleased: ['{who} drew from the Released Reserve', '{who} drew {n} from the Released Reserve'],
     school: '{who} picked {school}', delayed: '{who} will collect after casting', swapped: '{who} swapped {give} for {card}', refilled: '{who} refilled the Array with {card}', keptTop: '{who} drew 2, kept 1 and put the other on top', keptBottom: '{who} drew 2, kept 1 and put the other at the bottom',
     setAside: '{who} set a card aside', tookAside: '{who} collected the card set aside', songTook: '{who} took 1 of the top cards', rite: '{who} performed {rite}', ritePts: '{who} performed {rite} for {pts}', duskAdded: '{who} added a card to the Released Reserve', duskPassed: '{who} added nothing',
+    sealsSet: '{who} set {seals}', sealsLost: '{who} broke a shape and lost {seals}', sealsDry: '{who} lost {seals} to the Drought', flameUnder: '{who} put the top card on the bottom', continued: '{who} put 1 card under the Source and drew 1', breadth: '{who} took {card} from the Reserve and moved {give} there',
     duel: '{who} challenged {other} with {form}', duelWon: '{who} won the duel, {card} against {give}', duelBluff: '{who} won the duel, because {give} didn’t match its form', duelYield: '{who} yielded to {card}', duelFizzle: '{who} yielded to {card}, which didn’t match its form', spoils: '{who} took {card} from the duel', imprinted: '{who} put an Imprint on a spell belonging to {other}', imprintPaid: '{who} drew 1 for their Imprint',
     severance: '{who} started with the Severance', rift: 'Round {round}: a Rift of {n} opened', severed: '{who} put {card} in the Reserve and split the rest {split}', severedOnly: '{who} split the Rift {split}', claimed: '{who} chose {cards}', given: '{who} got {cards}',
     took: '{who} took {card}', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',

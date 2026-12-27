@@ -23,13 +23,16 @@ version so they can playtest remotely).
 - Order: plain game, then The Schism (with a switch: keep the Rift in the Drought, or draw 2
   each), then The Schools and The Last Rites, then a third seat, then Spell Duels + blank cards.
 - Sam waited to publish until The Schism was in, then asked for an easier table and the next two
-  expansions (2026-12-27). All three are built, one per game.
+  expansions (2026-12-27). All three were published that day.
+- Then, at Sam's request the same day: a third seat (every game but The Schism), Spell Duels, and
+  Rituals & Mastery Seals. Blank cards are not built.
 
 ## How it works
 
 - Rules numbers come from `web-apps/v2/data/current.js`. `table/game.js` replays a list of moves;
   `table/net.js` keeps that list in the Trials companion's Firebase database under `rooms/ct-<code>`.
-- Raise `TABLE_VERSION` in `game.js` whenever the same moves would give a different table.
+- Raise the number in `VERSIONS` in `game.js` whenever the same moves would give a different table.
+  Rooms already dealt keep the number they started with, so a change there ends games in progress.
 - Hidden hands rely on trust: the page hides them, but the room's data can be read by anyone
   technical who has the code. Fine for family, not for strangers.
 
@@ -43,6 +46,12 @@ From the phone playtest pack's "agree for today" boxes, plus what the table had 
 - **The Last Rites:** whoever draws the last card may still perform a Rite that turn (the v0.2
   draft predates rulebook v3.3 here), except Long Dusk.
 
+- **Spell Duels:** Tier 2, with the phone pack's two agreed points. An Imprint on your own spell
+  lasts until your next turn ends. With two players, both cards in an answered duel go to the Reserve.
+- **Rituals & Mastery Seals:** v0.2, not yet reviewed by Sam. "All but one of the energies" is read
+  as at least 3. A Seal moves to other spells if the Spellbook still meets its Ritual after a
+  learning action. The playtest log lists when each Seal was set, lost and used.
+
 ## Canon delta
 
 None. No rule, term or version changes.
@@ -52,4 +61,5 @@ None. No rule, term or version changes.
 - [x] `web-apps/v2/table/`, `web-apps/v2/tests/table.test.mjs`, the 8 missing card pictures in
   `web-apps/v2/assets/art/table/`
 - [x] The Schism, The Schools and The Last Rites on the table
+- [x] Third seat, Spell Duels, Rituals & Mastery Seals (built and tested; publishing is Sam's call)
 - [x] `web-apps/v2/tools/check-rules-data.mjs`, `web-apps/v2/sw.js`: the table is online-only
