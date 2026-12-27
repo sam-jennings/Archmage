@@ -48,6 +48,7 @@ rule links back to the table view.
   plus `#components #wilds #collection #casting #recall #learning #counters
   #enchantment-timing #score-calculator #variants #glossary`.
 - `learn/` — `#first-game` (six short steps) and `#explainers` (mount point, Prompt 2).
+- `changes/` — rules change log, from `data/changes.js` (linked from Rules and the footer).
 - `studio/` — designer links; `#expansions` mount point (Prompt 4).
 - Trials: linked to the existing companion; `trials/` is reserved for Prompt 3.
 

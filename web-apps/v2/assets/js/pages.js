@@ -1,4 +1,4 @@
-// The four small pages: landing (home), Learn, Expansions, Studio. One module, switched on data-page.
+// The small pages: landing (home), Learn, Expansions, Rule changes, Studio. One module, switched on data-page.
 import './app.js';
 import {
   h, t, clear, put, rich, url, playUrl, rulesUrl, energyLegend, spellTile, turnSteps, scoreTable,
@@ -6,6 +6,7 @@ import {
 } from './ui.js';
 import { playTiles } from '../../examples/tiles.js';
 import { EXPANSIONS, STUDIO } from '../../data/library.js';
+import { CHANGES } from '../../data/changes.js';
 
 const main = document.getElementById('main');
 const page = document.documentElement.dataset.page;
@@ -116,6 +117,41 @@ function expansions() {
   );
 }
 
+// ── Rule changes: every rules version with its date, newest first ────────────────────
+const longDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Old score → new score for every size, in the same column order as the score table. */
+function scoreChanges({ before, after }) {
+  const { sizes, columns } = RULES.scoreTable;
+  return h('details', { class: 'ax-disc' },
+    h('summary', null, h('span', { class: 'ax-disc-title' }, t('changes.scores'))),
+    h('div', { class: 'ax-disc-body' }, h('p', { class: 'ax-note' }, t('changes.scoresNote')),
+      h('div', { class: 'ax-table-wrap' }, h('table', { class: 'ax-table ax-table-change' },
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('play.score.size')), columns.map((k) => h('th', { scope: 'col' }, h('abbr', { title: RULES.spells[k].name, style: 'text-decoration:none' }, RULES.spells[k].short))))),
+        h('tbody', null, sizes.map((size, i) => h('tr', null, h('th', { scope: 'row' }, size), columns.map((k) => (after[k][i] == null
+          ? h('td', { class: 'ax-na' }, '—')
+          : h('td', null, h('span', { class: 'ax-was' }, before[k][i]), ' → ', after[k][i]))))))))));
+}
+
+function changes() {
+  const C = 'changes.';
+  const entry = (e) => h('section', { id: e.id, class: 'ax-change ax-stack-sm', dataset: { kind: e.kind } },
+    h('p', { class: 'ax-label' }, h('time', { datetime: e.date }, longDate(e.date)),
+      e.version === RULES.version ? h('b', null, t(C + 'current')) : e.kind !== 'rules' ? h('span', null, t(C + 'kinds.' + e.kind)) : null),
+    h('h2', null, e.version ? t(C + 'version', { version: e.version }) : t(C + 'wording')),
+    h('p', null, e.summary),
+    e.why ? h('p', { class: 'ax-note' }, h('strong', null, t(C + 'why') + ': '), e.why) : null,
+    e.changes.length ? h('ul', { class: 'ax-change-list' }, e.changes.map((c) => h('li', null, h('strong', null, c.topic + ': '), c.now,
+      c.before ? h('span', { class: 'ax-note' }, h('b', null, t(C + 'before') + ': '), c.before) : null))) : null,
+    e.scores ? scoreChanges(e.scores) : null,
+  );
+  return h('div', { class: 'ax-path' },
+    h('header', { class: 'ax-stack-sm' }, h('h1', null, t(C + 'title')), h('p', null, t(C + 'intro')), h('p', { class: 'ax-note' }, t(C + 'scope'))),
+    h('div', { class: 'ax-changes' }, CHANGES.map(entry)),
+    h('p', null, h('a', { class: 'ax-btn ax-btn-primary', href: rulesUrl() }, t(C + 'rules') + ' →')),
+  );
+}
+
 // ── Studio: designer links, kept off every player path ──────────────────────────────
 function studio() {
   const S = 'studio.';
@@ -126,12 +162,13 @@ function studio() {
   );
 }
 
-put(clear(main), ({ home, learn, expansions, studio })[page]());
+put(clear(main), ({ home, learn, expansions, changes, studio })[page]());
 
 // A deep link to one explainer (learn/index.html#explainer-unlearn) opens it.
 function openLinked() {
   const target = location.hash.startsWith('#explainer-') ? document.getElementById(location.hash.slice(1)) : null;
   if (target) { target.open = true; target.scrollIntoView(); }
+  if (page === 'changes' && location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 }
 openLinked();
 window.addEventListener('hashchange', openLinked);

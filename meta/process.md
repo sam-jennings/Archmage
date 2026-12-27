@@ -81,6 +81,8 @@ a `version:` front-matter field) must, **in the same turn as the edit**:
    `meta/canon.yml`'s corresponding version field (e.g. `rulebook_version`) to match.
 4. Record the bump as a decision (§3) if it isn't already covered by one, noting old
    version, new version, and why (patch vs. major).
+5. Add the version, its date and its changes to the player change log,
+   `web-apps/v2/data/changes.js`. `check-rules-data.mjs` fails until this is done.
 
 This applies even to small edits — no "too minor to bother" exception. Detection:
 `check.mjs` compares each file listed in `canon.yml`'s `versioned_files` against its

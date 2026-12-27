@@ -503,6 +503,21 @@ div.ax-step { cursor: default; }
 .ax-links .ax-tile { display: flex; align-items: center; gap: var(--ax-sp-4); }
 .ax-links .ax-mini, .ax-links .ax-mini span { color: var(--e); font-size: 0.8125rem; }
 
+/* ── Rule changes: a dated line down the page ─────────────────── */
+.ax-changes { border-left: 2px solid var(--ax-gold-line); margin-left: 6px; }
+.ax-change { position: relative; padding: 0 0 var(--ax-sp-7) var(--ax-sp-5); }
+.ax-change:last-child { padding-bottom: 0; }
+.ax-change::before { content: ''; position: absolute; left: -7px; top: 0.35em; width: 12px; height: 12px; background: var(--ax-gold); transform: rotate(45deg); }
+.ax-change:not([data-kind='rules'])::before { background: var(--ax-bg); border: 2px solid var(--ax-gold); }
+.ax-change > .ax-label { display: flex; flex-wrap: wrap; gap: 0 var(--ax-sp-4); }
+.ax-change > .ax-label b { color: var(--ax-gold); font-weight: 700; }
+.ax-change-list { list-style: none; padding: 0; }
+.ax-change-list li { margin: 0; padding: var(--ax-sp-3) 0; border-top: 1px solid var(--ax-line); }
+.ax-change-list .ax-note { display: block; margin-top: 2px; }
+.ax-table-change td { white-space: nowrap; font-size: 1rem; }
+.ax-table-change .ax-was { color: var(--ax-text-dim); font-weight: 500; }
+@media (max-width: 479px) { .ax-change { padding-left: var(--ax-sp-4); } .ax-change .ax-disc-body { padding-left: var(--ax-sp-2); padding-right: var(--ax-sp-2); } .ax-table-change th, .ax-table-change td { padding-left: 2px; padding-right: 2px; } .ax-table-change td { font-size: 0.875rem; } }
+
 /* ── Mount slots for later sessions (invisible until filled) ──── */
 [data-mount]:empty { display: none; }
 
