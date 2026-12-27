@@ -235,5 +235,21 @@ export const S = {
   },
   spells: ['{n} spell', '{n} spells'],
 
+  detail: {
+    title: 'Round by round', caption: 'Score after each round', round: 'Round', scores: 'Score by round', droughtAt: 'The Drought began after', leads: 'Times the lead changed',
+    learning: 'Learning', learn: 'Learn', empower: 'Empower', reshape: 'Reshape', unlearn: 'Unlearn', casts: 'Spells cast by type', drawn: 'Cards drawn by spells',
+    collected: 'Collected before the Drought', source: 'Source', array: 'Array', school: 'Times using the School’s power', counters: 'Counters', then: ', {n} from round {round}',
+    lastTurn: 'Points in the last turn', hand: 'Cards left in hand',
+  },
+  survey: {
+    title: 'A few quick questions', heading: 'What you thought', note: 'Skip any you like. Your answers go into the playtest log.', none: 'A few quick questions, all optional. Your answers go into the playtest log.',
+    waiting: 'Answered: {names}. You’ll see their answers after you give yours.', go: 'Answer a few questions', change: 'Change your answers', save: 'Save answers', outOf: '{n} out of 5',
+    fun: { say: 'How much fun was it?', short: 'Fun', ends: ['Not much', 'A lot'] },
+    choices: { say: 'How often did you have a hard choice?', short: 'Hard choices', ends: ['Hardly ever', 'Every turn'] },
+    length: { say: 'How long did it feel?', short: 'Length', options: { short: 'Too short', right: 'About right', long: 'Too long' } },
+    expansion: { say: 'What did {game} do for the game?', short: 'With the expansion', options: { better: 'Better', same: 'No change', worse: 'Worse' } },
+    best: { say: 'What was the best moment?', short: 'Best moment' },
+    confusing: { say: 'Was anything confusing or annoying?', short: 'Confusing or annoying' },
+  },
   over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', duelsStarted: 'Duels started', duelsWon: 'Duels won', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', trials: 'Go on to the Ascension Trials', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks come with you.', trialsNoteShared: 'The Ascension Trials are the advanced ending. Your Spellbooks come with you. Each of you opens them from this screen.', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
 };

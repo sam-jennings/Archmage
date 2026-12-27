@@ -186,6 +186,22 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-over dl { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ax-sp-3); font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
 .ct-over dd { text-align: right; color: var(--ax-text); }
 
+.ct-rounds { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+.ct-rounds caption { text-align: left; }
+.ct-rounds th, .ct-rounds td { padding: 3px var(--ax-sp-2) 3px 0; text-align: right; border-bottom: 1px solid var(--ax-line); font-weight: 400; overflow-wrap: break-word; }
+.ct-rounds th:first-child { text-align: left; white-space: nowrap; }
+.ct-rounds thead th { color: var(--ax-gold); vertical-align: bottom; }
+.ct-over h3 { font-size: 1rem; }
+.ct-over .ct-path { padding: 0; font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
+.ct-over .ct-path li { gap: var(--ax-sp-3); }
+.ct-path span:last-child { text-align: right; color: var(--ax-text); }
+.ct-over .ct-answers li { gap: var(--ax-sp-4); }
+.ct-answers b { text-align: right; overflow-wrap: anywhere; }
+.ct-question .ax-seg { display: flex; }
+.ct-question .ax-seg button { flex: 1; padding-inline: 4px; }
+.ct-question > * + * { margin-top: var(--ax-sp-1); }
+.ct-ends { display: flex; justify-content: space-between; }
+
 /* On a phone the site menu gives its space to the table, and can't be tapped by accident. */
 @media (max-width: 719px) {
   .ct-playing .ax-top { display: none; }

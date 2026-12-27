@@ -75,3 +75,14 @@ pass-and-play; separate devices each press the button and meet in one room, with
 seat as host. Cards go by their printed numbers. The rules package is still the host's
 choice: no default is set, and this does not unpark the Trials playtests. The button is
 offered after every kind of game, though no expansion has been tested with the Trials.
+
+## A fuller playtest log (2026-12-27)
+
+Sam asked for more detail in the playtest notes, to evaluate games more thoroughly. The scores
+screen and the copied log now add: score after every round, when the Drought began, lead
+changes, how often each player used Learn, Empower, Reshape and Unlearn, spells cast by type,
+cards drawn by spells, Source against Array, counters over time, points in the last turn, cards
+left in hand, and how often a School's power was used. `history()` in `table/game.js` reads all of it back
+from the moves, so games already played have it too and no version number changed. After a
+game there are up to six optional questions (fun, hard choices, length, what the expansion did,
+best moment, anything confusing); other players' answers stay hidden until you give yours.

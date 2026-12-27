@@ -858,9 +858,20 @@ export function apply(before, m, n) {
 /** Someone new can sit down between games, while there's a free seat. */
 export const canSit = (seats, table) => seats.length < MAX_SEATS && (!table || table.phase === 'over');
 export const NOTE_MAX = 500;
-/** Replay a room's moves: seats (who sits where), the current table, and what Undo would undo. */
+/** The questions after a game: the answers to tap, or null for a line of text. */
+export const QUESTIONS = { fun: ['1', '2', '3', '4', '5'], choices: ['1', '2', '3', '4', '5'], length: ['short', 'right', 'long'], expansion: ['better', 'same', 'worse'], best: null, confusing: null };
+/** Keep only answers to questions we ask. */
+function cleanAnswers(given) {
+  const a = given && typeof given === 'object' ? given : {};
+  return Object.fromEntries(Object.entries(QUESTIONS).flatMap(([q, options]) => {
+    const v = typeof a[q] === 'string' ? a[q].trim().slice(0, NOTE_MAX) : '';
+    return v && (!options || options.includes(v)) ? [[q, v]] : [];
+  }));
+}
+/** Replay a room's moves: seats (who sits where), the current table, every step on the way to it, and what Undo would undo. */
 export function replay(moves) {
   const seats = [];
+  let answers = {}; // the questions after the game: { seat: { question: answer } }
   let notes = []; // thoughts typed during this game; Undo leaves them alone
   let stack = [];
   let version = TABLE_VERSION;
@@ -869,19 +880,20 @@ export function replay(moves) {
     if (m.t === 'start') {
       const players = m.v === VERSIONS[2] ? 2 : seats.length;
       if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
-      version = m.v; notes = []; stack = [{ n, s: deal(m, players) }];
+      version = m.v; notes = []; answers = {}; stack = [{ n, s: deal(m, players) }];
       return;
     }
     if (!stack.length) return;
     const top = stack.at(-1);
     if (m.t === 'note') { if (seats[m.p] && typeof m.text === 'string' && m.text.trim()) notes.push({ n, p: m.p, text: m.text.trim().slice(0, NOTE_MAX), round: top.s.round, phase: top.s.phase }); return; }
     if (m.t === 'unnote') { notes = notes.filter((x) => x.n !== m.n || x.p !== m.p); return; }
+    if (m.t === 'answer') { if (seats[m.p] && top.s.phase === 'over') { const { [m.p]: old, ...rest } = answers; const a = cleanAnswers(m.a); answers = Object.keys(a).length ? { ...rest, [m.p]: a } : rest; } return; }
     if (m.t === 'undo') { if (stack.length > 1 && top.n === m.n) stack.pop(); return; }
     const s = apply(top.s, m, n);
-    if (s !== top.s) stack.push({ n, s, p: m.p });
+    if (s !== top.s) stack.push({ n, s, p: m.p, t: m.t, at: m.at });
   });
   const top = stack.at(-1) || null;
-  return { seats, notes, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
+  return { seats, notes, answers, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
 }
 
 /** The numbers worth keeping after a game. */
@@ -898,6 +910,60 @@ export function summary(s) {
       chose: s.stats.chose[i], tookMore: s.stats.tookMore[i],
     })),
   };
+}
+/** Did this step use the player's School power? */
+function usedSchool(before, { s, p, t }, fresh) {
+  const { school, book } = before.players[p];
+  const cast = t === 'cast' && fresh.find((e) => e.k === 'cast');
+  switch (school) {
+    case 'ashbinders': return !!cast && cast.kind === 'transfiguration' && castEffect({ kind: cast.kind, cards: Array(cast.size) }).discard > 1;
+    case 'depthseekers': return !!cast && cast.kind === 'conjuration' && cast.size >= 6 && cast.drew === 3;
+    case 'archivists': return s.peek?.kind === 'archive' && before.peek?.kind !== 'archive';
+    case 'chronomancers': return t === 'delay';
+    case 'menders': return t === 'swap';
+    case 'harmonists': return s.peek?.kind === 'refill' && before.peek?.kind !== 'refill';
+    case 'lucent': return t === 'empower' && book.some((sp) => { const now = s.players[p].book.find((x) => x.id === sp.id); return now && Object.keys(sp.as).some((w) => now.as[w] != null && now.as[w] !== sp.as[w]); });
+    case 'gravewrights': return fresh.some((e) => e.k === 'setAside');
+    default: return false;
+  }
+}
+/**
+ * How the game went, read back from its steps (replay().steps). Nothing here is kept in the
+ * table itself, so games already played have it too, and moves taken back don't count.
+ */
+export function history(steps) {
+  const end = steps.at(-1).s;
+  const seats = end.players.map((x, p) => ({
+    learn: 0, empower: 0, reshape: 0, unlearn: 0, casts: {}, drawn: 0, source: 0, array: 0, school: 0,
+    counters: [{ n: steps[0].s.players[p].counters, round: 1 }], lastTurn: 0, hand: x.hand.length,
+  }));
+  const rounds = [];
+  let droughtAt = null;
+  steps.forEach((step, i) => {
+    const { s, p, t, at } = step;
+    if (inPlay(s) || s.phase === 'over') rounds[s.round - 1] = s.players.map((_, q) => score(s, q));
+    if (!i) return;
+    const before = steps[i - 1].s;
+    const fresh = s.log.slice(before.log.length);
+    const me = seats[p];
+    if (LEARNING.includes(t)) me[t] += 1;
+    for (const e of fresh) {
+      if (e.k === 'cast') { me.casts[e.kind] = (me.casts[e.kind] || 0) + 1; me.drawn += e.drew; }
+      if (e.k === 'turn') seats[e.p].from = score(s, e.p);
+    }
+    if (before.phase === 'main' && !before.collected && !before.trade && (t === 'draw' || t === 'take')) me[t === 'draw' ? 'source' : 'array'] += 1;
+    if (usedSchool(before, step, fresh)) me.school += 1;
+    s.players.forEach((x, q) => { if (x.counters !== seats[q].counters.at(-1).n) seats[q].counters.push({ n: x.counters, round: s.round }); });
+    if (s.phase === 'drought' && droughtAt == null && at) droughtAt = Math.max(1, Math.round((at - s.startedAt) / 60000));
+  });
+  seats.forEach((x, p) => { x.lastTurn = score(end, p) - (x.from || 0); delete x.from; });
+  // Who was ahead after each round; a tie leaves the lead where it was.
+  let ahead = null; let leads = 0;
+  for (const points of rounds) {
+    const best = points.filter((n) => n === Math.max(...points)).length === 1 ? points.indexOf(Math.max(...points)) : null;
+    if (best != null && best !== ahead) { if (ahead != null) leads += 1; ahead = best; }
+  }
+  return { rounds, droughtRound: end.stats.droughtRound, droughtAt, leads, players: seats };
 }
 /** Winner's seat, or null for a true tie. Tiebreakers: most spells, then the largest single spell. */
 export function winner(s) {

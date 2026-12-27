@@ -1,7 +1,7 @@
 // The shared card table: rules readings, the turn, the Drought, undo, and whole random games.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, history, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -706,6 +706,7 @@ test('Inner Flame, Held Note and Magnitude', () => {
 });
 
 const seen = new Set();
+const powers = new Set(); // Schools whose power the history saw used
 const GAMES = 100;
 for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3], ['Spell Duels', { game: 'duels' }], ['Spell Duels, three players', { game: 'duels' }, 3], ['Rituals and Seals', { game: 'seals' }], ['Rituals and Seals, three players', { game: 'seals' }, 3]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
   let x = 42;
@@ -770,10 +771,58 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
       if (seals.length && inPlay(s)) assert.equal(s.players[p].seals.length, seals.length);
     }
     assert.equal(s.phase, 'over', 'game ' + g + ' ended');
-    assert.deepEqual(replay(moves).table, s);
+    const done = replay(moves);
+    assert.deepEqual(done.table, s);
+    const H = history(done.steps);
+    assert.deepEqual(H.rounds.at(-1), s.players.map((_, p) => score(s, p)));
+    assert.equal(H.rounds.length, s.round);
+    assert.deepEqual(H.players.map((q) => Object.values(q.casts).reduce((a, b) => a + b, 0)), s.stats.spellsCast);
+    assert.deepEqual(H.players.map((q) => q.counters.at(-1).n), s.players.map((q) => q.counters));
+    H.players.forEach((q, p) => { if (q.school) powers.add(s.players[p].school); });
   }
   if (name.startsWith('Rituals')) assert.deepEqual([...seen].sort(), ['breadth', 'continuity', 'flame', 'magnitude', 'note', 'symmetry']);
   if (name.startsWith('Spell Duels')) assert.deepEqual([...seen].sort(), ['displace', 'guard', 'mark', 'paid', ...(seats > 2 ? ['spoils'] : []), 'toss']);
+  if (name.startsWith('The Schools')) assert.deepEqual([...powers].sort(), SCHOOLS.filter((k) => k !== 'depthseekers').sort());
   if (name.startsWith('The Schools')) assert.deepEqual([...seen].sort(), ['archive', 'aside', 'late', 'refill', 'swap']);
   if (name.startsWith('The Last Rites')) assert.deepEqual([...seen].sort(), [...Object.keys(RITES).filter((k) => k !== 'dusk'), 'dusk', 'song'].sort());
+});
+
+test('the story of a game: scores by round, what each player did, and moves taken back left out', () => {
+  const moves = opening(3);
+  let r = replay(moves);
+  const go = (m) => { moves.push({ at: T0 + 60000 * moves.length, ...m }); const next = replay(moves); assert.notEqual(next.table, r.table); r = next; return r.table; };
+  for (const p of [0, 1]) go({ t: 'bind', p, card: r.table.players[p].hand[0] });
+  for (let i = 0; i < 2; i++) { const p = r.table.turn; go({ t: i ? 'take' : 'draw', p, ...(i ? { card: r.table.array[0] } : {}) }); go({ t: 'end', p }); }
+  const p = r.table.turn;
+  go({ t: 'draw', p });
+  const cards = r.table.players[p].hand.slice(0, 3);
+  go({ t: 'learn', p, cards });
+  go({ t: 'undo', n: r.undo.n, p });
+  go({ t: 'learn', p, cards });
+  go({ t: 'finish', p });
+  const H = history(r.steps);
+  assert.deepEqual([H.players[p].learn, H.players[p].source, H.players[1 - p].array, H.players[1 - p].learn], [1, 2, 1, 0]);
+  assert.equal(H.rounds.length, 2);
+  assert.deepEqual(H.rounds.at(-1), summary(r.table).players.map((x) => x.total));
+  assert.equal(H.players[p].hand, r.table.players[p].hand.length);
+  assert.equal(H.droughtAt, null);
+});
+
+test('answers after a game: only to our questions, the latest set counts, gone with the next deal', () => {
+  const moves = opening(3);
+  moves.push({ t: 'answer', p: 0, a: { fun: '5' } });
+  assert.deepEqual(replay(moves).answers, {}, 'not during a game');
+  moves.push({ t: 'finish', p: 0, at: T0 }, { t: 'answer', p: 0, a: { fun: '9', length: 'long', best: ' A big spell ', other: 'x' } });
+  assert.deepEqual(replay(moves).answers, { 0: { length: 'long', best: 'A big spell' } });
+  moves.push({ t: 'answer', p: 0, a: { fun: '4' } }, { t: 'answer', p: 1, a: null }, { t: 'answer', p: 7, a: { fun: '1' } });
+  assert.deepEqual(replay(moves).answers, { 0: { fun: '4' } });
+  moves.push(opening(4).at(-1));
+  assert.deepEqual(replay(moves).answers, {});
+});
+
+test('the Depthseekers’ power counts only when they draw 3', () => {
+  const s = rig({ book: [['void-01', 'void-03', 'void-05', 'void-07', 'void-09', 'void-12']] });
+  s.players[0].school = 'depthseekers';
+  const used = (extra) => history([{ s }, { s: apply(s, { t: 'cast', p: 0, spell: s.players[0].book[0].id, extra }, 1), p: 0, t: 'cast' }]).players[0].school;
+  assert.deepEqual([used(true), used(false)], [1, 0]);
 });

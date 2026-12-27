@@ -1,9 +1,9 @@
 // SHARED CARD TABLE — the page. Draws the table that game.js replays, and turns taps into moves.
 // Nothing here decides a rule: game.js says what a move does and what the rules object to.
 import '../assets/js/app.js';
-import { h, put, clear, store, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
+import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, winner } from './game.js';
+import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, history, QUESTIONS, winner } from './game.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
@@ -22,6 +22,8 @@ let loaded = false;
 let online = false;
 let busy = false;
 let error = null;
+let detail = false; // after the game: the round-by-round part is open
+let draft = null; // answers being filled in, kept if the dialog is closed
 let lookBack = false; // after the game: look at the table instead of the scores
 const none = () => ({ hand: [], pile: null, spell: null, part: [], tithe: null, moved: [], share: null, peek: null });
 let sel = none();
@@ -731,8 +733,53 @@ function extraRows(s, p) {
   if (s.expansion === 'rites') return [...p.rites.map((r) => [fill(O.rite, { rite: S.rites[r.rite].name }), '+' + r.pts]), [O.dryTurns, p.dryTurns]];
   return [];
 }
+const listed = (pairs) => pairs.filter(([, n]) => n).map(([k, n]) => k + '\u00a0' + n).join(', ') || S.over.none;
+/** How this player's game went: turns into rows for the scores screen and the copied log. */
+function pathRows(s, x, p) {
+  const D = S.detail;
+  const [first, ...later] = x.counters;
+  return [
+    [D.learning, listed(['learn', 'empower', 'reshape', 'unlearn'].map((k) => [D[k], x[k]]))],
+    [D.casts, listed(RULES.spellOrder.map((k) => [RULES.spells[k].name, x.casts[k]]))],
+    [D.drawn, x.drawn],
+    s.expansion === 'schism' ? null : [D.collected, listed([[D.source, x.source], [D.array, x.array]])],
+    s.expansion === 'schools' && s.players[p].school ? [D.school, x.school] : null,
+    [D.counters, first.n + later.map((c) => fill(D.then, { n: c.n, round: c.round })).join('')],
+    [D.lastTurn, (x.lastTurn < 0 ? '−' : '+') + Math.abs(x.lastTurn)],
+    [D.hand, x.hand],
+  ].filter(Boolean);
+}
+const inDrought = (H, i) => H.droughtRound != null && i + 1 > H.droughtRound;
+/** One player's score after every round: "0, 5, 11; Drought 24, 76". */
+function scoreLine(H, p) {
+  const of = (dry) => H.rounds.flatMap((points, i) => (inDrought(H, i) === dry ? [points[p]] : [])).join(', ');
+  return [of(false), of(true) && S.drought + ' ' + of(true)].filter(Boolean).join('; ');
+}
+const asked = (s) => Object.keys(QUESTIONS).filter((q) => q !== 'expansion' || s.expansion);
+const question = (s, q) => fill(S.survey[q].say, { game: s.expansion && S.setup[s.expansion] });
+const answered = (q, v) => (QUESTIONS[q] ? S.survey[q].options?.[v] || fill(S.survey.outOf, { n: v }) : v.replace(/\s*\n\s*/g, ' '));
+/** Each seat's answers as rows. */
+const answerRows = (s) => s.players.flatMap((_, p) => (game.answers[p] ? asked(s).filter((q) => game.answers[p][q]).map((q) => ({ p, q, text: answered(q, game.answers[p][q]) })) : []));
+/** The questions after a game. Playing alone, one set of answers is enough. */
+function showQuestions(s) {
+  const Q = S.survey;
+  const p = mySeats()[0];
+  draft ||= { ...game.answers[p] };
+  const status = h('p', { class: 'ax-note', role: 'status' });
+  const save = btn(Q.save, async () => {
+    save.disabled = true;
+    if (await send({ t: 'answer', p, a: draft })) { draft = null; box.close(''); } else { save.disabled = false; status.textContent = S.failed; }
+  }, 'primary');
+  const box = dialog(Q.title, [h('p', { class: 'ax-note' }, Q.note),
+    asked(s).map((q) => h('div', { class: 'ct-question' }, h('p', { id: 'ct-q-' + q }, question(s, q)),
+      QUESTIONS[q] ? [segmented({ label: question(s, q), options: QUESTIONS[q].map((v) => ({ value: v, label: Q[q].options?.[v] || v })), value: draft[q], onChange: (v) => { draft[q] = v; } }), Q[q].ends ? h('p', { class: 'ax-note ct-ends' }, h('span', null, Q[q].ends[0]), h('span', null, Q[q].ends[1])) : null]
+        : h('textarea', { class: 'ct-input', rows: 2, maxlength: NOTE_MAX, 'aria-labelledby': 'ct-q-' + q, oninput: (e) => { draft[q] = e.target.value; } }, draft[q] || ''))),
+    status, h('div', { class: 'ct-buttons' }, save, btn(S.close, () => box.close(''), 'quiet'))]);
+}
 function resultText(s) {
   const r = summary(s);
+  const H = history(game.steps);
+  const answers = answerRows(s);
   const names = game.seats.slice(0, s.players.length).map((x) => x.name);
   const O = S.over;
   return [
@@ -740,10 +787,11 @@ function resultText(s) {
     gameName(s), solo() ? S.solo.log : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
-    firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds,
+    firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds, H.droughtAt ? S.detail.droughtAt + ': ' + fill(O.minutes, { n: H.droughtAt }) : null, S.detail.leads + ': ' + H.leads,
     r.emptiedBy != null ? O.emptied + ': ' + emptier(r, (p) => names[p]) : null,
     ...duelRows(s).map(([k, v]) => k + ': ' + v),
-    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards]),
+    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards, S.detail.scores + ': ' + scoreLine(H, i), ...pathRows(s, H.players[i], i).map(([k, v]) => k + ': ' + String(v).replace(/\u00a0/g, ' '))]),
+    ...(answers.length ? ['', S.survey.heading, ...answers.map((x) => '- ' + (solo() ? '' : names[x.p] + ', ') + S.survey[x.q].short + ': ' + x.text)] : []),
     ...(game.notes.length ? ['', S.notes.heading, ...game.notes.map((x) => '- ' + names[x.p] + ', ' + noteWhen(x) + ': ' + x.text.replace(/\s*\n\s*/g, ' '))] : []),
   ].filter((x) => x != null).join('\n');
 }
@@ -752,6 +800,32 @@ function trialsLink(s) {
   const real = (id) => { const c = card(printed(id)); return c.e === 'wild' ? { e: 'wild', v: null } : { e: c.e, v: c.v }; };
   return url('trials/index.html') + toHash({ from: code + '-' + s.startedAt, me: solo() ? null : game.seats[seat()].id,
     players: s.players.map((p, i) => ({ id: game.seats[i].id, name: game.seats[i].name, spells: p.book.filter((sp) => sp.kind).map((sp) => ({ kind: sp.kind, cards: sp.cards.map(real) })) })) });
+}
+/** Round by round, folded away under the scores. */
+function detailPart(s) {
+  const D = S.detail;
+  const H = history(game.steps);
+  const row = (name, value) => [h('dt', null, name), h('dd', null, value)];
+  const box = h('details', { class: 'ax-disc', open: detail ? true : null },
+    h('summary', null, h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, D.title))),
+    h('div', { class: 'ax-disc-body' },
+      h('table', { class: 'ct-rounds' }, h('caption', { class: 'ax-note' }, D.caption),
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, D.round), s.players.map((_, p) => h('th', { scope: 'col' }, who(p))))),
+        h('tbody', null, H.rounds.map((points, i) => h('tr', { dataset: { dry: inDrought(H, i) ? '' : null } }, h('th', { scope: 'row' }, i + 1, inDrought(H, i) ? h('span', { class: 'ax-note' }, ' ' + S.drought) : null), points.map((n) => h('td', null, n)))))),
+      h('dl', null, H.droughtAt ? row(D.droughtAt, fill(S.over.minutes, { n: H.droughtAt })) : null, row(D.leads, H.leads)),
+      s.players.map((_, p) => [h('h3', null, who(p)), h('ul', { class: 'ct-path' }, pathRows(s, H.players[p], p).map(([k, v]) => h('li', null, h('span', null, k), h('span', null, v))))])));
+  box.addEventListener('toggle', () => { detail = box.open; });
+  return box;
+}
+/** What everyone thought. Other players' answers show once you've given yours, so they can't sway you. */
+function answers(s) {
+  const Q = S.survey;
+  const mine = mySeats().some((p) => game.answers[p]);
+  const others = s.players.map((_, p) => p).filter((p) => game.answers[p] && !mySeats().includes(p));
+  return [
+    mine ? h('ul', { class: 'ct-answers' }, answerRows(s).map((x) => h('li', null, h('span', null, (solo() ? '' : who(x.p) + ', ') + Q[x.q].short), h('b', null, x.text)))) : h('p', { class: 'ax-note' }, others.length ? fill(Q.waiting, { names: names(others) }) : Q.none),
+    h('div', { class: 'ct-buttons' }, btn(mine ? Q.change : Q.go, () => showQuestions(s))),
+  ];
 }
 function results(s) {
   const r = summary(s);
@@ -766,6 +840,8 @@ function results(s) {
       h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), extraRows(s, p).map(([k, v]) => row(k, v)))))),
     h('h2', null, O.facts),
     h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null, duelRows(s).map(([k, v]) => row(k, v))),
+    detailPart(s),
+    h('h2', null, S.survey.heading), answers(s),
     h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
     h('p', { class: 'ax-note' }, solo() ? O.trialsNote : O.trialsNoteShared),
     h('div', { class: 'ct-buttons' }, copy, h('a', { class: 'ax-btn', href: trialsLink(s) }, O.trials), btn(S.notes.add, showNotes), btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
@@ -846,7 +922,7 @@ async function enter() {
       }
       seen = count;
       if (seat() >= 0) store.set('table:last', code);
-      if (old && game.table && old.seed !== game.table.seed) { sel = none(); lookBack = false; }
+      if (old && game.table && old.seed !== game.table.seed) { sel = none(); lookBack = false; detail = false; draft = null; }
       paint();
     },
     onOnline(yes) { if (online !== yes) { online = yes; if (loaded) paint(); } },
