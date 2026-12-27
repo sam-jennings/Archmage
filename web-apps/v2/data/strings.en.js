@@ -12,7 +12,7 @@ export const STRINGS = {
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
   badgeTitle: 'Rules version and the variants under test',
-  pageTitle: { home: '{title}', play: 'Table Companion · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', expansions: 'Expansions · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
+  pageTitle: { home: '{title}', play: 'Table Companion · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', expansions: 'Expansions · {title}', studio: 'Studio · {title}', changes: 'Rule changes · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
 
   status: { 'under-test': 'Under test', variant: 'Variant', clarification: 'Rule clarification', reminder: 'Reminder', proposed: 'Proposed', reconciling: 'In revision' },
   players: { label: 'Players', '2-4': '2–4', '5-6': '5–6', suffix: 'players' },
@@ -125,6 +125,7 @@ export const STRINGS = {
     noHits: 'Nothing matches “{q}”.',
     hits: ['{n} match', '{n} matches'],
     print: 'Print',
+    changes: 'Rule changes',
     printed: 'Printed from the rules site. Rules v{version}.',
     setupCounters: 'Each player takes their starting counters: {list}.',
     setupCountersItem: '{counters} at {group} players',
@@ -170,6 +171,21 @@ export const STRINGS = {
     trials: { title: 'Ascension Trials', note: 'An advanced finale that replaces the final score. It is the one expansion that is settled to be part of the game, though its rules are still being revised.', go: 'Open the Trials companion' },
   },
 
+  changes: {
+    title: 'Rule changes',
+    intro: 'How the rules have changed over time, newest first. If you learned an older version, start here.',
+    version: 'Rules v{version}',
+    wording: 'Clearer wording',
+    current: 'Current rules',
+    kinds: { wording: 'Nothing plays differently', start: 'Where the log starts' },
+    why: 'Why',
+    before: 'Before',
+    scores: 'Every score, before and after',
+    scoresNote: 'Each cell shows the old score, then the new one.',
+    scope: 'Expansions and variants under test are not listed here.',
+    rules: 'Read the current rules',
+  },
+
   studio: {
     title: 'Studio',
     intro: 'Designer tools and work in progress. Not part of the player site.',
@@ -178,5 +194,5 @@ export const STRINGS = {
     checksText: 'Run `node web-apps/v2/tools/check-rules-data.mjs` and `node --test web-apps/v2/tests/hand-checker.equivalence.test.mjs` after any rules change.',
   },
 
-  foot: { studio: 'Studio', source: 'Source', offline: 'Works offline after the first visit.' },
+  foot: { changes: 'Rule changes', studio: 'Studio', source: 'Source', offline: 'Works offline after the first visit.' },
 };

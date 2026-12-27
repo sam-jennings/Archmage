@@ -11,7 +11,7 @@
 // notes and need a connection. So is the shared card table (table/): it needs a connection to
 // play, and both devices must run the same version of it.
 
-const VERSION = '2026-12-27.5';
+const VERSION = '2026-12-27.6';
 const CACHE = 'arcane-drought-v2-' + VERSION;
 
 const PRECACHE = [
@@ -20,6 +20,7 @@ const PRECACHE = [
   'rules/index.html',
   'learn/index.html',
   'expansions/index.html',
+  'changes/index.html',
   'studio/index.html',
   'examples/index.html',
   'examples/examples.css',
@@ -76,6 +77,7 @@ const PRECACHE = [
   'data/site.js',
   'data/strings.en.js',
   'data/library.js',
+  'data/changes.js',
   'assets/fonts/cinzel-var.woff2',
   'assets/fonts/cormorant-garamond-var.woff2',
   'assets/fonts/cormorant-garamond-italic-var.woff2',

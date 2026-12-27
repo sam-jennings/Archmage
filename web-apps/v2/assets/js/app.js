@@ -43,6 +43,7 @@ if (foot) {
   clear(foot).append(
     versionBadge(),
     h('span', null, t('foot.offline')),
+    h('a', { href: url(SITE.changes) }, t('foot.changes')),
     h('a', { href: url(SITE.studio) }, t('foot.studio')),
   );
 }

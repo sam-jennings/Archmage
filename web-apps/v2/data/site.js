@@ -15,6 +15,7 @@ export const SITE = {
     { key: 'expansions', href: 'expansions/index.html' },
   ],
   home: 'index.html',
+  changes: 'changes/index.html',
   studio: 'studio/index.html',
 
   // Canonical energy art. Never copied, never redrawn: referenced where it lives.

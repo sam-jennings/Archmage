@@ -12,6 +12,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { CHANGES } from '../data/changes.js';
 import { BASE_RULES as R, SITE, deckSize, withVariants } from '../data/current.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -187,6 +188,15 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   for (const id of ['set-up', 'spells', 'normal-turn', 'drought-turn', 'recognition-points', 'ascension-trials']) {
     must(D, `old Online Rules deep link #${id} still exists`, ids.includes(id));
   }
+}
+
+// ── 5b. Change log ──────────────────────────────────────────────────────────────────
+{
+  const L = 'change log';
+  check(L, 'newest version is the current one (add an entry to data/changes.js)', CHANGES.find((e) => e.version)?.version, R.version);
+  check(L, 'entries run newest first', CHANGES.map((e) => e.date), CHANGES.map((e) => e.date).sort().reverse());
+  const latest = CHANGES.find((e) => e.scores)?.scores.after;
+  for (const key of R.scoreTable.columns) check(L, `newest scores match the current table: ${key}`, latest?.[key], R.scoreTable[key]);
 }
 
 // ── 6. Static mirrors, offline list, vocabulary ─────────────────────────────────────
