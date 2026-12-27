@@ -17,6 +17,13 @@ export function maxEntry(config, trial, state, playerCount) {
     for (let mask = 1; mask < 1 << doms.length; mask++) {
       const entry = {};
       doms.forEach((d, i) => { if (mask & (1 << i)) entry[d] = state.normal_power[d]; });
+      // Power that can be energy or Transformation counts once: leave it with its energy,
+      // but keep one point as Transformation when nothing else supplies that source.
+      if (state.either && entry.transformation) {
+        const shared = Object.keys(state.either).filter((d) => entry[d]);
+        for (const d of shared) entry.transformation -= state.either[d];
+        if (!entry.transformation && shared.length) { entry.transformation = 1; entry[shared[0]] -= 1; }
+      }
       candidates.push(entry);
     }
   }

@@ -106,11 +106,17 @@ export function deriveState(config, spells, { playerId = 'player', extras = {} }
     perSpell.push({ id: spell.id, type: spell.type, size: spell.size, energy_domain: spell.energy_domain || null, normal: c.normal, wild: c.wild });
     for (const u of c.unplaced) unplaced.push({ ...u, spell: spell.id });
   }
+  // Power of Perfect Transmutations that may be spent as its energy OR as Transformation.
+  const either = {};
+  if (config.power_formula.perfect_transmutation_once) {
+    for (const s of perSpell) if (s.type === 'perfect_transmutation' && s.normal[s.energy_domain] && s.normal.transformation) either[s.energy_domain] = (either[s.energy_domain] || 0) + s.normal.transformation;
+  }
   const baseline = extras.baseline_wild || 0;
   const sizes = spells.map((s) => s.size);
   return {
     player_id: playerId,
     normal_power: normal,
+    ...(Object.keys(either).length ? { either } : {}),
     wild_power: wild + baseline,
     wild_from: { spells: wild, baseline },
     tiebreak_stats: { spell_count: spells.length, largest_spell: sizes.length ? Math.max(...sizes) : 0 },
@@ -119,4 +125,27 @@ export function deriveState(config, spells, { playerId = 'player', extras = {} }
   };
 }
 
-export const totalNormal = (state) => Object.values(state.normal_power).reduce((a, b) => a + b, 0);
+const add = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+export const totalNormal = (state) => add(state.normal_power) - add(state.either);
+
+/**
+ * Power still free per domain once `spent` ({ domain: power }) is placed. With `either`
+ * power, placing a point as energy also uses it up as Transformation, and the other way
+ * round. Negative means overspent.
+ */
+export function powerLeft(state, spent) {
+  const left = { ...state.normal_power };
+  for (const [d, p] of Object.entries(spent)) left[d] = (left[d] || 0) - p;
+  if (!state.either) return left;
+  const either = Object.entries(state.either);
+  const own = state.normal_power.transformation - add(state.either); // Transfigurations only
+  const beyond = (d) => Math.max(0, (spent[d] || 0) - (state.normal_power[d] - state.either[d]));
+  const asTransformation = Math.max(0, (spent.transformation || 0) - own);
+  const free = add(state.either) - either.reduce((s, [d]) => s + beyond(d), 0) - asTransformation;
+  left.transformation = Math.max(0, own - (spent.transformation || 0)) + free;
+  for (const [d, n] of either) {
+    if (left[d] < 0) continue;
+    left[d] = Math.max(0, state.normal_power[d] - n - (spent[d] || 0)) + Math.max(0, Math.min(n - beyond(d), free));
+  }
+  return left;
+}

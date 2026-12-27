@@ -5,6 +5,8 @@
 //
 //   • To make a package the default once the decision is made: set DEFAULT_RULESET_ID.
 //   • To try one for a single visit: add ?ruleset=<id> to the address.
+//   • To take a package off the list: move it to SHELVED. It still opens from an old link,
+//     a saved game or a room that already uses it.
 //   • To add a package: write rulesets/<id>.js (see REPORT_3.md, "Adding a package"),
 //     import it here and add it to the list. Add the file to sw.js for offline use.
 //
@@ -17,6 +19,8 @@ import c1 from './c1-coherent-claim.js';
 import c2 from './c2-guarded-table.js';
 import c3 from './c3-open-skies.js';
 import c4 from './c4-archspell-bold.js';
+import undividedPower from './undivided-power.js';
+import undividedDuel from './undivided-duel.js';
 
 export const DEFAULT_RULESET_ID = null;
 
@@ -28,12 +32,16 @@ export const RULESET_FOR_5_6 = c1.id;
 /** The package ruling 5A names for a player count, or null where no ruling applies. */
 export const rulingRulesetFor = (count) => (count >= 5 && count <= 6 ? RULESET_FOR_5_6 : null);
 
-export const RULESETS = [c1, c4, c2, c3, hybridRebuild, currentDraft];
+/** The packages a host can pick (review of 2026-12-27, design-history file 09). */
+export const RULESETS = [currentDraft, c1, undividedPower, undividedDuel];
+/** Set aside by that review: never offered, still loadable. */
+export const SHELVED = [c4, c2, c3, hybridRebuild];
+export const isOffered = (id) => RULESETS.some((r) => r.id === id);
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 export const rulesetIds = () => RULESETS.map((r) => r.id);
-export const findRuleset = (id) => RULESETS.find((r) => r.id === id) || null;
+export const findRuleset = (id) => [...RULESETS, ...SHELVED].find((r) => r.id === id) || null;
 
 /** Options a package offers, with the chosen (or default) value of each. */
 export function optionValues(ruleset, chosen = {}) {

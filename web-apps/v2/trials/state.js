@@ -9,7 +9,7 @@
 // public at the table. `publicView()` is the only shape a shared screen may draw from
 // before the reveal.
 
-import { deriveState } from './engine/power.js';
+import { deriveState, powerLeft } from './engine/power.js';
 import { resolveProfile } from './engine/resolve.js';
 
 export const MIN_PLAYERS = 2;
@@ -126,8 +126,9 @@ export function tableStates(session, ruleset) {
 
 /** Power a wizard has not yet placed: { normal: { domain: left }, wild: left }. May go negative only through a bad import. */
 export function remaining(state, allocation) {
-  const normal = { ...state.normal_power };
-  for (const doms of Object.values(allocation.normal || {})) for (const [d, p] of Object.entries(doms)) normal[d] = (normal[d] || 0) - p;
+  const spent = {};
+  for (const doms of Object.values(allocation.normal || {})) for (const [d, p] of Object.entries(doms)) spent[d] = (spent[d] || 0) + p;
+  const normal = powerLeft(state, spent);
   const wild = state.wild_power - Object.values(allocation.wild || {}).reduce((a, b) => a + b, 0);
   return { normal, wild };
 }

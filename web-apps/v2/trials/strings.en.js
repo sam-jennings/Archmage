@@ -34,6 +34,7 @@ export const TRIALS_STRINGS = {
     powerHead: 'Power from spells',
     standard: 'Conjuration · Transfiguration · Perfect Transmutation',
     sizeRow: '{size} components',
+    ptOnce: 'A Perfect Transmutation counts once: spend each point of its power as its energy or as Transformation, not both.',
     wildFrom: 'Wild power: {list}.',
     wildBaseline: '+{n} for every wizard',
     wildPt: '+{n} for each Perfect Transmutation',
@@ -129,6 +130,7 @@ export const TRIALS_STRINGS = {
     spellLine: '{spell} · {n}',
     spellLineEnergy: '{energy} {spell} · {n}',
     removeSpell: 'Remove {spell}',
+    either: 'Counted once: {list} from Perfect Transmutations also shows as Transformation. Spend each point as one or the other.',
     powerNone: 'No power yet.',
     unplaced: {
       'no-such-domain': 'This package has no {domain} power, so the {domain} part of that spell counts for nothing here.',

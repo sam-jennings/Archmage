@@ -5,7 +5,7 @@ import { h, clear, put, store, RULES } from '../assets/js/ui.js';
 import { deckProfile } from '../data/current.js';
 import { TRIALS_STRINGS } from './strings.en.js';
 import { makeT } from './describe.js';
-import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, playableCounts, optionValues } from './rulesets/index.js';
+import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, isOffered, playableCounts, optionValues } from './rulesets/index.js';
 import { newSession, reduce, tableStates } from './state.js';
 import { render as renderViews } from './views.js';
 import { fromHash, tableSession, tableRoom, tableRoomCode } from './from-table.js';
@@ -30,7 +30,7 @@ function startingPack() {
   const fromUrl = query.get('ruleset');
   if (fromUrl && findRuleset(fromUrl)) return { rulesetId: fromUrl, options: {} };
   const saved = remembered();
-  if (saved && findRuleset(saved.rulesetId)) return saved;
+  if (saved && isOffered(saved.rulesetId)) return saved;
   return { rulesetId: DEFAULT_RULESET_ID && findRuleset(DEFAULT_RULESET_ID) ? DEFAULT_RULESET_ID : null, options: {} };
 }
 

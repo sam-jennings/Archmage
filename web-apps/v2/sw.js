@@ -11,7 +11,7 @@
 // notes and need a connection. So is the shared card table (table/): it needs a connection to
 // play, and both devices must run the same version of it.
 
-const VERSION = '2026-12-27.7';
+const VERSION = '2026-12-27.8';
 const CACHE = 'arcane-drought-v2-' + VERSION;
 
 const PRECACHE = [
@@ -68,6 +68,8 @@ const PRECACHE = [
   'trials/rulesets/c2-guarded-table.js',
   'trials/rulesets/c3-open-skies.js',
   'trials/rulesets/c4-archspell-bold.js',
+  'trials/rulesets/undivided-power.js',
+  'trials/rulesets/undivided-duel.js',
   'trials/net/room.js',
   'trials/net/qr.js',
   'trials/net/transport-firebase.js',

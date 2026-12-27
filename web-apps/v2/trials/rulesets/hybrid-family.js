@@ -29,9 +29,12 @@ const FINAL_TIEBREAKS = ['first_place_trial_count', 'total_normal_power', 'spell
  * @param o.focusedAtTwo    is the single-source trial active at 2 players?
  * @param o.tiebreaks       'local' | 'hybrid_ratios'
  * @param o.singleSource    'focused_power' | 'archspell' (which trial fills that slot)
+ * @param o.ptOnce          a Perfect Transmutation's power is spent once, as energy OR Transformation
+ * @param o.counts          player counts the package is for (default 2–6)
  */
 export function hybridConfig(o) {
   const chain = TIEBREAKS[o.tiebreaks];
+  const supported = o.counts || ALL;
   const trial = (id, counts, eligibility, kind, first, secondAtSix) => ({
     id,
     active_player_counts: counts,
@@ -49,12 +52,14 @@ export function hybridConfig(o) {
     ? trial('archspell', singleCounts, { single_spell: true }, 'mono', 7, 3)
     : trial('focused_power', singleCounts, { source_count: { universe: 'all_normal', minimum: 1, maximum: 1 } }, 'mono', 7, 3);
 
+  const inPlay = (trials) => trials.map((tr) => ({ ...tr, active_player_counts: tr.active_player_counts.filter((n) => supported.includes(n)), rewards: { by_player_count: Object.fromEntries(Object.entries(tr.rewards.by_player_count).filter(([n]) => supported.includes(Number(n)))) } })).filter((tr) => tr.active_player_counts.length);
+
   return {
     id: o.id,
     version: '0.1',
     historical_candidate: false,
     stale_by_design: false,
-    supported_player_counts: ALL,
+    supported_player_counts: supported,
     rounding: { mode: 'half_up' },
     power_formula: {
       profile: 'hybrid_2n_minus_3',
@@ -69,6 +74,7 @@ export function hybridConfig(o) {
         enchantment: { enchantment: 'enchantment_power' },
       },
       enchantment_wild_sizes: [4, 5],
+      ...(o.ptOnce ? { perfect_transmutation_once: true } : {}),
     },
     domains: [
       { id: 'radiance', class: 'energy' },
@@ -89,7 +95,7 @@ export function hybridConfig(o) {
       included_in_primary_total: true,
       included_in_tiebreaks: false,
     },
-    trials: [
+    trials: inPlay([
       trial('energy_purity', ALL, { allowed_domain_classes: ['energy'], source_count: { universe: 'class:energy', minimum: 1, maximum: 1 } }, 'mono', 8, 3),
       trial('energy_harmony', [4, 5, 6], { allowed_domain_classes: ['energy'], source_count: { universe: 'class:energy', minimum: 2 } }, 'broad', 6, 2),
       trial('transformation_mastery', ALL, { allowed_domain_ids: ['transformation'], required_domain_counts: { transformation: { minimum: 1 } } }, 'mono', o.masteryReward, 3),
@@ -100,7 +106,7 @@ export function hybridConfig(o) {
         source_count: { universe: 'all_normal', minimum: 3 },
         required_class_counts: { energy: { minimum: 1 }, transformation: { minimum: 1 }, enchantment: { minimum: 1 } },
       }, 'broad', 9, 4),
-    ],
+    ]),
     allocation: {
       completion: 'maximal',
       residue_allowed: true,
@@ -134,4 +140,5 @@ export const HYBRID_SOURCES = {
   proposal: 'ascension-trials/design-history/ASCENSION_TRIALS_02_HYBRID_REBUILD_PROPOSAL_2026-07-06.md',
   critique: 'ascension-trials/design-history/ASCENSION_TRIALS_03_HYBRID_REBUILD_CRITIQUE_2026-07-06.md',
   shortlist: SHORTLIST,
+  review: 'ascension-trials/design-history/ASCENSION_TRIALS_09_PACKAGE_REVIEW_2026-12-27.md',
 };

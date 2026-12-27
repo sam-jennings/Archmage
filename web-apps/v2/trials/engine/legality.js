@@ -5,6 +5,8 @@
 // An entry's normal power is { domain: power }. A SOURCE is a domain with positive power
 // on the trial. Wild power is never a source.
 
+import { powerLeft } from './power.js';
+
 const domainMap = (config) => Object.fromEntries(config.domains.map((d) => [d.id, d]));
 export const sourcesOf = (entry) => Object.keys(entry).filter((d) => entry[d] > 0);
 export const isActive = (trial, playerCount) => trial.active_player_counts.includes(playerCount);
@@ -121,12 +123,13 @@ export function findUnspentUse(config, state, allocation, playerCount) {
   const spent = {};
   for (const doms of Object.values(allocation.normal || {})) for (const [d, p] of Object.entries(doms)) spent[d] = (spent[d] || 0) + p;
   const wildSpent = Object.values(allocation.wild || {}).reduce((a, b) => a + b, 0);
+  const left = powerLeft(state, spent);
   const trials = config.trials.filter((tr) => isActive(tr, playerCount)).sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const tr of trials) {
     const entry = { ...((allocation.normal || {})[tr.id] || {}) };
     const wild = (allocation.wild || {})[tr.id] || 0;
     for (const d of config.domains.map((x) => x.id)) {
-      if ((state.normal_power[d] || 0) - (spent[d] || 0) <= 0) continue;
+      if (!((left[d] || 0) > 0)) continue;
       const bigger = { ...entry, [d]: (entry[d] || 0) + 1 };
       if (entryIsLegal(config, tr, bigger, playerCount, wild, state).legal) return { trial_id: tr.id, kind: 'normal', domain: d };
     }

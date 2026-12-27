@@ -2,7 +2,7 @@
 // returns DOM. Nothing here knows a rule: legality, power and outcomes come from the
 // engine, wording from describe.js + strings, numbers from the chosen package.
 import { h, chips, callout, segmented, symbolUrl, energy, cardName, points, RULES } from '../assets/js/ui.js';
-import { RULESETS, findRuleset, optionValues, rulesetStamp } from './rulesets/index.js';
+import { RULESETS, isOffered, findRuleset, optionValues, rulesetStamp } from './rulesets/index.js';
 import { requirementText, reasonText, tiebreakText, entryParts } from './describe.js';
 import { standardSpellPower, enchantmentPower } from './engine/power.js';
 import { isActive, rewardFor, domainAllowed, findUnspentUse, entryIsLegal } from './engine/legality.js';
@@ -15,7 +15,7 @@ const list = (items) => (items.length > 1 ? items.slice(0, -1).join(', ') + ' an
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const activeTrials = (c) => c.config.trials.filter((tr) => isActive(tr, c.n));
 const errorNote = (c, group) => (c.ui.error ? h('p', { class: 'tr-error', role: 'alert' }, (() => { const k = group + '.' + c.ui.error; const text = c.T(k, { n: c.n, counts: countsText(c) }); return text === k ? c.T('net.errors.network') : text; })()) : null);
-const countsText = (c) => (c.counts.length ? c.counts[0] + '–' + c.counts.at(-1) : '');
+const countsText = (c) => (c.counts.length ? c.counts[0] + (c.counts.length > 1 ? '–' + c.counts.at(-1) : '') : '');
 const statusBadge = (c, rs) => h('span', { class: 'ax-badge', dataset: { status: rs.status } }, c.T('status.' + rs.status));
 const ptsText = (c, n) => c.T('pts', { n });
 
@@ -40,7 +40,7 @@ function packBody(c, { open = false, warn = false } = {}) {
   const canEdit = c.isHost;
   const select = h('select', { class: 'tr-select', 'aria-label': T('pack.heading'), disabled: !canEdit, dataset: { fk: 'pack' }, onchange: (e) => c.choosePack(e.target.value, {}) },
     ruleset ? null : h('option', { value: '', selected: true, disabled: true }, T('pack.choose')),
-    RULESETS.map((rs) => h('option', { value: rs.id, selected: ruleset && rs.id === ruleset.id ? true : null }, rs.label)),
+    (ruleset && !isOffered(ruleset.id) ? [ruleset, ...RULESETS] : RULESETS).map((rs) => h('option', { value: rs.id, selected: ruleset && rs.id === ruleset.id ? true : null }, rs.label)),
   );
   const body = [
     h('div', { class: 'ax-row ax-row-between' }, h('span', { class: 'ax-label' }, T('pack.heading') + ' · ' + T('pack.host')), ruleset && statusBadge(c, ruleset)),
@@ -90,6 +90,7 @@ function packRules(c) {
         h('td', null, standardSpellPower(config, s)),
         h('td', { class: enchSizes.includes(s) ? null : 'ax-na' }, enchSizes.includes(s) ? enchantmentPower(config, s) : '—')))),
     )),
+    pf.perfect_transmutation_once ? h('p', { class: 'ax-note' }, T('pack.ptOnce')) : null,
     h('p', { class: 'ax-note' }, T('pack.wildFrom', { list: wildFrom.length ? wildFrom.join('; ') : T('pack.wildNone') })),
     h('span', { class: 'ax-label' }, T('pack.trialsHead', { n })),
     h('ul', { class: 'tr-rules' }, trials.map((tr) => { const rw = rewardFor(tr, n) || {}; return h('li', null, h('b', null, c.trialName(tr.id) + ' · ' + ptsText(c, rw.first || 0) + (rw.second ? ' · ' + T('pack.second', { n: rw.second }) : '')), h('span', null, requirementText(T, config, tr, c.domainName))); })),
@@ -139,12 +140,19 @@ function viewSetup(c) {
 // ── Spellbooks ──────────────────────────────────────────────────────────────────────
 const spellName = (c, sp) => (sp.energy_domain ? c.T('book.spellLineEnergy', { energy: c.domainName(sp.energy_domain), spell: c.T('spellTypes.' + sp.type), n: sp.size }) : c.T('book.spellLine', { spell: c.T('spellTypes.' + sp.type), n: sp.size }));
 
+/** Power that shows under two names but can be spent only once (Perfect Transmutations). */
+function eitherNote(c, state) {
+  const shared = Object.entries(state.either || {}).map(([d, n]) => n + ' ' + c.domainName(d));
+  return shared.length ? h('p', { class: 'ax-note' }, c.T('book.either', { list: list(shared) })) : null;
+}
+
 function powerLine(c, pid) {
   const state = c.states[pid];
   if (!state) return null;
   const parts = c.config.domains.filter((d) => state.normal_power[d.id] > 0).map((d) => h('li', { dataset: { d: d.id } }, h('b', null, state.normal_power[d.id]), ' ' + c.domainName(d.id)));
   if (state.wild_power > 0) parts.push(h('li', { dataset: { d: WILD } }, h('b', null, state.wild_power), ' ' + c.T('wild')));
-  return parts.length ? h('ul', { class: 'tr-power' }, parts) : h('p', { class: 'ax-note' }, c.T('book.powerNone'));
+  const once = eitherNote(c, state);
+  return parts.length ? [h('ul', { class: 'tr-power' }, parts), once] : h('p', { class: 'ax-note' }, c.T('book.powerNone'));
 }
 
 function bookEditor(c, pid) {
@@ -374,6 +382,7 @@ function viewAllocate(c, pid) {
   return [
     h('div', { class: 'tr-private' }, h('span', null, '🔒 ' + T('alloc.private', { name: c.playerName(pid) })), netMode ? roomBadge(c) : h('button', { type: 'button', class: 'ax-btn', dataset: { fk: 'hide' }, onclick: () => c.set({ holder: null, confirmLock: false }) }, T('alloc.hide'))),
     pools.length ? h('section', { class: 'tr-pools', 'aria-label': T('alloc.pools') }, pools.map((p) => h('div', { class: 'tr-pool', dataset: { d: p.key, spent: p.left === 0 ? '' : null } }, h('b', null, p.left), h('span', null, p.name), h('small', null, T('alloc.left', { left: p.left, total: p.total }))))) : h('p', { class: 'ax-note' }, T('alloc.noPower')),
+    eitherNote(c, state),
     mark && mark.player_counts.includes(c.n) ? h('p', { class: 'ax-note' }, '☆ ' + T('alloc.markNote', { n: mark.bonus })) : null,
     open.map((tr) => trialCard(c, tr, pid, a, rem)),
     shut.length ? h('section', { class: 'ax-panel ax-stack-sm tr-shut' }, h('span', { class: 'ax-label' }, T('alloc.cannot')), h('ul', null, shut.map((tr) => h('li', null, h('b', null, c.trialName(tr.id)), ' ' + requirementText(T, config, tr, c.domainName))))) : null,

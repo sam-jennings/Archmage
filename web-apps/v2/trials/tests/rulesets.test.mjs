@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { RULESETS, DEFAULT_RULESET_ID, RULESET_FOR_5_6, rulingRulesetFor, loadRuleset, findRuleset, playableCounts, optionValues, rulesetStamp } from '../rulesets/index.js';
+import { RULESETS, SHELVED, isOffered, DEFAULT_RULESET_ID, RULESET_FOR_5_6, rulingRulesetFor, loadRuleset, findRuleset, playableCounts, optionValues, rulesetStamp } from '../rulesets/index.js';
 import { LOCAL_TOKENS, RATIO_TOKENS } from '../engine/resolve.js';
 import { HERE, modelFile } from './helpers.mjs';
 
@@ -19,7 +19,9 @@ function normalise(cfg) {
   return c;
 }
 
-for (const rs of RULESETS) {
+const EVERY = [...RULESETS, ...SHELVED];
+
+for (const rs of EVERY) {
   test(`${rs.id}: matches the analysis model's configuration`, { skip: !rs.modelConfig && 'no model configuration exists for this package' }, (t) => {
     const model = modelFile('configs/' + rs.modelConfig);
     if (!model) return t.skip('analysis model not present next to the site');
@@ -92,16 +94,32 @@ test('ruling 7A: Complete Mastery is in play at 5–6 players (with the Echo dec
 test('switching the package is one line, and every package file is registered', () => {
   assert.ok(DEFAULT_RULESET_ID === null || findRuleset(DEFAULT_RULESET_ID), 'the default names a registered package');
   const files = readdirSync(path.join(HERE, '../rulesets')).filter((f) => f.endsWith('.js') && !['index.js', 'hybrid-family.js'].includes(f)).map((f) => f.replace(/\.js$/, '')).sort();
-  assert.deepEqual(RULESETS.map((r) => r.id).sort(), files, 'file name = package id, and each file is in the registry');
+  assert.deepEqual(EVERY.map((r) => r.id).sort(), files, 'file name = package id, and each file is in the registry');
   assert.equal(loadRuleset('no-such-package'), null);
 });
 
 test('no package is named outside the registry, the settings and the results', () => {
-  const ids = RULESETS.map((r) => r.id);
+  const ids = EVERY.map((r) => r.id);
   for (const dir of ['..', '../engine', '../net']) {
     for (const f of readdirSync(path.join(HERE, dir)).filter((x) => x.endsWith('.js'))) {
       const text = readFileSync(path.join(HERE, dir, f), 'utf8');
       for (const id of ids) assert.ok(!text.includes(`'${id}'`), `${dir}/${f} hard-codes the package ${id}`);
     }
   }
+});
+
+test('the list a host sees: the rulebook text, two candidates and one for two players', () => {
+  assert.deepEqual(RULESETS.map((r) => r.id), ['current-draft', 'c1-coherent-claim', 'undivided-power', 'undivided-duel']);
+  assert.ok(SHELVED.every((r) => !isOffered(r.id) && findRuleset(r.id)), 'shelved packages still open from an old link or room');
+  assert.deepEqual(playableCounts(loadRuleset('undivided-power')), [2, 3, 4, 5, 6]);
+  assert.deepEqual(playableCounts(loadRuleset('undivided-duel')), [2]);
+});
+
+test('Undivided Power is the Archspell version of C1 with one change; the Duel changes Wild power only', () => {
+  const plain = (id) => { const { id: _, power_formula: pf, ...rest } = loadRuleset(id).config; return { ...rest, pf: { ...pf, perfect_transmutation_once: undefined } }; };
+  assert.deepEqual(plain('undivided-power'), plain('c4-archspell-bold'));
+  assert.equal(loadRuleset('undivided-power').config.power_formula.perfect_transmutation_once, true);
+  assert.deepEqual([loadRuleset('undivided-power').extras, loadRuleset('undivided-duel').extras], [{ baseline_wild: 1 }, { baseline_wild: 8 }]);
+  const at2 = (id) => loadRuleset(id).config.trials.filter((tr) => tr.active_player_counts.includes(2)).map((tr) => [tr.id, tr.rewards.by_player_count[2], tr.eligibility, tr.entry_floor, tr.trial_tiebreaks]);
+  assert.deepEqual(at2('undivided-duel'), at2('undivided-power'));
 });

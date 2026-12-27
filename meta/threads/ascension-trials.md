@@ -1,13 +1,23 @@
 ---
 thread: ascension-trials
-status: parked
-updated: 2026-11-16
+status: active
+updated: 2026-12-27
 goal: Reconcile and implement the Ascension Trials configuration model (advanced endgame variant) through the approved Kiro spec, without losing test-functional playability of the current rules.
-next: **PARKED 2026-11-13 (Sam, brief 6C, confirmed explicitly): hold all Ascension Trials playtests until v3.1 is confirmed or rolled back.** On resume: Sam picks candidate(s) from `ascension-trials/design-history/ASCENSION_TRIALS_07_CANDIDATE_SHORTLIST_2026-07-11.md` and schedules the playtests (C1 "Coherent Claim" recommended: flat Minimum Claim 3 all counts, +1 baseline Wild, TM/EM 7, Focused at 2p, local tiebreaks; C4 "Archspell Bold" is the one-variable follow-up). Selection-plan Stages 0–5 were executed 2026-07-11 in scratch harnesses on the committed package (no source touched): 2p exact screening, realistic sampler, seeded 3–6p S1 simulation — findings F1–F8 in the shortlist file. Standing model status unchanged: VS1+VS2+VS2-C approved (milestone commit per `docs/VS2C_MILESTONE_VERIFICATION.md`); VS3 complete awaiting review; VS4 stop-for-review; VS5/VS6 out of scope (and per the selection plan, VS5 stays a spreadsheet, VS6 a single seeded script). Sampler assumptions should be spot-checked against 3–5 real final books from session logs before trusting Stage-4/5 frequencies.
+next: Sam confirms the 2026-12-27 shortlist and publishes the companion change (branch `trials-shortlist`), then runs one finished game's Spellbooks through C1 and Undivided Duel (2p) or C1 and Undivided Power (3-4p).
 hypothesis: The hybrid rebuild (secret allocation retained, 2n-3 power formula, Enchantments 4/8/12, 7 trials) resolves D-AT1; D-AT2 (PT double-count) and D-AT3 (RP tuning) remain open, gated on a live 5-6p + AT playtest.
 ---
 
 # Ascension Trials
+
+## Package review - 2026-12-27
+
+Sam asked to cut the six packages to the current text plus two, with an optional extra for
+2 players. Picks (the agent's, not yet confirmed by Sam): rulebook text, **C1 Coherent Claim**,
+**Undivided Power** (new) and **Undivided Duel** (new, 2p only). C2, C3, C4 and the hybrid
+rebuild are shelved in the companion: hidden from the list, still loadable. Evidence and rules:
+`ascension-trials/design-history/ASCENSION_TRIALS_09_PACKAGE_REVIEW_2026-12-27.md`. The old
+resume trigger is met (v3.1 bundle canon since v3.2, 2026-11-13), and Trials power reads spell
+sizes, not the score table. Below this section is the earlier record.
 
 ## Rulings made while parked - 2026-11-16 (still PARKED)
 

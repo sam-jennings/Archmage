@@ -5,7 +5,7 @@
 // An allocation is { player_id, normal: { trial: { domain: power } }, wild: { trial: power }, mark? }.
 
 import { entryIsLegal, isActive, rewardFor, qualifyingSourceCount, qualifyingSourceDomains, findUnspentUse } from './legality.js';
-import { totalNormal } from './power.js';
+import { totalNormal, powerLeft } from './power.js';
 
 // ── Tiebreak values ─────────────────────────────────────────────────────────────────
 // Counts are integers; ratios are [numerator, denominator] compared exactly.
@@ -112,6 +112,21 @@ export function resolveProfile(config, states, allocations, playerCount = null, 
         if (domainAction === 'invalidate_entries_using_domain') for (const tid of affected) invalidated.set(pid + '|' + tid, reason);
         (result.overallocated_domains[pid] ||= {})[dom] = allocated - available;
         result.invalidation_events.push({ player_id: pid, scope: 'overallocated_domain', reason, action: domainAction, domain: dom, affected_entries: affected, excess: allocated - available });
+      }
+    }
+    // Perfect Transmutation power spent both ways: each domain is within its own total, but
+    // the shared points are not there twice. The Transformation entries are void.
+    if (st.either) {
+      const left = powerLeft(st, Object.fromEntries(Object.entries(cons).map(([d, v]) => [d, v.allocated])));
+      normalResidue = 0;
+      for (const dom of Object.keys(cons)) { cons[dom].residue = left[dom] || 0; normalResidue += Math.max(left[dom] || 0, 0); }
+      normalResidue = Math.min(normalResidue, Math.max(0, totalNormal(st) - Object.values(cons).reduce((s, v) => s + v.allocated, 0)));
+      if (left.transformation < 0 && cons.transformation.allocated <= cons.transformation.available) {
+        const affected = Object.keys(a.normal).filter((tid) => (a.normal[tid].transformation || 0) > 0).sort();
+        const reason = 'overallocated_domain:transformation';
+        if (domainAction === 'invalidate_entries_using_domain') for (const tid of affected) invalidated.set(pid + '|' + tid, reason);
+        (result.overallocated_domains[pid] ||= {}).transformation = -left.transformation;
+        result.invalidation_events.push({ player_id: pid, scope: 'overallocated_domain', reason, action: domainAction, domain: 'transformation', affected_entries: affected, excess: -left.transformation });
       }
     }
     result.conservation[pid] = cons;
