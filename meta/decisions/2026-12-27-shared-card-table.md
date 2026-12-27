@@ -101,3 +101,7 @@ be compared on one game; each play gets its own entry.
 ## Trials results played from a link (2026-12-27)
 
 Sam finished the Trials from a link with the Spellbooks filled in, which has no card table to report to, so nothing reached the log. Now the table's own button picks up a finished Trials saved in the same browser when it was played with exactly the same Spellbooks (any order), keeps the guess and the fairness answer, and adds it to the log. A result page opened from such a link says so, instead of "moved on to another game". Only the last play is kept in the browser, so an earlier package played from a link can't be recovered.
+
+## Power allocations in the log (2026-12-27)
+
+Sam asked whether the log includes how power was allocated. It now has a line per trial with what each player put in and a line per player with what they left unspent. The Trials page sends a result it already sent once more, so a result already in a log is filled in when the finished Trials are opened again from the table's button.

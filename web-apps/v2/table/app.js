@@ -108,6 +108,7 @@ function logLine(e, name = null) {
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
     v.spell = list(e.made); v.was = e.was ? RULES.spells[e.was].name : S.notSpell; v.broke = fill(S.spells, { n: e.broke });
+    if (e.k === 'unlearn') v.a = /^[AEIOU]/.test(v.was) ? 'an' : 'a';
     if (e.k === 'unlearn') v.back = t('cards', { n: e.back });
     return fill(e.k === 'unlearn' && !e.made.length ? S.log.unlearnAll : S.log[e.k], v) + (e.soon > 0 ? fill(S.log.soon, { n: e.soon }) : '') + (e.loss ? fill(S.log.loss, { n: e.loss }) : '');
   }
@@ -786,6 +787,8 @@ function trialsRuns(name) {
     [T.result, run.pts.map((n, p) => ({ n, p })).sort((a, b) => run.win.includes(b.p) - run.win.includes(a.p) || b.n - a.n).map(({ n, p }) => name(p) + ' ' + n).join(', ')],
     [run.win.length > 1 ? T.shared : T.won, run.win.map(name).join(S.and)],
     ...run.pts.map((_, p) => [fill(T.took, { name: name(p) }), run.trials.filter((x) => x.win.includes(p)).map((x) => x.name + (x.win.length > 1 ? T.sharedOne : '')).join(', ') || S.over.none]),
+    ...run.trials.filter((x) => x.put).map((x) => [fill(T.put, { trial: x.name }), x.put.map((e) => name(e.p) + ': ' + (e.n == null ? fill(T.void, { of: e.of }) : e.of + (e.of.endsWith(' ' + e.n) && !e.of.includes(' + ') ? '' : ' = ' + e.n))).join('; ') || T.nobody]),
+    ...(run.left || []).map((x, p) => [fill(T.left, { name: name(p) }), x || S.over.none]),
     Object.keys(guess).length ? [T.guess, say(guess, name)] : null,
     Object.keys(fair).length ? [T.fair, say(fair, (v) => T.fairly[v])] : null,
   ].filter(Boolean)]);

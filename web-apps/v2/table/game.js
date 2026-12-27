@@ -881,7 +881,14 @@ function withTrials(list, m, seats) {
   const old = list.find((x) => x.id === m.id) || { id: m.id, run: null, guess: {}, fair: {} };
   const r = m.run;
   const run = r && text(r.pack) && Array.isArray(r.pts) && r.pts.length === seats && r.pts.every(Number.isFinite) && Array.isArray(r.win) && r.win.length && r.win.every(seat) && Array.isArray(r.trials)
-    ? { pack: text(r.pack), pts: r.pts, win: r.win, trials: r.trials.slice(0, 12).map((x) => ({ name: text(x?.name), win: Array.isArray(x?.win) ? x.win.filter(seat) : [] })) } : old.run;
+    ? {
+      pack: text(r.pack), pts: r.pts, win: r.win,
+      ...(Array.isArray(r.left) && r.left.length === seats ? { left: r.left.map(text) } : {}),
+      trials: r.trials.slice(0, 12).map((x) => ({
+        name: text(x?.name), win: Array.isArray(x?.win) ? x.win.filter(seat) : [],
+        ...(Array.isArray(x?.put) ? { put: x.put.filter((e) => seat(e?.p)).slice(0, seats).map((e) => ({ p: e.p, n: Number.isFinite(e.n) ? e.n : null, of: text(e.of) })) } : {}), // results sent before 27 December's update have none
+      })),
+    } : old.run;
   const next = { id: old.id, run, guess: seat(m.guess) ? { ...old.guess, [m.p]: m.guess } : old.guess, fair: FAIR.includes(m.fair) ? { ...old.fair, [m.p]: m.fair } : old.fair };
   return list.includes(old) ? list.map((x) => (x === old ? next : x)) : [...list, next];
 }

@@ -82,7 +82,8 @@ test('the way back: a result by seat, for the same Spellbooks only', async () =>
   s = reduce(s, { type: 'start-allocation' });
   for (const p of s.players) s = reduce(s, { type: 'lock', playerId: p.id });
   s = reduce(s, { type: 'reveal' });
-  const run = tableRun(g, resolveSession(s, rs), { pack: 'P', trials: rs.config.trials.map((t) => ({ id: t.id, name: t.id })) });
+  const run = tableRun(g, resolveSession(s, rs), { pack: 'P', trials: rs.config.trials.map((t) => ({ id: t.id, name: t.id })), parts: (e) => JSON.stringify(e.normal_on), name: (d) => d });
+  assert.ok(run.trials.every((t) => t.put.length === 0)); assert.ok(run.left.every((x) => / \d/.test(x))); // nobody placed anything
   assert.equal(run.pts.length, 2); assert.ok(run.win.every((p) => p === 0 || p === 1));
   assert.deepEqual(tableOf(g.from), { code: 'ABCDEF', at: 1766800000000 });
 
@@ -117,4 +118,18 @@ test('a result played from a link with the same Spellbooks becomes the table\'s,
   assert.deepEqual(mine.allocations.bb2, s.allocations.p1);
   assert.equal(adoptResult(g, { ...s, books: { ...s.books, p1: s.books.p1.slice(1) } }), null);
   assert.ok(isTable(game.from)); assert.ok(!isTable('session9'));
+});
+
+test('the way back: what each player put on each trial, and what they kept', () => {
+  const g = fromHash(toHash({ ...game, me: null })); const rs = loadRuleset(pack.rulesetId);
+  let s = reduce(tableSession(g, pack), { type: 'start-allocation' });
+  const states = tableStates(s, rs); const trial = rs.config.trials.find((t) => t.id === 'energy_purity') || rs.config.trials[0];
+  const energies = rs.config.domains.filter((d) => d.class === 'energy').map((d) => d.id);
+  const d = energies.find((x) => states.bb2.normal_power[x] > 0); const has = states.bb2.normal_power[d];
+  s = reduce(s, { type: 'set-normal', playerId: 'bb2', trialId: trial.id, domain: d, value: 1 });
+  for (const p of s.players) s = reduce(s, { type: 'lock', playerId: p.id });
+  const result = resolveSession(reduce(s, { type: 'reveal' }), rs);
+  const run = tableRun(g, result, { pack: 'P', trials: [{ id: trial.id, name: 'T' }], parts: (e) => d + ' ' + e.normal_on[d], name: (x) => x });
+  assert.deepEqual(run.trials[0].put.map((x) => [x.p, x.of]), [[1, d + ' 1']]);
+  assert.equal(run.left[1].includes(d + ' ' + (has - 1)), has > 1);
 });

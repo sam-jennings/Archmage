@@ -4,7 +4,7 @@ import '../assets/js/app.js';
 import { h, clear, put, store, RULES } from '../assets/js/ui.js';
 import { deckProfile } from '../data/current.js';
 import { TRIALS_STRINGS } from './strings.en.js';
-import { makeT } from './describe.js';
+import { makeT, entryParts } from './describe.js';
 import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, isOffered, playableCounts, optionValues, rulesetStamp } from './rulesets/index.js';
 import { newSession, reduce, tableStates, resolveSession } from './state.js';
 import { isActive } from './engine/legality.js';
@@ -200,6 +200,8 @@ if (record && adopted && adopted.from && record.from === adopted.from) {
   seat.set(KEY.record, record);
 }
 if (!record || !table || record.from !== table.from) record = { from: table && table.from, guess: {}, fair: {}, sent: {} };
+// The log gained each player's allocation (2): send a result it already has once more, to fill it in.
+if (record.v !== 2) { record.sent = {}; record.v = 2; }
 record.sent = Object.fromEntries(Object.entries(record.sent).filter(([, v]) => v !== 'sending')); // cut off by a reload: send again
 const keepRecord = () => { if (table) seat.set(KEY.record, record); };
 function runId() { return session.mode === 'net' ? 'n' + net.code + (session.net ? session.net.round : 1) : session.run || 'p'; }
@@ -225,8 +227,8 @@ function logRun() {
   if (record.sent[id]) { if (!ui.logged) { ui.logged = record.sent[id]; paint(); } return; }
   record.sent[id] = 'sending'; // not kept until it has worked
   ui.logged = 'sending'; paint();
-  const { ruleset, config, n, trialName } = context();
-  const run = tableRun(table, resolveSession(session, ruleset), { pack: rulesetStamp(ruleset), trials: config.trials.filter((tr) => isActive(tr, n)).map((tr) => ({ id: tr.id, name: trialName(tr.id) })) });
+  const { ruleset, config, n, trialName, domainName } = context();
+  const run = tableRun(table, resolveSession(session, ruleset), { pack: rulesetStamp(ruleset), trials: config.trials.filter((tr) => isActive(tr, n)).map((tr) => ({ id: tr.id, name: trialName(tr.id) })), parts: (e) => entryParts(T, config, e, domainName), name: (d) => (d === 'wild' ? T('wild') : domainName(d)) });
   say({ id, run, guess: record.guess[ruleset.id], fair: record.fair[id] }, id);
 }
 function say(data, id) {

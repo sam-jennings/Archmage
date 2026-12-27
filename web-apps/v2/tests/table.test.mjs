@@ -859,6 +859,11 @@ test('Trials results come back to the game they belong to', () => {
   const [one] = replay(moves).trials;
   assert.deepEqual([one.guess, one.fair], [{ 0: 0, 1: 1 }, { 1: 'no' }]);
   assert.equal(trials({ id: 'b', run }).length, 2);
+  // The same result sent again, now with what everyone put in, fills in the one already there.
+  const put = [{ p: 1, n: 11, of: 'Flux 11' }, { p: 0, n: null, of: 'Void 1' }];
+  const full = trials({ run: { ...run, left: ['Void 2', ''], trials: [{ ...run.trials[0], put: [...put, { p: 9, n: 1, of: 'x' }] }] } });
+  assert.equal(full.length, 2);
+  assert.deepEqual([full[0].run.trials[0].put, full[0].run.left, full[0].guess], [put, ['Void 2', ''], { 0: 0, 1: 1 }]);
   moves.push(opening(4).at(-1));
   assert.deepEqual(replay(moves).trials, []);
 });

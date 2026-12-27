@@ -75,12 +75,24 @@ export function adoptResult(game, saved) {
   return { ...tableSession(game, saved), phase: 'results', run: saved.run || 'p', allocations: bySeat(saved.allocations), locked: bySeat(saved.locked), seats: was.map((q) => saved.players.indexOf(q)) };
 }
 
-/** A finished Trials for the table's playtest log. Players go by their seats at the table. */
-export function tableRun(game, result, { pack, trials }) {
+/**
+ * A finished Trials for the table's playtest log. Players go by their seats at the table.
+ * `put` is what each player put on a trial, strongest first and entries that didn't count last;
+ * `left` is what each player kept unspent. `parts(entry)` and `name(domain)` put power into words.
+ */
+export function tableRun(game, result, { pack, trials, parts, name }) {
   const seat = (id) => game.players.findIndex((p) => p.id === id);
   return {
     pack, pts: game.players.map((p) => result.player_results[p.id].recognition_points), win: result.final_groups[0].map(seat),
-    trials: trials.map(({ id, name }) => ({ name, win: result.award_trace.filter((x) => x.trial_id === id && x.place === 'first').map((x) => seat(x.player_id)) })),
+    left: game.players.map((p) => [...Object.entries(result.conservation[p.id]).map(([d, v]) => [d, v.residue]), ['wild', result.residue[p.id].wild]].filter(([, n]) => n > 0).map(([d, n]) => name(d) + ' ' + n).join(', ')),
+    trials: trials.map(({ id, name: called }) => {
+      const tr = result.trial_results.find((x) => x.trial_id === id);
+      const order = [...tr.placements.flat(), ...Object.keys(tr.illegal_entries).sort()];
+      return {
+        name: called, win: result.award_trace.filter((x) => x.trial_id === id && x.place === 'first').map((x) => seat(x.player_id)),
+        put: order.map((pid) => ({ p: seat(pid), n: tr.entries[pid].legal ? tr.entries[pid].total_power : null, of: parts(tr.entries[pid]) })),
+      };
+    }),
   };
 }
 

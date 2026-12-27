@@ -230,7 +230,7 @@ export const S = {
     duel: '{who} challenged {other} with {form}', duelWon: '{who} won the duel, {card} against {give}', duelBluff: '{who} won the duel, because {give} didn’t match its form', duelYield: '{who} yielded to {card}', duelFizzle: '{who} yielded to {card}, which didn’t match its form', spoils: '{who} took {card} from the duel', imprinted: '{who} put an Imprint on a spell belonging to {other}', imprintPaid: '{who} drew 1 for their Imprint',
     severance: '{who} started with the Severance', rift: 'Round {round}: a Rift of {n} opened', severed: '{who} put {card} in the Reserve and split the rest {split}', severedOnly: '{who} split the Rift {split}', claimed: '{who} chose {cards}', given: '{who} got {cards}',
     took: '{who} took {card}', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',
-    learn: '{who} learned {spell}', empower: '{who} grew a spell into {spell}', unlearn: '{who} took back {back} from a {was}, leaving {spell}', unlearnAll: '{who} took back a whole {was}', reshape: '{who} reshaped {broke} into {spell}',
+    learn: '{who} learned {spell}', empower: '{who} grew a spell into {spell}', unlearn: '{who} took back {back} from {a} {was}, leaving {spell}', unlearnAll: '{who} took back a whole {was}', reshape: '{who} reshaped {broke} into {spell}',
     soon: ', +{n} capacity next turn', loss: ', −{n} capacity', drought: 'The Source ran dry. The Drought began', ended: 'The Released Reserve ran out', finish: '{who} ended the game', cap: '{who} set their counters to {n}',
   },
   spells: ['{n} spell', '{n} spells'],
@@ -245,6 +245,7 @@ export const S = {
   },
   trials: {
     heading: 'Ascension Trials', result: 'Trials points', won: 'Won by', shared: 'Shared by', took: 'Trials won, {name}', sharedOne: ' (shared)',
+    put: 'Power on {trial}', void: '{of} (didn’t count)', nobody: 'Nobody', left: 'Power left unspent, {name}',
     guess: 'Guessed beforehand', fair: 'Felt fair', fairly: { yes: 'Yes', partly: 'Partly', no: 'No' },
   },
   survey: {
