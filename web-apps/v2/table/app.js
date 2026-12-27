@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { TABLE_VERSION, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
+import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
@@ -26,6 +26,9 @@ const none = () => ({ hand: [], pile: null, spell: null, part: [], tithe: null, 
 let sel = none();
 let setup = store.get('table:setup', { game: null, ending: SCHISM.endings[0] });
 const seat = () => game.seats.findIndex((x) => x.id === me);
+/** The other players, in the order they play after you. */
+const others = (s, p) => s.players.map((_, i) => (p + i) % s.players.length).slice(1);
+const names = (list) => list.map(who).join(S.and);
 const who = (p) => (p === seat() ? S.you : (game.seats[p] || { name: '?' }).name);
 
 // ── Moves ───────────────────────────────────────────────────────────────────────────
@@ -344,7 +347,7 @@ const split = (r) => { const left = r.cards.filter((id) => id !== sel.tithe); re
 function rival(s, p) {
   const r = s.players[p];
   const on = s.turn === p ? s.casts : [];
-  return h('section', { class: 'ct-rival' },
+  return h('section', { class: 'ct-rival', dataset: { on: s.players.length > 2 && inPlay(s) && actor(s) === p ? '' : null } },
     label(who(p), badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: score(s, p) }))),
     h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true))) : h('p', { class: 'ct-empty' }, S.theirBook)));
 }
@@ -387,14 +390,15 @@ function mine(s, p) {
 // ── The bar at the bottom: what you can do with what you have picked ─────────────────
 function bar(s, p) {
   const m = s.players[p];
-  const other = who(1 - p);
+  const other = who(s.turn); // only used while it's someone else's turn, or in The Schism
+  const waitingFor = others(s, p).filter((i) => !s.players[i].bound);
   const out = (say, ...buttons) => h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, say), buttons.flat(Infinity).filter(Boolean).length ? h('div', { class: 'ct-buttons' }, buttons) : null);
   if (error) return out(error, btn(S.do.clear, () => { error = null; paint(); }));
   if (s.phase === 'over') return out('', btn(S.over.result, () => { lookBack = false; paint(); }, 'primary'));
   if (s.phase === 'binding') {
-    if (m.bound) return out(fill(S.bind.done, { name: other }));
+    if (m.bound) return out(fill(S.bind.done, { name: names(waitingFor) }));
     const [id] = sel.hand;
-    return out((s.players[1 - p].bound ? fill(S.bind.theirs, { name: other }) + ' ' : '') + S.bind.say, id ? btn(fill(S.bind.go, { card: nameOf(id) }), () => act({ t: 'bind', card: id }), 'primary') : null);
+    return out((waitingFor.length < s.players.length - 1 ? fill(S.bind.theirs, { name: names(others(s, p).filter((i) => s.players[i].bound)) }) + ' ' : '') + S.bind.say, id ? btn(fill(S.bind.go, { card: nameOf(id) }), () => act({ t: 'bind', card: id }), 'primary') : null);
   }
   if (s.phase === 'schools') return out(s.turn === p ? S.schoolSay : fill(S.schoolWait, { name: other }));
   if (s.peek) return peekBar(s, p, out);
@@ -448,7 +452,7 @@ function bar(s, p) {
       if (sel.share == null) return out(R.choose);
       const n = r.shares[sel.share].length;
       const left = r.shares[1 - sel.share].length;
-      return out(n === left ? R.stays : n < left ? R.youLead : fill(R.theyLead, { name: other }), btn(n ? fill(R.take, { n }) : R.takeNone, () => act({ t: 'claim', share: sel.share }), 'primary'), clearBtn);
+      return out(n === left ? R.stays : n < left ? R.youLead : fill(R.theyLead, { name: who(1 - p) }), btn(n ? fill(R.take, { n }) : R.takeNone, () => act({ t: 'claim', share: sel.share }), 'primary'), clearBtn);
     }
     if (r.tithe && !sel.tithe) return out(R.tithe);
     const shares = split(r);
@@ -506,31 +510,44 @@ function waiting() {
   if (!loaded) return panel(h('p', { role: 'status' }, error || S.connecting));
   const { seats } = game;
   if (!seats.length) return panel(h('p', null, S.noTable), h('a', { class: 'ax-btn ax-btn-primary', href: '#' }, S.create));
-  if (seat() < 0 && seats.length < 2) return panel(h('h1', null, fill(S.sitTitle, { name: seats[0].name })), h('p', null, fill(S.intro, { title: SITE.title })), nameForm((name) => send({ t: 'sit', id: me, name }), S.sit));
+  const free = canSit(seats, game.table);
+  const sitForm = () => nameForm((name) => send({ t: 'sit', id: me, name }, () => canSit(game.seats, game.table)), S.sit);
+  const claim = () => h('div', { class: 'ct-choices' }, seats.map((x) => btn(fill(S.am, { name: x.name }), () => { store.set('table:me', x.id); location.reload(); })));
+  if (seat() < 0 && free) {
+    return panel(h('h1', null, fill(S.sitTitle, { name: seats.map((x) => x.name).join(S.and) })), h('p', null, fill(S.intro, { title: SITE.title })), error ? h('p', { class: 'ct-error' }, error) : null, sitForm(),
+      h('p', { class: 'ax-label' }, S.wasHere), claim());
+  }
   if (seat() < 0) {
-    return panel(h('h1', null, S.who), h('p', null, S.whoNote), h('div', { class: 'ct-choices' }, seats.map((x) => btn(fill(S.am, { name: x.name }), () => { store.set('table:me', x.id); location.reload(); }))));
+    return panel(h('h1', null, S.who), h('p', null, seats.length < MAX_SEATS ? S.whoPlaying : S.whoNote), claim());
   }
   if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote));
-  return panel(h('h1', null, seats.map((x) => x.name).join(' & ')), error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
+  if (game.table && game.table.phase !== 'over') return panel(h('h1', null, S.nextDeal), h('p', null, S.nextDealNote));
+  return panel(h('h1', null, seats.map((x) => x.name).join(S.and)), seats.length < MAX_SEATS ? [h('p', null, S.third), h('div', { class: 'ct-buttons' }, shareButtons())] : null, error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
 }
+/** The Schism is for two, so with three seats that choice falls back to the plain game. */
+const gameFor = (seats) => (setup.game === 'schism' && seats !== 2 ? null : setup.game);
 function setupForm(done = () => {}) {
   const box = h('div', { class: 'ct-stack' });
   const draw = () => {
-    const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([value, name, note]) => h('label', { class: 'ct-option' },
-      h('input', { type: 'radio', name: 'ct-' + key, checked: setup[key] === value, onchange: () => { setup = { ...setup, [key]: value }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
+    const seats = game.seats.length;
+    const chosen = gameFor(seats);
+    const value = { game: chosen, ending: setup.ending };
+    const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([v, name, note]) => h('label', { class: 'ct-option' },
+      h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ['schism', O.schism, O.schismNote], ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote]]),
-      setup.game === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
-      h('p', { class: 'ax-note' }, setup.game === 'schism' ? S.startSchism : S.startNote),
-      btn(S.start, () => { done(); start(); }, 'primary'));
+    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote]]),
+      chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
+      h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 ? ' ' + S.schismTwo : '')),
+      btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary'));
   };
   draw();
   return box;
 }
 function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
 const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : S.setup.plain);
-const start = () => { const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: TABLE_VERSION, seed, first: seed % 2, ...(setup.game ? { game: setup.game, ending: setup.game === 'schism' ? setup.ending : null } : {}) }, () => (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+/** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
+const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats), seed, first: seed % seats, ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
 const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
@@ -544,7 +561,7 @@ function extraRows(s, p) {
 }
 function resultText(s) {
   const r = summary(s);
-  const names = game.seats.map((x) => x.name);
+  const names = game.seats.slice(0, s.players.length).map((x) => x.name);
   const O = S.over;
   return [
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
@@ -590,7 +607,7 @@ function table(s) {
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
       h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
-    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [rival(s, 1 - p), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
+    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i))), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
     bar(s, p));
 }
 
@@ -605,7 +622,7 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', () => { if (game.table && seat() >= 0) keepAwake(); });
 function paint() {
   const s = game.table;
-  const playing = !!s && seat() >= 0;
+  const playing = !!s && seat() >= 0 && seat() < s.players.length;
   const at = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null;
   if (!playing && at && document.activeElement.tagName === 'INPUT' && document.activeElement.value) return; // never wipe what is being typed
   if (playing) {
@@ -626,7 +643,7 @@ function paint() {
   const board = playing && !(s.phase === 'over' && !lookBack);
   document.body.classList.toggle('ct-playing', board);
   put(clear(main), !code ? lobby()
-    : game.version && game.version !== TABLE_VERSION ? panel(h('p', null, S.update), btn(S.reload, () => location.reload(), 'primary'))
+    : game.version && !canReplay(game.version) ? panel(h('p', null, S.update), btn(S.reload, () => location.reload(), 'primary'))
       : !playing ? waiting() : board ? table(s) : results(s));
   if (at) { const again = main.querySelector(`[data-fk="${CSS.escape(at)}"]`); if (again) again.focus({ preventScroll: true }); }
   document.title = (mineNow ? '● ' : '') + S.title + ' · ' + SITE.title;

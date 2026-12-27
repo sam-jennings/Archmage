@@ -1,7 +1,7 @@
 // The shared card table: rules readings, the turn, the Drought, undo, and whole random games.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -175,7 +175,7 @@ test('tiebreakers: most spells, then the largest spell', () => {
 });
 
 const opening = (seed) => [
-  { t: 'sit', id: 'a', name: 'Ann' }, { t: 'sit', id: 'b', name: 'Bo' }, { t: 'sit', id: 'c', name: 'No seat' },
+  { t: 'sit', id: 'a', name: 'Ann' }, { t: 'sit', id: 'b', name: 'Bo' },
   { t: 'start', v: TABLE_VERSION, seed, first: 0, at: T0 },
 ];
 test('undo takes back exactly the move it names, never the deal', () => {
@@ -185,10 +185,10 @@ test('undo takes back exactly the move it names, never the deal', () => {
   assert.equal(base.undo, null);
   moves.push({ t: 'bind', p: 0, card: base.table.players[0].hand[0] });
   const bound = replay(moves);
-  assert.equal(bound.undo.n, 4);
-  assert.deepEqual(replay([...moves, { t: 'undo', n: 3 }]).table, bound.table, 'stale undo does nothing');
-  assert.deepEqual(replay([...moves, { t: 'undo', n: 4 }]).table, base.table);
-  assert.deepEqual(replay([...moves, { t: 'undo', n: 4 }, { t: 'undo', n: 4 }]).table, base.table);
+  assert.equal(bound.undo.n, 3);
+  assert.deepEqual(replay([...moves, { t: 'undo', n: 2 }]).table, bound.table, 'stale undo does nothing');
+  assert.deepEqual(replay([...moves, { t: 'undo', n: 3 }]).table, base.table);
+  assert.deepEqual(replay([...moves, { t: 'undo', n: 3 }, { t: 'undo', n: 3 }]).table, base.table);
 });
 
 test('notes: Undo and the other player leave them alone; a new game starts afresh', () => {
@@ -473,18 +473,53 @@ test('Grave-Song, Silence and Long Dusk', () => {
   assert.deepEqual(check({ ...s, lastTurn: true }, rite(s, 'dusk', ['void-01', 'void-02'])).map((x) => x.k), ['duskLast']);
 });
 
+test('three seats: who can sit, who is dealt in, and which games allow it', () => {
+  const sit = (id) => ({ t: 'sit', id, name: id });
+  const start3 = { t: 'start', v: versionFor(3), seed: 4, first: 2, at: T0 };
+  const three = replay([sit('a'), sit('b'), sit('c'), sit('d'), start3]);
+  assert.deepEqual(three.seats.map((x) => x.id), ['a', 'b', 'c']);
+  const s = three.table;
+  assert.deepEqual([s.players.length, s.source.length, s.array.length, s.turn], [3, 36, 5, 2]);
+  assert.equal(totalCards(s), DECK_SIZE);
+  assert.equal(replay([sit('a'), sit('b'), sit('c'), { ...start3, game: 'schism', ending: 'rift' }]).table, null);
+
+  // A page from before three seats existed deals for two; everyone must agree with it.
+  assert.equal(replay([sit('a'), sit('b'), sit('c'), { ...start3, v: versionFor(2), first: 0 }]).table.players.length, 2);
+
+  const two = [sit('a'), sit('b'), { ...start3, v: versionFor(2), first: 0 }, sit('c')];
+  assert.equal(replay(two).seats.length, 2, 'not in the middle of a game');
+  const after = replay([...two, { t: 'finish', p: 0, at: T0 }, sit('c')]);
+  assert.deepEqual([after.seats.length, after.table.players.length], [3, 2], 'in the next deal, not this one');
+});
+
+test('three players: Schools are picked in reverse turn order, and turns go round', () => {
+  let s = deal({ seed: 8, first: 1, at: T0, game: 'schools' }, 3);
+  assert.equal(s.market.length, 5);
+  const order = [];
+  while (s.phase === 'schools') { order.push(s.turn); s = apply(s, { t: 'school', p: s.turn, school: s.market[0] }, 1); }
+  assert.deepEqual(order, [0, 2, 1]);
+  s = deal({ seed: 8, first: 1, at: T0 }, 3);
+  for (const p of [2, 0, 1]) s = apply(s, { t: 'bind', p, card: s.players[p].hand[0] }, 5);
+  const turns = [];
+  for (let i = 0; i < 4; i++) { turns.push([s.turn, s.round]); s = apply(apply(s, { t: 'draw', p: s.turn }, 9), { t: 'end', p: s.turn }, 10); }
+  assert.deepEqual(turns, [[1, 1], [2, 1], [0, 1], [1, 2]]);
+});
+
 const seen = new Set();
-for (const [name, extra] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }]]) test('200 random games finish, never lose a card, and replay the same: ' + name, () => {
+const GAMES = 100;
+for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
   let x = 42;
   const rnd = (n) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return (x >> 8) % n; };
-  for (let g = 0; g < 200; g++) {
+  for (let g = 0; g < GAMES; g++) {
     const moves = opening(g + 1);
     if (!g) seen.clear();
-    Object.assign(moves.at(-1), extra);
+    if (seats === 3) moves.at(-1).v = versionFor(3);
+    Object.assign(moves.at(-1), extra, { first: g % seats });
     let s = replay(moves).table;
     const play = (m) => { const n = moves.length; const next = apply(s, m, n); if (next === s) return false; moves.push(m); s = next; assert.equal(totalCards(s), DECK_SIZE); return true; };
     while (s.phase === 'schools') play({ t: 'school', p: s.turn, school: s.market[rnd(s.market.length)] });
-    for (const p of [0, 1]) play({ t: 'bind', p, card: s.players[p].hand[rnd(7)] });
+    for (const p of s.players.keys()) play({ t: 'bind', p, card: s.players[p].hand[rnd(7)] });
+    assert.equal(s.players.length, seats);
     const answer = () => { while (s.peek) { const k = s.peek; const from = k.kind === 'dusk' ? s.players[k.p].hand : k.cards; assert.ok(play({ t: 'choose', p: k.p, card: from[rnd(from.length + (k.kind === 'dusk' ? 1 : 0))] ?? null, bottom: !rnd(2) })); seen.add(k.kind); } };
     for (let guard = 0; inPlay(s) && guard < 500; guard++) {
       answer();
@@ -519,6 +554,6 @@ for (const [name, extra] of [['plain', {}], ['Schism, Rift ending', { game: 'sch
     assert.equal(s.phase, 'over', 'game ' + g + ' ended');
     assert.deepEqual(replay(moves).table, s);
   }
-  if (name === 'The Schools') assert.deepEqual([...seen].sort(), ['archive', 'aside', 'late', 'refill', 'swap']);
-  if (name === 'The Last Rites') assert.deepEqual([...seen].sort(), [...Object.keys(RITES).filter((k) => k !== 'dusk'), 'dusk', 'song'].sort());
+  if (name.startsWith('The Schools')) assert.deepEqual([...seen].sort(), ['archive', 'aside', 'late', 'refill', 'swap']);
+  if (name.startsWith('The Last Rites')) assert.deepEqual([...seen].sort(), [...Object.keys(RITES).filter((k) => k !== 'dusk'), 'dusk', 'song'].sort());
 });

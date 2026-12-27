@@ -108,6 +108,12 @@ button.ct-badge::after { content: ''; position: absolute; inset: -7px 0; }
 .ct-spell[data-ready] .ct-spell-does span { color: var(--ax-gold); font-weight: 600; }
 .ct-spell-name { display: block; width: 0; min-width: 100%; margin-top: 5px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-text-soft); }
 .ct-spell-does b { color: var(--ax-gold); white-space: nowrap; }
+.ct-rivals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ax-sp-2); }
+/* Two opponents: one line of spells each, which slides sideways, so your own cards stay in reach. */
+.ct-rivals[data-n='2'] .ct-rival { padding: 6px 8px; border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); }
+.ct-rivals[data-n='2'] .ct-rival[data-on] { border-color: var(--ax-gold); }
+.ct-rivals[data-n='2'] .ct-book { flex-wrap: nowrap; overflow-x: auto; padding: 4px; margin: -4px; }
+.ct-rivals[data-n='2'] .ct-spell { flex: none; }
 .ct-rival { --w: 34px; padding-bottom: 2px; }
 .ct-rival .ct-spell-name { font-size: 0.875rem; }
 
@@ -162,12 +168,15 @@ button.ct-badge::after { content: ''; position: absolute; inset: -7px 0; }
   .ct-page { max-width: 60rem; padding: var(--ax-sp-3) var(--ax-sp-5) 0; }
   .ct-table { --w: 60px; }
   .ct-rival { --w: 48px; }
+  .ct-rivals[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-rivals[data-n='2'] .ct-rival { --w: 40px; }
+  .ct-rivals[data-n='2'] .ct-book { flex-wrap: wrap; }
   .ct-hand { --w: 62px; gap: 10px 8px; }
   .ct-shared { --w: 72px; --gap: 10px; grid-template-columns: auto auto auto; justify-content: center; column-gap: var(--ax-sp-5); }
   .ct-shared-dry { grid-template-columns: 1fr; --w: 56px; }
   .ct-bar { margin: 0 calc(-1 * var(--ax-sp-5)); padding-inline: var(--ax-sp-5); }
   .ct-buttons > .ax-btn { flex: 0 1 auto; }
-  .ct-scores { grid-template-columns: 1fr 1fr; }
+  .ct-scores { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   .ct-tools { position: absolute; right: 0; top: 0; margin: 0; }
   .ct-status { position: relative; }
   .ct-track { margin-left: 0; }

@@ -1,17 +1,19 @@
 // SHARED CARD TABLE — words. {placeholders} are filled by the page.
 export const S = {
   title: 'Card table',
-  intro: 'Play {title} together from two phones or laptops. The table deals, hides your hands, names spells and adds up the score. It reminds you of the rules, but you decide.',
+  intro: 'Play {title} together, two or three of you, each on your own phone or laptop. The table deals, hides your hands, names spells and adds up the score. It reminds you of the rules, but you decide.',
   name: 'Your name', create: 'Open a new table', creating: 'Opening…', haveCode: 'Or join with a code', join: 'Join', code: 'Code',
   rejoin: 'Go back to table {code}',
   noTable: 'There is no table with that code. Check the link, or open a new one.',
-  wait: 'Send this link to the other player', waitNote: 'The game starts when you are both here. Stay on a call so you can talk.',
+  and: ' & ', third: 'Playing with three? Send the link and wait for them before you deal.', wasHere: 'Already at this table on another device?',
+  nextDeal: 'They’re finishing a game', nextDealNote: 'You have a seat, and you’ll be in the next deal.',
+  wait: 'Send this link to the other players', waitNote: 'You can deal once someone joins. Stay on a call so you can talk.',
   share: 'Share the link', copy: 'Copy the link', copied: 'Copied', shareText: 'Join my Arcane Drought table',
   sitTitle: 'Join {name}’s table', sit: 'Sit down',
-  who: 'Which player are you?', whoNote: 'Both seats are taken. If you changed phone or browser, pick your name to carry on.', am: 'I’m {name}',
-  start: 'Deal the cards', startNote: 'The first player is chosen at random.', startSchism: 'The first Severance goes to one of you at random.',
+  who: 'Which player are you?', whoPlaying: 'A game is under way. If you’re playing and changed phone or browser, pick your name to carry on. If you’re new, you can join when it ends.', whoNote: 'All the seats are taken. If you changed phone or browser, pick your name to carry on.', am: 'I’m {name}',
+  start: 'Deal for {n}', schismTwo: 'The Schism is for two players only.', startNote: 'The first player is chosen at random.', startSchism: 'The first Severance goes to one of you at random.',
   connecting: 'Connecting…', offline: 'No connection. Trying again…', failed: 'That didn’t go through. Check your connection and try again.',
-  update: 'This table was opened with a different version of the page. Reload on both devices.', reload: 'Reload',
+  update: 'This table was opened with a different version of the page. Reload on every device.', reload: 'Reload',
 
   you: 'You', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
@@ -44,7 +46,7 @@ export const S = {
 
   // The Schools (wording from the phone playtest pack)
   schoolsTitle: 'Your Schools', schoolsNote: 'A power changes only what it says. “Conjuration” and “Transfiguration” don’t include Perfect Transmutations.',
-  schoolSay: 'Pick your School. It lasts all game, and you can both see it.', schoolWait: '{name} is picking a School.', schoolPick: 'Pick {school}', schoolPicked: '{who}: {school}',
+  schoolSay: 'Pick your School. It lasts all game, and everyone can see it.', schoolWait: '{name} is picking a School.', schoolPick: 'Pick {school}', schoolPicked: '{who}: {school}',
   lean: 'At the end:', leanNow: 'Worth {n} right now.',
   schools: {
     ashbinders: { name: 'The Ashbinders', short: 'Ashbinders', talent: 'When you cast a 3-card Transfiguration, discard 1 card instead of 2.', note: 'This doesn’t help a Perfect Transmutation.', lean: '+1 for each Transfiguration.' },
@@ -83,7 +85,7 @@ export const S = {
     dusk: { name: 'Long Dusk', cost: '2 cards.', effect: 'Each player, starting with you, may add 1 card from hand to the Released Reserve, face down. Then it’s shuffled.' },
   },
 
-  bind: { say: 'Choose 1 card from your hand for the Arcane Reserve.', done: 'Waiting for {name} to choose a card.', go: 'Put {card} in the Reserve', theirs: '{name} has chosen.' },
+  bind: { say: 'Choose 1 card from your hand for the Arcane Reserve.', done: 'Waiting for {name} to choose a card.', go: 'Put {card} in the Reserve', theirs: 'Already chosen: {name}.' },
   say: {
     collection: 'Collect 1 card: tap the Source or a card in the Array.',
     collectionDrought: ['Collect {n} card: tap the Released Reserve.', 'Collect {n} cards: tap the Released Reserve.'],
@@ -148,7 +150,7 @@ export const S = {
   reshape: { title: 'Reshape', pick: 'Choose the spells to break down. Each one costs 1 counter.', next: 'Break them down', sort: 'Pick cards for each new spell. Every card must be used.', make: 'Make {spell}', makeNone: 'Pick 3 or more cards', drop: 'Undo this one', left: ['{n} card left to place', '{n} cards left to place'], done: 'Finish reshape' },
 
   more: { title: 'Table', code: 'Table code: {code}', counters: 'Your counters', countersNote: 'The table keeps count for you. Change it only if a rule you’re testing needs it.', finish: 'End the game now', discard: ['Discard the card you picked', 'Discard the {n} cards you picked'], leave: 'Leave (the game is kept)', finishAsk: 'End the game and add up the scores?', rules: 'Spells and points', less: 'One counter fewer', plus: 'One counter more' },
-  notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then you both do, and they’re copied into the playtest log.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
+  notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then everyone does, and they’re copied into the playtest log.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
   logTitle: 'Moves', logEmpty: 'Nothing yet.', close: 'Close',
   log: {
     bound: '{who} put {card} in the Reserve', begins: '{who} went first', turn: '{who} started round {round}', drew: '{who} drew from the Source', drewReleased: ['{who} drew from the Released Reserve', '{who} drew {n} from the Released Reserve'],

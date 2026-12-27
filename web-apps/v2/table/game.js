@@ -8,8 +8,16 @@
 // Every rule number comes from data/current.js.
 import { RULES, groupById, deckSize, enchantmentMax, points, castTier } from '../data/current.js';
 
-/** Raise the number whenever the same moves would give a different table. Phones must agree. */
-export const TABLE_VERSION = '2/' + RULES.id;
+/**
+ * Which way of replaying a game was dealt with; phones must agree. Raise a number whenever the same
+ * moves would give a different table. Three seats have their own number, so that a page loaded
+ * before they existed asks to be reloaded instead of dealing the wrong table.
+ */
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id };
+export const TABLE_VERSION = VERSIONS[2];
+export const versionFor = (seats) => VERSIONS[seats];
+export const canReplay = (version) => Object.values(VERSIONS).includes(version);
+export const MAX_SEATS = 3;
 
 // The Schism v0.1, Tier 1 (expansion/the-schism/). What happens in its Drought is still open, so
 // the `start` move says which version this game tries: 'rift' keeps splitting, 'draw' drops it.
@@ -575,6 +583,8 @@ export function apply(before, m, n) {
   return s;
 }
 
+/** Someone new can sit down between games, while there's a free seat. */
+export const canSit = (seats, table) => seats.length < MAX_SEATS && (!table || table.phase === 'over');
 export const NOTE_MAX = 500;
 /** Replay a room's moves: seats (who sits where), the current table, and what Undo would undo. */
 export function replay(moves) {
@@ -583,8 +593,13 @@ export function replay(moves) {
   let stack = [];
   let version = TABLE_VERSION;
   moves.forEach((m, n) => {
-    if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (seats.length < 2) seats.push({ id: m.id, name: m.name }); return; }
-    if (m.t === 'start') { if (seats.length < 2) return; version = m.v; notes = []; stack = [{ n, s: deal(m, seats.length) }]; return; }
+    if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name }); return; }
+    if (m.t === 'start') {
+      const players = m.v === VERSIONS[2] ? 2 : seats.length;
+      if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
+      version = m.v; notes = []; stack = [{ n, s: deal(m, players) }];
+      return;
+    }
     if (!stack.length) return;
     const top = stack.at(-1);
     if (m.t === 'note') { if (seats[m.p] && typeof m.text === 'string' && m.text.trim()) notes.push({ n, p: m.p, text: m.text.trim().slice(0, NOTE_MAX), round: top.s.round, phase: top.s.phase }); return; }
