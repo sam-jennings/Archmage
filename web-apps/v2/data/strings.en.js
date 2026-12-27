@@ -12,7 +12,7 @@ export const STRINGS = {
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
   badgeTitle: 'Rules version and the variants under test',
-  pageTitle: { home: '{title}', play: 'Play · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}' },
+  pageTitle: { home: '{title}', play: 'Play · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
 
   status: { 'under-test': 'Under test', variant: 'Variant', clarification: 'Rule clarification', reminder: 'Reminder', proposed: 'Proposed', reconciling: 'In revision' },
   players: { label: 'Players', '2-4': '2–4', '5-6': '5–6', suffix: 'players' },

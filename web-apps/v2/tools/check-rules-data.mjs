@@ -206,6 +206,9 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   // the player-page checks, each one must be marked as a draft and hidden from search.
   const isDesignDoc = (f) => rel(f).startsWith('studio/expansions/');
   const ONLINE_ONLY = ['studio/studio.css', 'studio/studio.js']; // used only by those pages
+  // The shared card table needs a connection to play, and both devices must run the same
+  // version of it, so it is never served from a cache.
+  const isTable = (entry) => entry.startsWith('table/');
   // Files that must spell a retired term: the builder names a concept, its test uses the
   // terms as sample input, and the report describes both.
   const NAMES_RETIRED_TERMS = ['tools/build-studio.mjs', 'studio/build-studio.test.mjs', 'REPORT_4.md'];
@@ -245,7 +248,7 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
     must(S, `sw.js precaches the active rules file (data/${active})`, listed.includes('data/' + active));
     for (const file of files.filter((f) => /\.(js|css|html)$/.test(f) && !/\/(tools|tests)\//.test(f.split(path.sep).join('/')) && !f.endsWith('sw.js'))) {
       const entry = rel(file);
-      if (isDesignDoc(file) || ONLINE_ONLY.includes(entry)) {
+      if (isDesignDoc(file) || ONLINE_ONLY.includes(entry) || isTable(entry)) {
         must(S, `sw.js leaves ${entry} online-only`, !listed.includes(entry));
         continue;
       }
