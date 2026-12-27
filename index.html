@@ -9,7 +9,7 @@
 <!-- The site has one homepage, web-apps/v2/index.html (decision 2026-12-27-one-homepage).
      This address only forwards to it. Links to sections of the old front page still land somewhere useful. -->
 <script>
-  var moved = { '#variants': 'expansions/index.html', '#archive': 'studio/index.html#archive', '#workshop': 'studio/index.html', '#rules': 'rules/index.html' };
+  var moved = { '#variants': 'expansions/index.html', '#archive': 'studio/index.html', '#workshop': 'studio/index.html', '#rules': 'rules/index.html' };
   location.replace('web-apps/v2/' + (moved[location.hash] || 'index.html'));
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=web-apps/v2/index.html"></noscript>

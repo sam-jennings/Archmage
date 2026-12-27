@@ -1,10 +1,9 @@
 // LINK LISTS for the Expansions page and the Studio. No rules live here.
 // Hrefs are relative to web-apps/v2/. `note` is what a reader needs to know before opening it.
-// Every link that was on the old front page is on the home page, on Expansions or in STUDIO
-// (decision 2026-12-27-one-homepage).
+// Links taken off the site as dead or replaced are listed, with their addresses, in
+// meta/decisions/2026-12-27-archive-old-links.md.
 const DRAFT = 'studio/expansions/';
 const REPO = 'https://github.com/sam-jennings/Archmage/blob/main/';
-const OLD = 'meta/experiments/echo-option-2/baseline/';
 
 export const EXPANSIONS = [
   {
@@ -65,7 +64,6 @@ export const STUDIO = [
     items: [
       { title: 'Card playtable', text: 'Single card, grid, fanned hand, or print proof.', href: '../../card-design/playtable.html' },
       { title: 'Mobile playtable', text: 'The card renderer laid out for a phone.', href: '../../card-design/playtable-mobile.html' },
-      { title: 'Playtable layout sandbox', text: 'Some of its files are missing, so it opens almost empty.', href: '../../card-design/incoming/playtable_sandbox%20(layout).html' },
       { title: 'Card face alternatives', text: 'Side-by-side review, 30 September 2026.', href: '../../card-design/incoming/2026-09-30-card-face-alternatives.html' },
       { title: 'Master style board', text: 'The visual system on one board.', href: '../../card-design/generated/Style%20Board.html' },
       { title: 'Card review board', text: 'Cards laid out for review.', href: '../../card-design/generated/Review%20Board.html' },
@@ -79,23 +77,10 @@ export const STUDIO = [
     items: [
       { title: 'Pitch sheet', text: 'One-page overview for publishers.', href: '../../pitch/archmage_pitch_sheet.html' },
       { title: 'Digital game', text: 'Parked solo prototype. Its rules may lag the current version.', href: '../archmage-ascension/Archmage%20Ascension.html' },
-      { title: 'Idea refinery review', text: 'Review of the design-assistant evaluation runs.', href: '../../tools/aa-idea-refinery-eval-review.html' },
+      { title: 'Spellbook Optimizer', text: 'Uses old v2.8 scores, so its answers are wrong for today’s rules.', href: '../spellbook-optimizer.html' },
       { title: 'French player reference', text: 'Référence du joueur, for the six-player session.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Reference-FR.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Reference-FR.pdf' },
       { title: 'French feedback sheet', text: 'Feuille de retour, for after the game.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Retour-Joueurs-FR.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Retour-Joueurs-FR.pdf' },
       { title: 'Observation grid', text: 'The host’s tally sheet for that session.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Observation-Grid.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Observation-Grid.pdf' },
-    ],
-  },
-  {
-    id: 'archive', title: 'Older pages', note: 'Replaced by the player site. Kept for comparison.',
-    items: [
-      { title: 'Classic Online Rules', text: 'The tabbed rules page. Its Trials section is from an older draft.', href: '../archmage-reference.html' },
-      { title: 'Classic Quick Reference Card', text: 'Includes a hand checker.', href: '../player-reference/player-reference.html' },
-      { title: 'Classic Trials companion', text: 'The original multiplayer version.', href: '../trials-multiplayer.html' },
-      { title: 'Spellbook Optimizer', text: 'Uses old v2.8 scores, so its answers are wrong for today’s rules.', href: '../spellbook-optimizer.html' },
-      { title: 'Online Rules v2.8', text: 'Not current. Unstyled, and some links inside it are dead.', href: '../../' + OLD + 'web-apps/archmage-reference.html' },
-      { title: 'Quick Reference Card v2.8', text: 'Not current. Unstyled, and some links inside it are dead.', href: '../../' + OLD + 'web-apps/player-reference.html' },
-      { title: 'Complete Rulebook v2.8', text: 'Not current. On GitHub.', href: REPO + OLD + 'rulebook/Archmage%20Ascension%20-%20Complete%20Rulebook.md' },
-      { title: 'Scoring System Reference v2.8', text: 'Not current. On GitHub.', href: REPO + OLD + 'rulebook/Scoring%20System%20Reference.md' },
     ],
   },
 ];

@@ -47,7 +47,7 @@ const REFS = {
   calculator: () => h('div', { class: 'ax-panel ax-noprint ax-stack' }, h('p', { class: 'ax-note' }, t(R + 'calcHere'), ' ', h('a', { href: playUrl('score') }, t('atTheTable') + ' →')), scoreCalculator()),
   trialsLinks: () => h('ul', { class: 'ax-noprint' },
     h('li', null, h('a', { href: url(SITE.links.trialsCompanion) }, t(R + 'trialsCompanion'))),
-    h('li', null, h('a', { href: url(SITE.links.trialsOldRules) }, t(R + 'trialsOld'))),
+    h('li', null, h('a', { href: SITE.links.trialsRules }, t(R + 'trialsRules'))),
     h('li', { hidden: true, dataset: { mount: 'trials' } })),
   variants: () => h('div', { class: 'ax-stack' }, RULES.variants.map((v) => {
     const on = RULES.activeVariants.includes(v.key);

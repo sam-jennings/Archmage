@@ -108,6 +108,7 @@ next one shows number and symbol instead of the emblem; no card shows both (Sam,
 Sam chose to merge the repo's front page into this site's home. The home now has six doors: Companion, Learn,
 Rules, Play online, Expansions and Ascension Trials. Expansions is a menu item with its own page, sorted by
 what can be tried now. Design files are listed only in the Studio. Both link lists live in `data/library.js`.
+Dead and replaced pages were later taken off the site (`meta/decisions/2026-12-27-archive-old-links.md`).
 On phones the menu sits on its own row.
 
 ## Rules at a glance (2026-12-27)

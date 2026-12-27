@@ -11,7 +11,7 @@
 // notes and need a connection. So is the shared card table (table/): it needs a connection to
 // play, and both devices must run the same version of it.
 
-const VERSION = '2026-12-27.4';
+const VERSION = '2026-12-27.5';
 const CACHE = 'arcane-drought-v2-' + VERSION;
 
 const PRECACHE = [

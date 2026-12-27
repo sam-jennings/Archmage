@@ -132,7 +132,7 @@ export const STRINGS = {
     castHead: 'Effects when cast',
     calcHere: 'Add up a Spellbook here, or use the same calculator on your phone at the table.',
     trialsCompanion: 'Open the Trials companion',
-    trialsOld: 'The older Trials text in the previous Online Rules (rulebook draft v2.8)',
+    trialsRules: 'Read the Trials rules (working draft, on GitHub)',
     variantOn: 'On for this device',
     variantOff: 'Off',
     variantSwitchOn: 'Switch on for this device',
