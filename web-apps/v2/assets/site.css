@@ -279,17 +279,18 @@ div.ax-step { cursor: default; }
 .ax-players .ax-seg button { padding: 0 var(--ax-sp-3); min-width: 52px; }
 @media (max-width: 479px) {
   .ax-players .ax-label { display: none; }
-  .ax-top { padding: 0 var(--ax-sp-3); gap: var(--ax-sp-2); }
-  .ax-brand { font-size: 0.75rem; letter-spacing: 0.06em; line-height: 1.25; white-space: normal; width: min-content; }
-  .ax-nav { gap: 0; }
-  .ax-nav a { padding: 0 6px; min-width: 0; letter-spacing: 0.06em; }
-  .ax-theme { min-width: 40px; }
 }
-/* Smallest phones (320px): keep the theme button on screen. */
+/* Phones: four menu items do not fit beside the title, so the menu gets its own row. */
+@media (max-width: 639px) {
+  :root { --ax-top-h: 88px; }
+  .ax-top { flex-wrap: wrap; align-content: center; gap: 0; padding: 0 var(--ax-sp-3); }
+  .ax-theme { margin-left: auto; }
+  .ax-nav { order: 1; width: 100%; margin: 0; justify-content: space-between; }
+  .ax-nav a { padding: 0 6px; }
+}
 @media (max-width: 359px) {
-  .ax-top { padding: 0 var(--ax-sp-2); gap: 2px; }
-  .ax-brand { font-size: 0.6875rem; letter-spacing: 0; }
-  .ax-nav a { padding: 0 4px; font-size: 0.6875rem; letter-spacing: 0.02em; }
+  .ax-nav { gap: 0; }
+  .ax-nav a { padding: 0 2px; font-size: 0.6875rem; letter-spacing: 0.04em; }
 }
 .ax-result-pts { margin-left: auto; font-family: var(--ax-font-display); font-weight: 700; color: var(--ax-gold); white-space: nowrap; }
 
@@ -478,6 +479,8 @@ div.ax-step { cursor: default; }
 .ax-links a:hover { border-color: var(--ax-gold-line); }
 .ax-links b { display: block; font-family: var(--ax-font-display); font-weight: 600; letter-spacing: var(--ax-track-title); }
 .ax-links span { font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
+.ax-links .ax-links-tag { float: right; margin-left: var(--ax-sp-3); color: var(--ax-text-dim); }
+.ax-links .ax-links-extra { background: none; border: 0; padding: var(--ax-sp-2) var(--ax-sp-4); font-size: var(--ax-fs-small); color: var(--ax-link); min-height: var(--ax-tap); display: flex; align-items: center; }
 .ax-links .ax-tile { display: flex; align-items: center; gap: var(--ax-sp-4); }
 .ax-links .ax-mini, .ax-links .ax-mini span { color: var(--e); font-size: 0.8125rem; }
 

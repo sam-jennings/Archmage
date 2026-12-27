@@ -18,7 +18,7 @@ Most of this repository is **Markdown and static HTML/CSS/JS** — there is no m
 - **Node built-in test runner** (`node --test`) with **fast-check** for property-based tests (`tests/hand-checker/`, `web-apps/tests/`). Test files use the `.test.mjs` / `.property.test.mjs` convention.
 
 ## Deployment
-- **GitHub Pages** via `.github/workflows/deploy-pages.yml`, deploying the repo root on push to `main`. `index.html` is the site hub linking the web-apps.
+- **GitHub Pages** via `.github/workflows/deploy-pages.yml`, deploying the repo root on push to `main`. The root `index.html` forwards to the one homepage, `web-apps/v2/index.html`.
 
 ## Common commands
 

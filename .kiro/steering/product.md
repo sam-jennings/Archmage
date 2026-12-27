@@ -21,4 +21,4 @@ nothing (see `working-system.md`). Highlights, for orientation only:
 - **Advise, don't gate:** surface stage/priority tradeoffs in a line or two, then do
   what the user asks. Maintenance of `meta/` is the agent's job, never the user's.
 - Keep designer-only tools (`tools/`) out of player sections and printed material; the
-  site hub lists them only under its "Designer workshop" section.
+  site lists them only in the Studio (`web-apps/v2/studio/`).

@@ -6,13 +6,13 @@
 export const STRINGS = {
   lang: 'en',
 
-  nav: { play: 'Companion', learn: 'Learn', rules: 'Rules', home: 'Home', studio: 'Studio' },
+  nav: { play: 'Companion', learn: 'Learn', rules: 'Rules', expansions: 'Expansions', home: 'Home', studio: 'Studio' },
   navLabel: 'Site',
   skip: 'Skip to content',
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
   badgeTitle: 'Rules version and the variants under test',
-  pageTitle: { home: '{title}', play: 'Table Companion · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
+  pageTitle: { home: '{title}', play: 'Table Companion · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', expansions: 'Expansions · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
 
   status: { 'under-test': 'Under test', variant: 'Variant', clarification: 'Rule clarification', reminder: 'Reminder', proposed: 'Proposed', reconciling: 'In revision' },
   players: { label: 'Players', '2-4': '2–4', '5-6': '5–6', suffix: 'players' },
@@ -48,9 +48,12 @@ export const STRINGS = {
       play: { when: 'At the table · on your phone', title: 'Table Companion', text: 'A quick reference for during the game: the turn, the four spells, the score and the set-up.', go: 'Open the Table Companion' },
       learn: { when: 'Before your first game', title: 'Learn', text: 'The whole game in five minutes, one screen at a time.', go: 'Start the first-game path' },
       rules: { when: 'First read · settling a dispute', title: 'Rules', text: 'Every rule in the board’s order. Searchable and printable.', go: 'Read the full rules' },
+      online: { when: '2 or 3 players · in your browser', title: 'Play online', text: 'A shared card table, each of you on your own phone or laptop. It deals, hides your hands and adds up the score.', go: 'Open the card table' },
+      expansions: { when: 'Once you know the game', title: 'Expansions', text: 'New ways to play, all still in development. Several can be tried on the card table.', go: 'See the expansions' },
+      trials: { when: 'End of game · advanced', title: 'Ascension Trials', text: 'Swap the final score for six secret contests. The companion does the sums.', go: 'Open the Trials companion' },
     },
-    trials: 'Ascension Trials companion',
     board: 'The board (A3 print file)',
+    screentop: 'Free-form table on Screentop',
     start: 'Learn in five minutes',
     examples: 'See example plays',
   },
@@ -158,18 +161,17 @@ export const STRINGS = {
     explainersIntro: 'The rules that trip people up, to try for yourself. Each one also sits next to its rule in Rules.',
   },
 
+  expansions: {
+    title: 'Expansions',
+    intro: 'Optional extras for once you know the base game. All of them are still in development, so expect rough edges.',
+    table: 'Open the card table',
+    trials: { title: 'Ascension Trials', note: 'An advanced finale that replaces the final score. It is the one expansion that is settled to be part of the game, though its rules are still being revised.', go: 'Open the Trials companion' },
+  },
+
   studio: {
     title: 'Studio',
     intro: 'Designer tools and work in progress. Not part of the player site.',
-    draft: 'Draft',
-    items: {
-      optimizer: { title: 'Spellbook Optimizer', text: 'Find the best-scoring arrangement of a final hand.' },
-      pitch: { title: 'Pitch sheet', text: 'One-page overview for publishers.' },
-      game: { title: 'Digital game', text: 'Parked solo prototype.' },
-      old: { title: 'Previous site', text: 'The pre-v2 landing page, kept for comparison.' },
-    },
-    expansions: 'Expansions',
-    expansionsEmpty: 'The expansions hub will be mounted here.',
+    pdf: 'PDF version',
     checks: 'Checks',
     checksText: 'Run `node web-apps/v2/tools/check-rules-data.mjs` and `node --test web-apps/v2/tests/hand-checker.equivalence.test.mjs` after any rules change.',
   },

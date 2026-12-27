@@ -262,7 +262,9 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   const banned = ['Vault', 'Wild Magic', 'Spades', 'Hearts', 'Diamonds', 'Clubs', 'suit', 'Unlimited'].concat(retired);
   const elements = /\b(Fire|Water|Earth|Air)\b/;
   for (const file of files.filter((f) => /\.(html|js|css|webmanifest)$/.test(f) && !f.includes(path.sep + 'tools' + path.sep) && !isDesignDoc(f))) {
-    const text = readFileSync(file, 'utf8');
+    const source = readFileSync(file, 'utf8');
+    // data/library.js links to design files whose addresses keep old words; readers see only its titles and text.
+    const text = rel(file) === 'data/library.js' ? source.replace(/\b(?:href|pdf): (?:[A-Z]+ \+ )?'[^']*'/g, '') : source;
     for (const term of banned) must(S, `${rel(file)}: no "${term}"`, !new RegExp('\\b' + term, 'i').test(text) || (term === 'suit' && !/\bsuits?\b/i.test(text)));
     must(S, `${rel(file)}: no classical-element energy names`, !elements.test(text));
     must(S, `${rel(file)}: no "exchange" (old Array term)`, !/exchang/i.test(text));
