@@ -61,6 +61,20 @@ export function sameBooks(game, session) {
   return session.players.length === game.players.length && game.players.every((p) => session.players.some((q) => q.id === p.id) && key(session.books[p.id]) === key(p.spells));
 }
 
+/**
+ * A finished Trials saved on this device, played with these same Spellbooks but not opened from
+ * this table (from a link with the Spellbooks filled in, say): the same result, now this table's.
+ * The order of the spells and of their cards doesn't matter. Null when it isn't the same game.
+ */
+export function adoptResult(game, saved) {
+  if (!saved || saved.v !== 1 || saved.mode !== 'pass' || saved.phase !== 'results' || !saved.rulesetId || saved.players.length !== game.players.length) return null;
+  const key = (spells) => JSON.stringify((spells || []).map((sp) => [sp.type, sp.size, sp.energy_domain || null, (sp.cards || []).map((c) => c.e + ':' + (c.v ?? '')).sort().join(' ')].join('/')).sort());
+  const was = game.players.map((p) => saved.players.find((q) => key(saved.books[q.id]) === key(p.spells)));
+  if (was.some((q) => !q) || new Set(was).size !== was.length) return null;
+  const bySeat = (kept) => Object.fromEntries(game.players.map((p, i) => [p.id, (kept || {})[was[i].id]]).filter(([, v]) => v !== undefined));
+  return { ...tableSession(game, saved), phase: 'results', run: saved.run || 'p', allocations: bySeat(saved.allocations), locked: bySeat(saved.locked), seats: was.map((q) => saved.players.indexOf(q)) };
+}
+
 /** A finished Trials for the table's playtest log. Players go by their seats at the table. */
 export function tableRun(game, result, { pack, trials }) {
   const seat = (id) => game.players.findIndex((p) => p.id === id);
@@ -72,6 +86,9 @@ export function tableRun(game, result, { pack, trials }) {
 
 /** The table's code and when its game started, from the `from` the table wrote. */
 export const tableOf = (from) => { const [code, at] = from.split('-'); return { code, at: Number(at) }; };
+
+/** Did a card table write this `from`? A link made by hand has no table to report back to. */
+export const isTable = (from) => { const { code, at } = tableOf(from); return /^[A-Z]{6}$/.test(code) && at > 0; };
 
 /** The room code for this game: the same on every device. `attempt` moves on when another game holds the code. */
 export function tableRoomCode(from, attempt = 0) {

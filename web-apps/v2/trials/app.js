@@ -9,7 +9,7 @@ import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, isOffered, playableCounts
 import { newSession, reduce, tableStates, resolveSession } from './state.js';
 import { isActive } from './engine/legality.js';
 import { render as renderViews } from './views.js';
-import { fromHash, tableSession, tableRoom, tableRoomCode, sameBooks, tableRun, tableOf } from './from-table.js';
+import { fromHash, tableSession, tableRoom, tableRoomCode, sameBooks, adoptResult, tableRun, tableOf, isTable } from './from-table.js';
 
 const T = makeT(TRIALS_STRINGS);
 const main = document.getElementById('main');
@@ -40,6 +40,15 @@ let table = fromHash(location.hash);
 const sessionKey = () => (table ? KEY.table : KEY.session);
 let session = store.get(sessionKey(), null);
 if (query.get('room')) session = null; // a join link never disturbs a pass-and-play game stored here
+// The same Spellbooks may already have been played here from a link that wasn't this table's: keep that result.
+let adopted = null;
+if (table && isTable(table.from) && !table.me && !(session && session.from === table.from)) {
+  for (const key of [KEY.table, KEY.session]) {
+    const saved = store.get(key, null);
+    const result = saved && findRuleset(saved.rulesetId) ? adoptResult(table, saved) : null;
+    if (result) { const { seats, ...kept } = result; session = kept; adopted = { from: saved.from, seats }; store.set(KEY.table, session); break; }
+  }
+}
 if (table) { if (!session || session.v !== 1 || session.from !== table.from || (session.rulesetId && !findRuleset(session.rulesetId))) session = tableSession(table, startingPack()); }
 else if (!session || session.v !== 1 || session.mode !== 'pass' || (session.rulesetId && !findRuleset(session.rulesetId))) session = newSession(startingPack());
 else if (query.get('ruleset') && findRuleset(query.get('ruleset')) && session.phase !== 'results' && session.rulesetId !== query.get('ruleset')) session = reduce(session, { type: 'set-ruleset', rulesetId: query.get('ruleset'), options: {} });
@@ -72,7 +81,7 @@ function context() {
     trialName: (id) => (ruleset && ruleset.ui.trials[id] ? ruleset.ui.trials[id].name : id),
     playerName: (id) => (session.players.find((p) => p.id === id) || { name: '?' }).name,
     fromTable: !!table,
-    record: table && ruleset && sameBooks(table, session) ? { players: table.players, link: '../table/index.html#' + tableOf(table.from).code, guess: record.guess[ruleset.id], fair: record.fair[runId()], state: ui.logged } : null,
+    record: table && ruleset && sameBooks(table, session) ? { players: table.players, link: '../table/index.html' + (isTable(table.from) ? '#' + tableOf(table.from).code : ''), guess: record.guess[ruleset.id], fair: record.fair[runId()], state: ui.logged } : null,
     guess, fair, retryLog: () => { record.sent = {}; logRun(); }, tableAgain,
     act, set, choosePack, netCreate, netJoin, netLeave, netTable, onePhone,
   };
@@ -186,6 +195,10 @@ async function netJoin(code, name, rejoin = false) {
 // What this device guessed and thought, and which plays it has already sent. `guess` goes by
 // package, the rest by play.
 let record = seat.get(KEY.record, null);
+if (record && adopted && adopted.from && record.from === adopted.from) {
+  record = { from: table.from, guess: Object.fromEntries(Object.entries(record.guess).map(([pack, n]) => [pack, adopted.seats.indexOf(n)])), fair: record.fair, sent: {} };
+  seat.set(KEY.record, record);
+}
 if (!record || !table || record.from !== table.from) record = { from: table && table.from, guess: {}, fair: {}, sent: {} };
 record.sent = Object.fromEntries(Object.entries(record.sent).filter(([, v]) => v !== 'sending')); // cut off by a reload: send again
 const keepRecord = () => { if (table) seat.set(KEY.record, record); };
@@ -207,6 +220,7 @@ async function tellTable(data) {
 /** Send this play's result once. Every device sends its own guess along. */
 function logRun() {
   if (LOCAL_NET || !table || session.phase !== 'results' || !session.rulesetId || !sameBooks(table, session)) return;
+  if (!isTable(table.from)) { if (ui.logged !== 'elsewhere') { ui.logged = 'elsewhere'; paint(); } return; }
   const id = runId();
   if (record.sent[id]) { if (!ui.logged) { ui.logged = record.sent[id]; paint(); } return; }
   record.sent[id] = 'sending'; // not kept until it has worked
@@ -219,7 +233,7 @@ function say(data, id) {
   line = line.then(() => tellTable(data)).then((ok) => { record.sent[id] = ui.logged = ok ? 'sent' : 'closed'; keepRecord(); }, () => { delete record.sent[id]; ui.logged = 'failed'; }).then(paint);
 }
 function guess(seatNo) { record.guess[session.rulesetId] = seatNo; keepRecord(); paint(); }
-function fair(value) { const id = runId(); record.fair[id] = value; keepRecord(); ui.logged = 'sending'; paint(); say({ id, fair: value }, id); }
+function fair(value) { const id = runId(); record.fair[id] = value; keepRecord(); if (!isTable(table.from)) return paint(); ui.logged = 'sending'; paint(); say({ id, fair: value }, id); }
 /** The same Spellbooks again, to try another rules package. */
 function tableAgain() {
   Object.assign(ui, { revealed: 0, display: false, bookFor: null, logged: null, error: null });

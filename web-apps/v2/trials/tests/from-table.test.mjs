@@ -1,7 +1,7 @@
 // A finished game from the shared card table, carried into the Trials.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toHash, fromHash, tableSession, tableRoom, tableRoomCode, sameBooks, tableRun, tableOf } from '../from-table.js';
+import { toHash, fromHash, tableSession, tableRoom, tableRoomCode, sameBooks, adoptResult, isTable, tableRun, tableOf } from '../from-table.js';
 import { connectRoom, cleanCode } from '../net/room.js';
 import { memoryHub } from '../net/transport-memory.js';
 import { reduce, tableStates, resolveSession } from '../state.js';
@@ -93,4 +93,28 @@ test('the way back: a result by seat, for the same Spellbooks only', async () =>
   assert.ok(sameBooks(g, seen.s));
   await api.startAllocation(); await api.sameBooks(); await new Promise((r) => setTimeout(r, 5));
   assert.ok(sameBooks(g, seen.s)); assert.equal(seen.s.phase, 'books'); assert.equal(seen.s.net.round, 2); assert.ok(seen.s.net.done.bb2);
+});
+
+test('a result played from a link with the same Spellbooks becomes the table\'s, whatever the order', () => {
+  const g = fromHash(toHash({ ...game, me: null }));
+  const rs = loadRuleset(pack.rulesetId);
+  // The link: other ids, the players, spells and cards all in another order.
+  const link = { from: 'session9', me: null, players: [...game.players].reverse().map((p, i) => ({ id: 'p' + (i + 1), name: 'Player ' + (i + 1), spells: [...p.spells].reverse().map((sp) => ({ ...sp, cards: [...sp.cards].reverse() })) })) };
+  let s = tableSession(fromHash(toHash(link)), pack);
+  assert.equal(adoptResult(g, s), null); // not finished
+  s = reduce(s, { type: 'start-allocation' });
+  const states = tableStates(s, rs);
+  const trial = rs.config.trials[0].id;
+  const domain = Object.keys(states.p1.normal_power).find((d) => states.p1.normal_power[d] > 0);
+  s = reduce(s, { type: 'set-normal', playerId: 'p1', trialId: trial, domain, value: 1 });
+  for (const p of s.players) s = reduce(s, { type: 'lock', playerId: p.id });
+  s = { ...reduce(s, { type: 'reveal' }), run: 'pabc' };
+  const mine = adoptResult(g, s);
+  assert.equal(mine.phase, 'results'); assert.equal(mine.from, game.from); assert.equal(mine.run, 'pabc');
+  assert.ok(sameBooks(g, mine)); assert.deepEqual(mine.seats, [1, 0]);
+  const before = resolveSession(s, rs).player_results; const after = resolveSession(mine, rs).player_results;
+  assert.deepEqual([after.aa1, after.bb2].map((x) => x.recognition_points), [before.p2, before.p1].map((x) => x.recognition_points));
+  assert.deepEqual(mine.allocations.bb2, s.allocations.p1);
+  assert.equal(adoptResult(g, { ...s, books: { ...s.books, p1: s.books.p1.slice(1) } }), null);
+  assert.ok(isTable(game.from)); assert.ok(!isTable('session9'));
 });
