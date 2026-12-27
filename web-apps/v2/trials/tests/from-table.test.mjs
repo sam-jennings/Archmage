@@ -1,10 +1,10 @@
 // A finished game from the shared card table, carried into the Trials.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toHash, fromHash, tableSession, tableRoom, tableRoomCode } from '../from-table.js';
+import { toHash, fromHash, tableSession, tableRoom, tableRoomCode, sameBooks, tableRun, tableOf } from '../from-table.js';
 import { connectRoom, cleanCode } from '../net/room.js';
 import { memoryHub } from '../net/transport-memory.js';
-import { reduce, tableStates } from '../state.js';
+import { reduce, tableStates, resolveSession } from '../state.js';
 import { readCards, checkTable } from '../book.js';
 import { loadRuleset, RULESETS } from '../rulesets/index.js';
 import { deckProfile, RULES } from '../../data/current.js';
@@ -71,4 +71,26 @@ test('several devices: every link leads to one room, whoever arrives first, and 
   assert.equal(seen.aa1.phase, 'allocate'); assert.ok(seen.aa1.locked.bb2);
   assert.deepEqual(seen.bb2.players.map((p) => p.id), ['aa1', 'bb2']);
   assert.equal(await phone('x').enter(tableRoom({ ...g, from: 'other' })), false);
+});
+
+test('the way back: a result by seat, for the same Spellbooks only', async () => {
+  const g = fromHash(toHash({ ...game, me: null }));
+  const rs = loadRuleset(pack.rulesetId);
+  let s = tableSession(g, pack);
+  assert.ok(sameBooks(g, s));
+  assert.ok(!sameBooks(g, reduce(s, { type: 'remove-spell', playerId: 'aa1', spellId: s.books.aa1[0].id })));
+  s = reduce(s, { type: 'start-allocation' });
+  for (const p of s.players) s = reduce(s, { type: 'lock', playerId: p.id });
+  s = reduce(s, { type: 'reveal' });
+  const run = tableRun(g, resolveSession(s, rs), { pack: 'P', trials: rs.config.trials.map((t) => ({ id: t.id, name: t.id })) });
+  assert.equal(run.pts.length, 2); assert.ok(run.win.every((p) => p === 0 || p === 1));
+  assert.deepEqual(tableOf(g.from), { code: 'ABCDEF', at: 1766800000000 });
+
+  // Over a room the Spellbooks survive the trip (Firebase drops nulls), and can be played again.
+  const hub = memoryHub(); const seen = {};
+  const phone = (id) => connectRoom({ transport: hub.room('ABCD'), meId: id, store: new Map(), onChange: (x) => { seen.s = x; } });
+  const api = phone('aa1'); await api.enter(tableRoom(g, pack)); api.start(); await new Promise((r) => setTimeout(r, 5));
+  assert.ok(sameBooks(g, seen.s));
+  await api.startAllocation(); await api.sameBooks(); await new Promise((r) => setTimeout(r, 5));
+  assert.ok(sameBooks(g, seen.s)); assert.equal(seen.s.phase, 'books'); assert.equal(seen.s.net.round, 2); assert.ok(seen.s.net.done.bb2);
 });

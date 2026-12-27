@@ -779,6 +779,11 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
     assert.equal(H.rounds.length, s.round);
     assert.deepEqual(H.players.map((q) => Object.values(q.casts).reduce((a, b) => a + b, 0)), s.stats.spellsCast);
     assert.deepEqual(H.players.map((q) => q.counters.at(-1).n), s.players.map((q) => q.counters));
+    const own = H.turns.filter((x) => !x.rift);
+    assert.deepEqual(s.players.map((_, p) => own.filter((x) => x.p === p).at(-1).to), H.rounds.at(-1).map((n, p) => (own.at(-1).p === p ? n : own.filter((x) => x.p === p).at(-1).to)));
+    assert.ok(own.every((x) => x.spareLearn >= 0 && (x.dry ? x.spareCast === null : x.spareCast >= 0)));
+    assert.equal(own.reduce((n, x) => n + x.entries.filter((e) => e.k === 'cast').length, 0), s.stats.spellsCast.reduce((a, b) => a + b, 0));
+    assert.equal(own.length, s.log.filter((e) => e.k === 'turn' || e.k === 'begins').length);
     H.players.forEach((q, p) => { if (q.school) powers.add(s.players[p].school); });
   }
   if (name.startsWith('Rituals')) assert.deepEqual([...seen].sort(), ['breadth', 'continuity', 'flame', 'magnitude', 'note', 'symmetry']);
@@ -807,6 +812,8 @@ test('the story of a game: scores by round, what each player did, and moves take
   assert.deepEqual(H.rounds.at(-1), summary(r.table).players.map((x) => x.total));
   assert.equal(H.players[p].hand, r.table.players[p].hand.length);
   assert.equal(H.droughtAt, null);
+  assert.deepEqual(H.turns.map((x) => [x.p, x.round, x.entries.map((e) => e.k)]), [[1 - p, 1, ['x']], [p, 1, ['x']], [p, 2, ['x']]].map((x, i) => [H.turns[i].p, x[1], [['drew'], ['took'], ['drew', 'learn', 'finish']][i]]));
+  assert.deepEqual([H.turns[2].spareCast, H.turns[2].spareLearn, H.turns[2].hand], [1, 0, H.players[p].hand]);
 });
 
 test('answers after a game: only to our questions, the latest set counts, gone with the next deal', () => {
@@ -836,4 +843,22 @@ test('the page’s own names never hide the browser’s', () => {
   const browser = ['history', 'location', 'navigator', 'document', 'window', 'fetch', 'scrollTo', 'addEventListener', 'setTimeout', 'clearTimeout', 'CSS', 'performance', 'screen', 'name', 'event', 'open', 'close', 'print', 'stop', 'focus', 'blur', 'confirm', 'alert', 'prompt', 'status', 'origin', 'top', 'parent', 'self'];
   const used = (name) => new RegExp('(?<![\\w.])' + name + '\\.').test(text);
   assert.deepEqual([...imported, ...declared].filter((x) => browser.includes(x) && used(x)), []);
+});
+
+test('Trials results come back to the game they belong to', () => {
+  const moves = opening(3);
+  const g = replay(moves).table.startedAt;
+  const run = { pack: 'C1', pts: [9, 14], win: [1], trials: [{ name: 'Energy Purity', win: [1, 7] }] };
+  const trials = (m) => { moves.push({ t: 'trials', p: 0, g, id: 'a', ...m }); return replay(moves).trials; };
+  assert.deepEqual(trials({ run }), [], 'not during a game');
+  moves.push({ t: 'finish', p: 0, at: T0 });
+  assert.deepEqual(trials({ g: g + 1, run }), [], 'another game');
+  assert.deepEqual(trials({ run: { ...run, pts: [1] }, guess: 5, fair: 'maybe' }), [{ id: 'a', run: null, guess: {}, fair: {} }]);
+  assert.deepEqual(trials({ run, guess: 0 }), [{ id: 'a', run: { ...run, trials: [{ name: 'Energy Purity', win: [1] }] }, guess: { 0: 0 }, fair: {} }]);
+  trials({ p: 1, run, guess: 1 }); trials({ p: 1, fair: 'no' });
+  const [one] = replay(moves).trials;
+  assert.deepEqual([one.guess, one.fair], [{ 0: 0, 1: 1 }, { 1: 'no' }]);
+  assert.equal(trials({ id: 'b', run }).length, 2);
+  moves.push(opening(4).at(-1));
+  assert.deepEqual(replay(moves).trials, []);
 });

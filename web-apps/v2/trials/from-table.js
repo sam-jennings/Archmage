@@ -55,6 +55,24 @@ export function tableSession(game, { rulesetId = null, options = {} } = {}) {
   };
 }
 
+/** Are these still the Spellbooks that came from the table? Only then does the result belong in its log. */
+export function sameBooks(game, session) {
+  const key = (spells) => JSON.stringify((spells || []).map((sp) => [sp.type, sp.size, sp.energy_domain || null, (sp.cards || []).map((c) => c.e + ':' + (c.v ?? ''))]));
+  return session.players.length === game.players.length && game.players.every((p) => session.players.some((q) => q.id === p.id) && key(session.books[p.id]) === key(p.spells));
+}
+
+/** A finished Trials for the table's playtest log. Players go by their seats at the table. */
+export function tableRun(game, result, { pack, trials }) {
+  const seat = (id) => game.players.findIndex((p) => p.id === id);
+  return {
+    pack, pts: game.players.map((p) => result.player_results[p.id].recognition_points), win: result.final_groups[0].map(seat),
+    trials: trials.map(({ id, name }) => ({ name, win: result.award_trace.filter((x) => x.trial_id === id && x.place === 'first').map((x) => seat(x.player_id)) })),
+  };
+}
+
+/** The table's code and when its game started, from the `from` the table wrote. */
+export const tableOf = (from) => { const [code, at] = from.split('-'); return { code, at: Number(at) }; };
+
 /** The room code for this game: the same on every device. `attempt` moves on when another game holds the code. */
 export function tableRoomCode(from, attempt = 0) {
   let x = 2166136261;

@@ -158,6 +158,11 @@ export function connectRoom({ transport, store, meId, onChange, onError = () => 
       for (const p of seating(room)) await transport.patch('players/' + p.id, { seal: null, open: null, done: false });
       await transport.patch('meta', { phase: 'books', order: null, round: (meta(room).round || 1) + 1 });
     },
+    /** After the results: the same Spellbooks again, for another rules package. */
+    async sameBooks() {
+      for (const p of seating(room)) await transport.patch('players/' + p.id, { seal: null, open: null, done: true });
+      await transport.patch('meta', { phase: 'books', order: null, round: (meta(room).round || 1) + 1 });
+    },
     reveal: () => transport.patch('meta', { phase: 'reveal' }),
     async rematch() {
       for (const p of seating(room)) await transport.patch('players/' + p.id, { seal: null, open: null, done: false, spells: null });

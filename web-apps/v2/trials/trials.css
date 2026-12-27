@@ -96,7 +96,7 @@
 .tr-stepper button[disabled] { opacity: 0.35; }
 .tr-trial-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--ax-sp-2); flex-wrap: wrap; padding-top: var(--ax-sp-2); border-top: 1px solid var(--ax-line); }
 .tr-trial-foot output { margin-left: var(--ax-sp-2); font-family: var(--ax-font-display); font-weight: 700; font-size: 1.375rem; }
-.tr-trial-foot .ax-btn[aria-pressed='true'] { background: var(--ax-gold); border-color: var(--ax-gold); color: var(--ax-on-accent); }
+.tr-pick .ax-btn[aria-pressed='true'], .tr-trial-foot .ax-btn[aria-pressed='true'] { background: var(--ax-gold); border-color: var(--ax-gold); color: var(--ax-on-accent); }
 .tr-outlook { font-size: var(--ax-fs-small); line-height: 1.3; color: var(--ax-text-soft); }
 .tr-outlook[data-tone='ok'] { color: var(--ax-ok); font-weight: 600; } .tr-outlook[data-tone='ok']::before { content: '✓ '; }
 .tr-outlook[data-tone='risk'] { color: var(--ax-gold); font-weight: 600; } .tr-outlook[data-tone='risk']::before { content: '⚠ '; }

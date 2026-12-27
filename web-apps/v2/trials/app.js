@@ -5,17 +5,18 @@ import { h, clear, put, store, RULES } from '../assets/js/ui.js';
 import { deckProfile } from '../data/current.js';
 import { TRIALS_STRINGS } from './strings.en.js';
 import { makeT } from './describe.js';
-import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, isOffered, playableCounts, optionValues } from './rulesets/index.js';
-import { newSession, reduce, tableStates } from './state.js';
+import { DEFAULT_RULESET_ID, loadRuleset, findRuleset, isOffered, playableCounts, optionValues, rulesetStamp } from './rulesets/index.js';
+import { newSession, reduce, tableStates, resolveSession } from './state.js';
+import { isActive } from './engine/legality.js';
 import { render as renderViews } from './views.js';
-import { fromHash, tableSession, tableRoom, tableRoomCode } from './from-table.js';
+import { fromHash, tableSession, tableRoom, tableRoomCode, sameBooks, tableRun, tableOf } from './from-table.js';
 
 const T = makeT(TRIALS_STRINGS);
 const main = document.getElementById('main');
 const query = new URLSearchParams(location.search);
 
 // ── What this phone remembers ───────────────────────────────────────────────────────
-const KEY = { session: 'trials:session', table: 'trials:table', pack: 'trials:pack', me: 'trials:me', room: 'trials:room' };
+const KEY = { session: 'trials:session', table: 'trials:table', record: 'trials:record', pack: 'trials:pack', me: 'trials:me', room: 'trials:room' };
 // Who this phone is in a room, and its sealed allocation. With ?net=local (several tabs of
 // one browser standing in for several phones) each TAB must be its own wizard, so that
 // identity lives in the tab; otherwise it lives on the phone and survives a restart.
@@ -71,6 +72,8 @@ function context() {
     trialName: (id) => (ruleset && ruleset.ui.trials[id] ? ruleset.ui.trials[id].name : id),
     playerName: (id) => (session.players.find((p) => p.id === id) || { name: '?' }).name,
     fromTable: !!table,
+    record: table && ruleset && sameBooks(table, session) ? { players: table.players, link: '../table/index.html#' + tableOf(table.from).code, guess: record.guess[ruleset.id], fair: record.fair[runId()], state: ui.logged } : null,
+    guess, fair, retryLog: () => { record.sent = {}; logRun(); }, tableAgain,
     act, set, choosePack, netCreate, netJoin, netLeave, netTable, onePhone,
   };
 }
@@ -102,9 +105,10 @@ function act(action, uiPatch = {}) {
   Object.assign(ui, uiPatch);
   if (session.mode !== 'net') {
     session = next;
-    if (action.type === 'reveal') ui.revealed = 0;
+    if (action.type === 'reveal') { ui.revealed = 0; if (table) session.run = 'p' + Date.now().toString(36); }
     if (ui.mode !== 'net') store.set(sessionKey(), session);
-    return paint();
+    paint();
+    return logRun();
   }
   const api = net.api; const me = net.me;
   const sent = {
@@ -142,13 +146,14 @@ async function openRoom(code) {
     onChange: (s, room) => {
       net.room = room;
       if (!s.players.some((p) => p.id === net.me)) return; // not seated (yet)
-      if (last !== 'results' && s.phase === 'results') ui.revealed = 0;
+      if (last !== 'results' && s.phase === 'results') { ui.revealed = 0; ui.logged = null; }
       last = s.phase;
       if (ui.error === 'offline') ui.error = null;
       session = s; ui.busy = false; paint();
       // Every phone checks every seal for itself.
       if (s.phase === 'results' && !ui.seals) net.api.verify().then((seals) => { ui.seals = seals; paint(); });
       if (s.phase !== 'results') ui.seals = null;
+      logRun();
     } });
   return net.api;
 }
@@ -177,6 +182,53 @@ async function netJoin(code, name, rejoin = false) {
     seat.set(KEY.room, code); api.start();
   } catch (error) { if (rejoin) { seat.set(KEY.room, null); ui.busy = false; paint(); } else fail(error); }
 }
+// ── Back to the card table's playtest log ───────────────────────────────────────────
+// What this device guessed and thought, and which plays it has already sent. `guess` goes by
+// package, the rest by play.
+let record = seat.get(KEY.record, null);
+if (!record || !table || record.from !== table.from) record = { from: table && table.from, guess: {}, fair: {}, sent: {} };
+record.sent = Object.fromEntries(Object.entries(record.sent).filter(([, v]) => v !== 'sending')); // cut off by a reload: send again
+const keepRecord = () => { if (table) seat.set(KEY.record, record); };
+function runId() { return session.mode === 'net' ? 'n' + net.code + (session.net ? session.net.round : 1) : session.run || 'p'; }
+let line = Promise.resolve(); // one message at a time
+/** Add a line to the table's room, if that game is still the one on the table. */
+async function tellTable(data) {
+  const { code, at } = tableOf(table.from);
+  const p = Math.max(0, table.players.findIndex((x) => x.id === table.me));
+  const { openRoom: openTable } = await import('../table/net.js');
+  let moves = null; let arrived;
+  const ready = new Promise((done, failed) => { arrived = done; setTimeout(() => failed(new Error('timeout')), 12000); });
+  const room = await openTable(code, { onMoves(list) { moves = list; arrived(); }, onOnline() {} });
+  try {
+    await ready;
+    return await room.push({ t: 'trials', p, g: at, at: Date.now(), ...data }, () => { const start = moves.filter((m) => m.t === 'start').at(-1); return !!start && start.at === at; });
+  } finally { room.close(); }
+}
+/** Send this play's result once. Every device sends its own guess along. */
+function logRun() {
+  if (LOCAL_NET || !table || session.phase !== 'results' || !session.rulesetId || !sameBooks(table, session)) return;
+  const id = runId();
+  if (record.sent[id]) { if (!ui.logged) { ui.logged = record.sent[id]; paint(); } return; }
+  record.sent[id] = 'sending'; // not kept until it has worked
+  ui.logged = 'sending'; paint();
+  const { ruleset, config, n, trialName } = context();
+  const run = tableRun(table, resolveSession(session, ruleset), { pack: rulesetStamp(ruleset), trials: config.trials.filter((tr) => isActive(tr, n)).map((tr) => ({ id: tr.id, name: trialName(tr.id) })) });
+  say({ id, run, guess: record.guess[ruleset.id], fair: record.fair[id] }, id);
+}
+function say(data, id) {
+  line = line.then(() => tellTable(data)).then((ok) => { record.sent[id] = ui.logged = ok ? 'sent' : 'closed'; keepRecord(); }, () => { delete record.sent[id]; ui.logged = 'failed'; }).then(paint);
+}
+function guess(seatNo) { record.guess[session.rulesetId] = seatNo; keepRecord(); paint(); }
+function fair(value) { const id = runId(); record.fair[id] = value; keepRecord(); ui.logged = 'sending'; paint(); say({ id, fair: value }, id); }
+/** The same Spellbooks again, to try another rules package. */
+function tableAgain() {
+  Object.assign(ui, { revealed: 0, display: false, bookFor: null, logged: null, error: null });
+  if (session.mode === 'net') return net.api.sameBooks().catch(fail);
+  session = tableSession(table, startingPack());
+  store.set(sessionKey(), session);
+  paint();
+}
+
 /** From the card table, a phone each: everyone's link leads to the same room, and whoever arrives first fills it. */
 async function netTable() {
   set({ busy: true, error: null });
@@ -215,5 +267,5 @@ function netLeave() {
 paint();
 // A refresh in the middle of a networked game puts this phone back in its seat.
 const lastRoom = seat.get(KEY.room, null);
-if (table) { if (table.me) netTable(); }
+if (table) { if (table.me) netTable(); else logRun(); }
 else if (lastRoom && net.me && (!query.get('room') || query.get('room').toUpperCase() === lastRoom)) { ui.mode = 'net'; netJoin(lastRoom, '', true); }

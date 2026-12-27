@@ -86,3 +86,14 @@ left in hand, and how often a School's power was used. `history()` in `table/gam
 from the moves, so games already played have it too and no version number changed. After a
 game there are up to six optional questions (fun, hard choices, length, what the expansion did,
 best moment, anything confusing); other players' answers stay hidden until you give yours.
+
+## Four more things in the log (2026-12-27)
+
+Sam asked for all four suggestions after the three-seat solo game: the cards in each final
+spell, a turn-by-turn record, unused counters and hand size for each turn, and Ascension Trials
+results. The first three are read back from the moves, so finished games have them too. The
+Trials companion, when opened from a finished table, asks for an optional guess at the winner
+before power is placed and whether the result felt fair afterwards, then sends both back with
+the result (a `trials` move, which the table accepts only for the game it came from, with
+unchanged Spellbooks). "Same Spellbooks, another package" replays the Trials so that packages can
+be compared on one game; each play gets its own entry.

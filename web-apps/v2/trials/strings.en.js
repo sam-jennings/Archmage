@@ -106,6 +106,10 @@ export const TRIALS_STRINGS = {
     failed: 'Your Spellbooks are here, but the shared room did not open.',
     retry: 'Try again',
     onePhone: 'Pass one phone round instead',
+    guess: 'Who do you think will win?', guessNote: 'Optional. Your guess goes into the playtest log with the result, and shows whether the winner is easy to spot.',
+    guessed: 'You guessed {name}.', fair: 'Did the result feel fair?', fairly: { yes: 'Yes', partly: 'Partly', no: 'No' },
+    log: { sending: 'Adding this to your card table’s playtest log…', sent: 'This is in your card table’s playtest log.', closed: 'Your card table has moved on to another game, so this isn’t in its log.', failed: 'This didn’t reach your card table’s log. Check your connection and try again.' },
+    back: 'Back to the card table', again: 'Same Spellbooks, another package',
   },
   book: {
     heading: 'Spellbooks',

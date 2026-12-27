@@ -22,7 +22,8 @@ let loaded = false;
 let online = false;
 let busy = false;
 let error = null;
-let detail = false; // after the game: the round-by-round part is open
+let detail = false; // after the game: the round-by-round part is open…
+let turnsOpen = false; // …and the turn-by-turn part
 let draft = null; // answers being filled in, kept if the dialog is closed
 let lookBack = false; // after the game: look at the table instead of the scores
 const none = () => ({ hand: [], pile: null, spell: null, part: [], tithe: null, moved: [], share: null, peek: null });
@@ -99,8 +100,10 @@ async function lay(move, list, size) {
   act({ ...move, pick: pickOf(r) });
 }
 
-function logLine(e) {
-  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), seals: e.seals && e.seals.map((k) => S.seals.list[k].seal).join(', '), form: e.form && S.duels.forms[e.form].name, other: e.q != null && (isYou(e.q) ? S.youObject : who(e.q)), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
+/** One line of the log. `name` says how to call each seat; the copied log uses names, never "you". */
+function logLine(e, name = null) {
+  const call = name || who;
+  const v = { ...e, who: call(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), seals: e.seals && e.seals.map((k) => S.seals.list[k].seal).join(', '), form: e.form && S.duels.forms[e.form].name, other: e.q != null && (!name && isYou(e.q) ? S.youObject : call(e.q)), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
   const list = (made) => made.map((x) => (x.kind ? RULES.spells[x.kind].name + ' (' + x.size + ')' : S.notSpellLog)).join(', ');
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
@@ -117,7 +120,7 @@ function latest(log) {
   if (!last || !['turn', 'rift'].includes(last.k)) return last ? logLine(last) : '';
   const before = log.slice(0, -1);
   const from = before.findLastIndex((e) => marks.includes(e.k));
-  return before.slice(from + 1).map(logLine).join('. ') || logLine(last);
+  return before.slice(from + 1).map((e) => logLine(e)).join('. ') || logLine(last);
 }
 function showLog() {
   const lines = game.table.log.slice().reverse();
@@ -749,6 +752,44 @@ function pathRows(s, x, p) {
     [D.hand, x.hand],
   ].filter(Boolean);
 }
+/** Rows with one number for each of this player's turns: "3, 4; Drought 5". */
+function turnRows(H, p) {
+  const D = S.detail;
+  const mine = H.turns.filter((x) => x.p === p && !x.rift);
+  const line = (key) => {
+    const of = (dry) => mine.filter((x) => x.dry === dry && x[key] != null).map((x) => x[key]).join(', ');
+    return [of(false), of(true) && S.drought + ' ' + of(true)].filter(Boolean).join('; ') || S.over.none;
+  };
+  return [[D.hands, line('hand')], [D.spareCast, line('spareCast')], [D.spareLearn, line('spareLearn')]];
+}
+/** One turn in a line: "Drew from the Source; cast Conjuration (5) and drew 2". */
+function turnLine(x, name) {
+  const text = x.entries.map((e) => logLine(e, (p) => (p === x.p && !x.rift ? '' : name(p))).trim().replace(/^The /, 'the ')).join('; ') || S.detail.nothing;
+  return text[0].toUpperCase() + text.slice(1) + (!x.rift && x.to !== x.from ? fill(S.detail.moved, x) : '');
+}
+const turnHead = (x, name) => fill(x.rift ? S.detail.riftOf : S.detail.turnOf, { n: x.round, name: name(x.p) }) + (x.dry ? ', ' + S.drought : '');
+/** A spell's cards in words: "Void 2, 5, 9, Wild", or "Void 5, Flux 6". */
+function cardWords(ids) {
+  let last = null;
+  return ids.map((id) => {
+    const c = card(id);
+    if (c.e === 'wild') return nameOf(id);
+    const same = c.e === last; last = c.e;
+    return same ? String(c.v) : nameOf(id);
+  }).join(', ');
+}
+/** Each play of the Trials with this game's Spellbooks, as [heading, lines]. */
+function trialsRuns(name) {
+  const T = S.trials;
+  const say = (all, f) => Object.entries(all).map(([p, v]) => (solo() ? '' : name(Number(p)) + ': ') + f(v)).join('; ');
+  return game.trials.filter((x) => x.run).map(({ run, guess, fair }) => [run.pack, [
+    [T.result, run.pts.map((n, p) => ({ n, p })).sort((a, b) => run.win.includes(b.p) - run.win.includes(a.p) || b.n - a.n).map(({ n, p }) => name(p) + ' ' + n).join(', ')],
+    [run.win.length > 1 ? T.shared : T.won, run.win.map(name).join(S.and)],
+    ...run.pts.map((_, p) => [fill(T.took, { name: name(p) }), run.trials.filter((x) => x.win.includes(p)).map((x) => x.name + (x.win.length > 1 ? T.sharedOne : '')).join(', ') || S.over.none]),
+    Object.keys(guess).length ? [T.guess, say(guess, name)] : null,
+    Object.keys(fair).length ? [T.fair, say(fair, (v) => T.fairly[v])] : null,
+  ].filter(Boolean)]);
+}
 const inDrought = (H, i) => H.droughtRound != null && i + 1 > H.droughtRound;
 /** One player's score after every round: "0, 5, 11; Drought 24, 76". */
 function scoreLine(H, p) {
@@ -790,9 +831,11 @@ function resultText(s) {
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds, H.droughtAt ? S.detail.droughtAt + ': ' + fill(O.minutes, { n: H.droughtAt }) : null, S.detail.leads + ': ' + H.leads,
     r.emptiedBy != null ? O.emptied + ': ' + emptier(r, (p) => names[p]) : null,
     ...duelRows(s).map(([k, v]) => k + ': ' + v),
-    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards, S.detail.scores + ': ' + scoreLine(H, i), ...pathRows(s, H.players[i], i).map(([k, v]) => k + ': ' + String(v).replace(/\u00a0/g, ' '))]),
+    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts + ' (' + cardWords(x.cards) + ')'), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards, S.detail.scores + ': ' + scoreLine(H, i), ...[...pathRows(s, H.players[i], i), ...turnRows(H, i)].map(([k, v]) => k + ': ' + String(v).replace(/\u00a0/g, ' '))]),
+    ...trialsRuns((p) => names[p]).flatMap(([pack, rows]) => ['', S.trials.heading + ', ' + pack, ...rows.map(([k, v]) => '- ' + k + ': ' + v)]),
     ...(answers.length ? ['', S.survey.heading, ...answers.map((x) => '- ' + (solo() ? '' : names[x.p] + ', ') + S.survey[x.q].short + ': ' + x.text)] : []),
     ...(game.notes.length ? ['', S.notes.heading, ...game.notes.map((x) => '- ' + names[x.p] + ', ' + noteWhen(x) + ': ' + x.text.replace(/\s*\n\s*/g, ' '))] : []),
+    '', S.detail.turnsTitle, ...H.turns.map((x) => '- ' + turnHead(x, (p) => names[p]) + ': ' + turnLine(x, (p) => names[p])),
   ].filter((x) => x != null).join('\n');
 }
 /** The Trials companion, opened with this game's players and Spellbooks. Cards go by their printed numbers, so none appears twice. */
@@ -813,9 +856,14 @@ function detailPart(s) {
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, D.round), s.players.map((_, p) => h('th', { scope: 'col' }, who(p))))),
         h('tbody', null, H.rounds.map((points, i) => h('tr', { dataset: { dry: inDrought(H, i) ? '' : null } }, h('th', { scope: 'row' }, i + 1, inDrought(H, i) ? h('span', { class: 'ax-note' }, ' ' + S.drought) : null), points.map((n) => h('td', null, n)))))),
       h('dl', null, H.droughtAt ? row(D.droughtAt, fill(S.over.minutes, { n: H.droughtAt })) : null, row(D.leads, H.leads)),
-      s.players.map((_, p) => [h('h3', null, who(p)), h('ul', { class: 'ct-path' }, pathRows(s, H.players[p], p).map(([k, v]) => h('li', null, h('span', null, k), h('span', null, v))))])));
+      s.players.map((_, p) => [h('h3', null, who(p)), h('ul', { class: 'ct-path' }, [...pathRows(s, H.players[p], p), ...turnRows(H, p)].map(([k, v]) => h('li', null, h('span', null, k), h('span', null, v))))])));
   box.addEventListener('toggle', () => { detail = box.open; });
-  return box;
+  const name = (p) => game.seats[p].name;
+  const turns = h('details', { class: 'ax-disc', open: turnsOpen ? true : null },
+    h('summary', null, h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, D.turnsTitle))),
+    h('div', { class: 'ax-disc-body' }, h('ol', { class: 'ct-turns' }, H.turns.map((x) => h('li', null, h('b', null, turnHead(x, name)), h('span', null, turnLine(x, name)))))));
+  turns.addEventListener('toggle', () => { turnsOpen = turns.open; });
+  return h('div', null, box, turns);
 }
 /** What everyone thought. Other players' answers show once you've given yours, so they can't sway you. */
 function answers(s) {
@@ -836,11 +884,12 @@ function results(s) {
   return h('div', { class: 'ct-panel ct-over' },
     h('h1', null, w == null ? O.tie : isYou(w) ? O.youWin : fill(O.win, { name: who(w) })),
     h('div', { class: 'ct-scores' }, r.players.map((p, i) => h('section', null, h('h2', null, who(i), ' ', h('b', null, p.total)),
-      h('ul', null, p.spells.length ? p.spells.map((x) => h('li', null, h('span', null, spellName(x, x.size)), h('b', null, x.pts))) : h('li', null, O.none)),
+      h('ul', null, p.spells.length ? p.spells.map((x) => h('li', null, h('span', null, spellName(x, x.size), h('span', { class: 'ax-note ct-cards' }, cardWords(x.cards))), h('b', null, x.pts))) : h('li', null, O.none)),
       h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), extraRows(s, p).map(([k, v]) => row(k, v)))))),
     h('h2', null, O.facts),
     h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null, duelRows(s).map(([k, v]) => row(k, v))),
     detailPart(s),
+    trialsRuns(who).map(([pack, rows]) => [h('h2', null, S.trials.heading), h('p', null, pack), h('ul', { class: 'ct-path' }, rows.map(([k, v]) => h('li', null, h('span', null, k), h('span', null, v))))]),
     h('h2', null, S.survey.heading), answers(s),
     h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
     h('p', { class: 'ax-note' }, solo() ? O.trialsNote : O.trialsNoteShared),
@@ -910,7 +959,7 @@ let seen = 0; // how many moves the page has shown
 /** Connect to the room in `code`. */
 async function enter() {
   if (room) room.close();
-  loaded = false; seen = 0; view = 0; game = { seats: [], notes: [], table: null, undo: null };
+  loaded = false; seen = 0; view = 0; game = { seats: [], notes: [], answers: {}, trials: [], steps: [], table: null, undo: null };
   room = await openRoom(code, {
     onMoves(moves) {
       const old = game.table;
@@ -922,7 +971,7 @@ async function enter() {
       }
       seen = count;
       if (seat() >= 0) store.set('table:last', code);
-      if (old && game.table && old.seed !== game.table.seed) { sel = none(); lookBack = false; detail = false; draft = null; }
+      if (old && game.table && old.seed !== game.table.seed) { sel = none(); lookBack = false; detail = false; turnsOpen = false; draft = null; }
       paint();
     },
     onOnline(yes) { if (online !== yes) { online = yes; if (loaded) paint(); } },

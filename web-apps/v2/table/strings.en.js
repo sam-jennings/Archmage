@@ -240,6 +240,12 @@ export const S = {
     learning: 'Learning', learn: 'Learn', empower: 'Empower', reshape: 'Reshape', unlearn: 'Unlearn', casts: 'Spells cast by type', drawn: 'Cards drawn by spells',
     collected: 'Collected before the Drought', source: 'Source', array: 'Array', school: 'Times using the School’s power', counters: 'Counters', then: ', {n} from round {round}',
     lastTurn: 'Points in the last turn', hand: 'Cards left in hand',
+    hands: 'Hand at the end of each turn', spareCast: 'Counters unused in Casting, each turn', spareLearn: 'Counters unused in Learning, each turn',
+    turnsTitle: 'Turn by turn', turnOf: 'Round {n}, {name}', riftOf: 'Round {n}, Rift', nothing: 'did nothing', moved: ' (score {from} to {to})',
+  },
+  trials: {
+    heading: 'Ascension Trials', result: 'Trials points', won: 'Won by', shared: 'Shared by', took: 'Trials won, {name}', sharedOne: ' (shared)',
+    guess: 'Guessed beforehand', fair: 'Felt fair', fairly: { yes: 'Yes', partly: 'Partly', no: 'No' },
   },
   survey: {
     title: 'A few quick questions', heading: 'What you thought', note: 'Skip any you like. Your answers go into the playtest log.', none: 'A few quick questions, all optional. Your answers go into the playtest log.',
@@ -251,5 +257,5 @@ export const S = {
     best: { say: 'What was the best moment?', short: 'Best moment' },
     confusing: { say: 'Was anything confusing or annoying?', short: 'Confusing or annoying' },
   },
-  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', duelsStarted: 'Duels started', duelsWon: 'Duels won', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', trials: 'Go on to the Ascension Trials', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks come with you.', trialsNoteShared: 'The Ascension Trials are the advanced ending. Your Spellbooks come with you. Each of you opens them from this screen.', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
+  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', duelsStarted: 'Duels started', duelsWon: 'Duels won', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', trials: 'Go on to the Ascension Trials', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log.', trialsNoteShared: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. Each of you opens them from this screen.', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
 };

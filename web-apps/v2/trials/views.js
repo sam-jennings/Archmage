@@ -210,6 +210,25 @@ function energyRow(c, selected, onPick, withWild, wildLeft = 0, wildUsed = 0, on
   return row;
 }
 
+/** Before anything is allocated: who will win? It goes into the card table's log with the result. */
+function guessPanel(c) {
+  const { T, record } = c;
+  return h('section', { class: 'ax-panel ax-stack-sm' }, h('span', { class: 'ax-label' }, T('table.guess')), h('p', { class: 'ax-note' }, T('table.guessNote')),
+    h('div', { class: 'ax-row tr-pick', role: 'group', 'aria-label': T('table.guess') }, record.players.map((p, i) => h('button', { type: 'button', class: 'ax-btn', 'aria-pressed': String(record.guess === i), dataset: { fk: 'guess-' + i }, onclick: () => c.guess(i) }, p.name))));
+}
+/** After the results: did it feel fair, and did it reach the card table's log? */
+function logPanel(c) {
+  const { T, record } = c;
+  return h('section', { class: 'ax-panel ax-stack-sm' },
+    h('span', { class: 'ax-label' }, T('table.fair')),
+    h('div', { class: 'ax-row tr-pick', role: 'group', 'aria-label': T('table.fair') }, ['yes', 'partly', 'no'].map((v) => h('button', { type: 'button', class: 'ax-btn', 'aria-pressed': String(record.fair === v), dataset: { fk: 'fair-' + v }, onclick: () => c.fair(v) }, T('table.fairly.' + v)))),
+    record.guess != null ? h('p', { class: 'ax-note' }, T('table.guessed', { name: record.players[record.guess].name })) : null,
+    h('p', { class: 'ax-note', role: 'status' }, T('table.log.' + (record.state || 'sending'))),
+    h('div', { class: 'ax-row' },
+      record.state === 'failed' ? h('button', { type: 'button', class: 'ax-btn', onclick: c.retryLog }, T('table.retry')) : null,
+      h('a', { class: 'ax-btn ax-btn-primary', href: record.link }, T('table.back')),
+      c.isHost ? h('button', { type: 'button', class: 'ax-btn', onclick: c.tableAgain }, T('table.again')) : null));
+}
 function viewBooks(c) {
   const { T, session, ui } = c;
   const netMode = session.mode === 'net';
@@ -246,6 +265,7 @@ function viewBooks(c) {
     h('p', { class: 'ax-note' }, T(!c.fromTable ? 'book.intro' : netMode ? 'table.introNet' : 'table.intro')),
     netMode ? roomPanel(c) : null,
     packPanel(c, { compact: true }),
+    c.record ? guessPanel(c) : null,
     panels,
     issues.map((i) => h('p', { class: 'tr-error', role: 'alert' }, i.code === 'duplicate-card' ? T('book.issue.duplicate-card', { card: cardName(i.card), who: list([...new Set(i.where.map(who))]) }) : i.code === 'too-many-wilds' ? T('book.issue.too-many-wilds', i) : T('book.issue.spell', { who: c.playerName(i.playerId) }))),
     !c.counts.includes(c.n) && c.ruleset ? h('p', { class: 'tr-error', role: 'alert' }, T('setup.need.count-not-supported', { n: c.n, counts: countsText(c) })) : null,
@@ -480,7 +500,8 @@ function viewResults(c) {
     all ? h('details', { class: 'ax-disc' }, h('summary', null, h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, T('results.allocations')))),
       h('div', { class: 'ax-disc-body ax-stack-sm' }, session.players.map((p) => { const res = result.residue[p.id]; const left = []; for (const [d, v] of Object.entries(result.conservation[p.id])) if (v.residue > 0) left.push(v.residue + ' ' + c.domainName(d)); if (res.wild > 0) left.push(res.wild + ' ' + T('wild'));
         return h('div', null, h('b', null, p.name), powerLine(c, p.id), left.length ? h('p', { class: 'ax-note' }, T('results.unspent', { list: list(left) })) : null); }))) : null,
-    all && isHost ? h('div', { class: 'ax-row' },
+    all && c.record ? logPanel(c) : null,
+    all && isHost && !c.record ? h('div', { class: 'ax-row' },
       h('button', { type: 'button', class: 'ax-btn ax-btn-primary', onclick: () => c.act({ type: 'rematch' }, { revealed: 0, display: false, bookFor: null }) }, T('results.rematch')),
       session.mode === 'net' ? null : h('button', { type: 'button', class: 'ax-btn', onclick: () => c.act({ type: 'new-game' }, { revealed: 0, display: false, bookFor: null }) }, T('results.newGame'))) : null,
     session.mode === 'net' ? h('button', { type: 'button', class: 'ax-btn ax-btn-quiet', onclick: c.netLeave }, T('net.leave')) : null,

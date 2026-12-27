@@ -868,9 +868,27 @@ function cleanAnswers(given) {
     return v && (!options || options.includes(v)) ? [[q, v]] : [];
   }));
 }
+/** The answers to "Did the result feel fair?" after the Trials. */
+export const FAIR = ['yes', 'partly', 'no'];
+/**
+ * What the Trials companion sent back about one play of the Trials: the result, and this seat's
+ * guess and opinion. Every device may send the result; it is the same one, so the last stands.
+ */
+function withTrials(list, m, seats) {
+  const seat = (p) => Number.isInteger(p) && p >= 0 && p < seats;
+  const text = (x) => (typeof x === 'string' ? x.slice(0, 120) : '');
+  if (!text(m.id)) return list;
+  const old = list.find((x) => x.id === m.id) || { id: m.id, run: null, guess: {}, fair: {} };
+  const r = m.run;
+  const run = r && text(r.pack) && Array.isArray(r.pts) && r.pts.length === seats && r.pts.every(Number.isFinite) && Array.isArray(r.win) && r.win.length && r.win.every(seat) && Array.isArray(r.trials)
+    ? { pack: text(r.pack), pts: r.pts, win: r.win, trials: r.trials.slice(0, 12).map((x) => ({ name: text(x?.name), win: Array.isArray(x?.win) ? x.win.filter(seat) : [] })) } : old.run;
+  const next = { id: old.id, run, guess: seat(m.guess) ? { ...old.guess, [m.p]: m.guess } : old.guess, fair: FAIR.includes(m.fair) ? { ...old.fair, [m.p]: m.fair } : old.fair };
+  return list.includes(old) ? list.map((x) => (x === old ? next : x)) : [...list, next];
+}
 /** Replay a room's moves: seats (who sits where), the current table, every step on the way to it, and what Undo would undo. */
 export function replay(moves) {
   const seats = [];
+  let trials = []; // Ascension Trials played with this game's Spellbooks: [{ id, run, guess, fair }]
   let answers = {}; // the questions after the game: { seat: { question: answer } }
   let notes = []; // thoughts typed during this game; Undo leaves them alone
   let stack = [];
@@ -880,7 +898,7 @@ export function replay(moves) {
     if (m.t === 'start') {
       const players = m.v === VERSIONS[2] ? 2 : seats.length;
       if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
-      version = m.v; notes = []; answers = {}; stack = [{ n, s: deal(m, players) }];
+      version = m.v; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }];
       return;
     }
     if (!stack.length) return;
@@ -888,12 +906,13 @@ export function replay(moves) {
     if (m.t === 'note') { if (seats[m.p] && typeof m.text === 'string' && m.text.trim()) notes.push({ n, p: m.p, text: m.text.trim().slice(0, NOTE_MAX), round: top.s.round, phase: top.s.phase }); return; }
     if (m.t === 'unnote') { notes = notes.filter((x) => x.n !== m.n || x.p !== m.p); return; }
     if (m.t === 'answer') { if (seats[m.p] && top.s.phase === 'over') { const { [m.p]: old, ...rest } = answers; const a = cleanAnswers(m.a); answers = Object.keys(a).length ? { ...rest, [m.p]: a } : rest; } return; }
-    if (m.t === 'undo') { if (stack.length > 1 && top.n === m.n) stack.pop(); return; }
+    if (m.t === 'trials') { if (top.s.phase === 'over' && m.g === top.s.startedAt && m.p in top.s.players) trials = withTrials(trials, m, top.s.players.length); return; }
+    if (m.t === 'undo') { if (stack.length > 1 && top.n === m.n) { stack.pop(); trials = []; } return; } // other Spellbooks from here on
     const s = apply(top.s, m, n);
     if (s !== top.s) stack.push({ n, s, p: m.p, t: m.t, at: m.at });
   });
   const top = stack.at(-1) || null;
-  return { seats, notes, answers, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
+  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
 }
 
 /** The numbers worth keeping after a game. */
@@ -904,7 +923,7 @@ export function summary(s) {
     first: s.first, rounds: drought || s.round, droughtRounds: drought ? s.round - drought : 0, emptiedBy: s.stats.emptiedBy, duels: s.stats.duels, seals: s.stats.seals,
     players: s.players.map((p, i) => ({
       seat: i, total: score(s, i), school: p.school, lean: lean(s, i), ritePts: p.ritePts, rites: p.rites, dryTurns: s.stats.dryTurns[i], cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
-      spells: p.book.map((sp) => ({ kind: sp.kind, size: sp.cards.length, pts: spellPoints(sp) })).sort((a, b) => b.pts - a.pts),
+      spells: p.book.map((sp) => ({ kind: sp.kind, size: sp.cards.length, pts: spellPoints(sp), cards: sp.cards })).sort((a, b) => b.pts - a.pts),
       cast: s.stats.spellsCast[i], discards: s.stats.spellDiscards[i],
       duelsStarted: s.stats.duels.filter((x) => x.a === i).length, duelsWon: s.stats.duels.filter((x) => (x.result === 'strike' ? x.a : x.result === 'parry' ? x.d : -1) === i).length,
       chose: s.stats.chose[i], tookMore: s.stats.tookMore[i],
@@ -939,6 +958,16 @@ export function story(steps) {
   }));
   const rounds = [];
   let droughtAt = null;
+  // Turn by turn. `cur` is the turn (or, in The Schism, the Rift) being read.
+  const turns = [];
+  let cur = null;
+  const open = (e, s) => { cur = { p: e.p, round: s.round, rift: e.k === 'rift', dry: s.phase === 'drought', from: score(s, e.p), counters: s.players[e.p].counters, casts: 0, entries: [] }; };
+  const close = (before, s) => {
+    if (!cur) return;
+    const { counters, casts, ...turn } = cur;
+    turns.push(turn.rift ? turn : { ...turn, to: score(s, cur.p), hand: s.players[cur.p].hand.length, spareCast: cur.dry ? null : Math.max(0, counters - casts), spareLearn: Math.max(0, before.players[cur.p].counters - before.used) });
+    cur = null;
+  };
   steps.forEach((step, i) => {
     const { s, p, t, at } = step;
     if (inPlay(s) || s.phase === 'over') rounds[s.round - 1] = s.players.map((_, q) => score(s, q));
@@ -946,6 +975,11 @@ export function story(steps) {
     const before = steps[i - 1].s;
     const fresh = s.log.slice(before.log.length);
     const me = seats[p];
+    for (const e of fresh) {
+      if (['begins', 'turn', 'rift'].includes(e.k)) { close(before, s); open(e, s); } else if (cur) cur.entries.push(e);
+      if (e.k === 'ended' || e.k === 'finish') close(before, s);
+    }
+    if (cur && s.turn === cur.p) cur.casts = Math.max(cur.casts, s.casts.length);
     if (LEARNING.includes(t)) me[t] += 1;
     for (const e of fresh) {
       if (e.k === 'cast') { me.casts[e.kind] = (me.casts[e.kind] || 0) + 1; me.drawn += e.drew; }
@@ -963,7 +997,7 @@ export function story(steps) {
     const best = points.filter((n) => n === Math.max(...points)).length === 1 ? points.indexOf(Math.max(...points)) : null;
     if (best != null && best !== ahead) { if (ahead != null) leads += 1; ahead = best; }
   }
-  return { rounds, droughtRound: end.stats.droughtRound, droughtAt, leads, players: seats };
+  return { rounds, turns, droughtRound: end.stats.droughtRound, droughtAt, leads, players: seats };
 }
 /** Winner's seat, or null for a true tie. Tiebreakers: most spells, then the largest single spell. */
 export function winner(s) {
