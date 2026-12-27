@@ -9,7 +9,11 @@
 import { RULES, groupById, deckSize, enchantmentMax, points, castTier } from '../data/current.js';
 
 /** Raise the number whenever the same moves would give a different table. Phones must agree. */
-export const TABLE_VERSION = '1/' + RULES.id;
+export const TABLE_VERSION = '2/' + RULES.id;
+
+// The Schism v0.1, Tier 1 (expansion/the-schism/). What happens in its Drought is still open, so
+// the `start` move says which version this game tries: 'rift' keeps splitting, 'draw' drops it.
+export const SCHISM = { reveal: 4, droughtReveal: 3, droughtDraw: 2, endings: ['rift', 'draw'] };
 
 const GROUP = groupById('2-4');
 export const DECK = RULES.decks[GROUP.deck];
@@ -98,7 +102,7 @@ export function castEffect(sp) {
 }
 
 // ── The table ───────────────────────────────────────────────────────────────────────
-export function deal({ seed, first, at }, seats = 2) {
+export function deal({ seed, first, at, game = null, ending = null }, seats = 2) {
   const deck = shuffle(fullDeck(), seed);
   const S = RULES.setup;
   const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null }));
@@ -106,14 +110,16 @@ export function deal({ seed, first, at }, seats = 2) {
     seed, first, startedAt: at, endedAt: null,
     phase: 'binding', // 'binding' | 'main' | 'drought' | 'over'
     players, array: deck.splice(0, S.arraySize), source: deck, reserve: [], released: null,
+    expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
+    rift: null, severance: game === 'schism' ? first : null, lead: first,
     turn: first, round: 1, collected: false, casts: [], used: 0, trade: null, lastTurn: false,
-    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0) },
+    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0) },
     fresh: [], log: [],
   };
 }
 export const inPlay = (s) => s.phase === 'main' || s.phase === 'drought';
 /** Where the player is in their turn. */
-export const step = (s) => (!s.collected ? 'collection' : s.phase === 'drought' || s.used ? 'learning' : 'casting');
+export const step = (s) => (s.rift ? 'rift' : !s.collected ? 'collection' : s.phase === 'drought' || s.used ? 'learning' : 'casting');
 /** Counters still free: during Casting those not on a spell, after Recall those not spent. */
 export const countersLeft = (s, p) => s.players[p].counters - (s.turn === p && inPlay(s) ? (step(s) === 'learning' ? s.used : s.casts.length) : 0);
 const clone = ({ log, ...rest }) => ({ ...JSON.parse(JSON.stringify(rest)), log: log.slice() }); // log entries never change
@@ -167,9 +173,11 @@ export function check(s, m) {
   if (!inPlay(s)) return out;
   const me = s.players[m.p];
   if (s.trade && !['discard', 'take', 'cap'].includes(m.t)) out.push({ k: 'tradeOpen', n: s.trade.discard });
-  if (m.t === 'draw' && s.collected) out.push({ k: 'collected' });
+  if (s.rift) { if (m.t === 'sever' && s.rift.tithe && !m.tithe) out.push({ k: 'noTithe' }); return out; }
+  const collected = { k: s.expansion === 'schism' && !drawsInstead(s) ? 'riftOnly' : 'collected' };
+  if (m.t === 'draw' && s.collected) out.push(collected);
   if (m.t === 'take') {
-    if (s.trade) { if (s.trade.discard) out.push({ k: 'discardFirst', n: s.trade.discard }); } else if (s.collected) out.push({ k: 'collected' });
+    if (s.trade) { if (s.trade.discard) out.push({ k: 'discardFirst', n: s.trade.discard }); } else if (s.collected) out.push(collected);
   }
   if (m.t === 'discard' && (!s.trade || m.cards.length > s.trade.discard)) out.push({ k: 'discardExtra' });
   if (m.t === 'cast') {
@@ -204,13 +212,66 @@ function toHand(s, p, pile, n) {
   return got.length;
 }
 function settle(s, p, n) {
-  if (s.phase === 'main' && !s.source.length && !s.trade) {
+  if (s.phase === 'main' && !s.source.length && !s.trade && !s.rift) {
     s.released = shuffle([...s.array.filter(Boolean), ...s.reserve], s.seed + n * 7919);
     s.array = []; s.reserve = []; s.casts = []; s.phase = 'drought'; s.collected = true;
-    s.stats.droughtRound = s.round; s.stats.emptiedBy = p;
-    s.log.push({ p, k: 'drought', n: s.released.length });
+    s.stats.droughtRound = s.round; s.stats.emptiedBy = p; // a seat, or 'rift'
+    s.log.push({ p: s.turn, k: 'drought', n: s.released.length });
   }
   if (s.phase === 'drought' && !s.released.length) s.lastTurn = true;
+}
+
+/** The Schism, in the Drought, when this game draws cards there instead of opening Rifts. */
+export const drawsInstead = (s) => s.expansion === 'schism' && s.phase === 'drought' && s.ending === 'draw';
+/** How many cards one Collection draws. */
+export const drawSize = (s) => Math.min(drawsInstead(s) ? SCHISM.droughtDraw : 1, (s.released || s.source).length);
+
+function startTurn(s, p) {
+  s.turn = p; s.casts = []; s.used = 0;
+  // The Rift stands in for Collection. Drawing in the Drought starts the round after it begins,
+  // because both players already had a share in the round that emptied the Source.
+  s.collected = s.expansion === 'schism' && !(drawsInstead(s) && s.round > s.stats.droughtRound);
+  const me = s.players[p];
+  me.counters += me.soon; me.soon = 0;
+  s.log.push({ p, k: 'turn', round: s.round });
+}
+/** The Schism: the player without the Severance splits a new Rift. */
+function openRound(s) {
+  s.lead = s.severance;
+  if (drawsInstead(s)) { startTurn(s, s.severance); return; }
+  const dry = s.phase === 'drought';
+  const cards = (dry ? s.released : s.source).splice(0, dry ? SCHISM.droughtReveal : SCHISM.reveal);
+  s.turn = 1 - s.severance; s.casts = []; s.used = 0;
+  s.rift = { cards, tithe: !dry && cards.length > 1, shares: null };
+  s.log.push({ p: s.turn, k: 'rift', round: s.round, n: cards.length });
+}
+function riftMove(s, m, n) {
+  const r = s.rift;
+  if (m.t === 'sever') {
+    if (r.shares || !Array.isArray(m.shares) || m.shares.length !== 2) return false;
+    const all = [...(m.tithe ? [m.tithe] : []), ...m.shares.flat()];
+    if (all.length !== r.cards.length || !holdsAll(r.cards, all)) return false;
+    if (m.tithe) s.reserve.unshift(m.tithe);
+    r.cards = m.shares.flat(); r.shares = m.shares.map((x) => x.slice());
+    s.turn = s.severance;
+    s.log.push({ p: m.p, k: m.tithe ? 'severed' : 'severedOnly', card: m.tithe, split: r.shares.map((x) => x.length) });
+    return true;
+  }
+  if (m.t !== 'claim' || !r.shares || !r.shares[m.share]) return false;
+  const other = 1 - m.p;
+  const [mine, theirs] = [r.shares[m.share], r.shares[1 - m.share]];
+  s.players[m.p].hand.push(...mine); s.players[other].hand.push(...theirs);
+  s.fresh = r.cards; s.rift = null;
+  s.stats.chose[m.p] += 1;
+  if (mine.length !== theirs.length) {
+    s.severance = mine.length < theirs.length ? m.p : other;
+    s.stats.tookMore[1 - s.severance] += 1;
+  }
+  s.lead = s.severance;
+  s.log.push({ p: m.p, k: 'claimed', cards: mine }, { p: other, k: 'given', cards: theirs });
+  settle(s, 'rift', n);
+  startTurn(s, s.lead);
+  return true;
 }
 
 /** The table after a move, or the same object if the move cannot be done. `n` is its number. */
@@ -232,18 +293,20 @@ export function apply(before, m, n) {
       s.reserve = s.players.map((p) => p.bound).reverse();
       s.players.forEach((p, i) => s.log.push({ p: i, k: 'bound', card: p.bound }));
       s.phase = 'main';
-      s.log.push({ p: s.first, k: 'begins' });
+      s.log.push({ p: s.first, k: s.expansion === 'schism' ? 'severance' : 'begins' });
+      if (s.expansion === 'schism') openRound(s);
     }
     return s;
   }
   if (!inPlay(s) || s.turn !== m.p) return before;
-  s.fresh = [];
+  if (s.rift) return riftMove(s, m, n) ? s : before;
+  s.fresh = without(s.fresh, me.hand); // the other player's new cards stay marked until they move
   const pile = s.phase === 'drought' ? s.released : s.source;
 
   if (m.t === 'draw') {
     if (!pile.length) return before;
-    toHand(s, m.p, pile, 1); s.collected = true;
-    log(s.phase === 'drought' ? 'drewReleased' : 'drew');
+    const got = toHand(s, m.p, pile, drawSize(s)); s.collected = true;
+    log(s.phase === 'drought' ? 'drewReleased' : 'drew', { n: got });
   } else if (m.t === 'take') {
     const i = s.array.indexOf(m.card);
     if (i < 0) return before;
@@ -283,13 +346,12 @@ export function apply(before, m, n) {
   } else if (m.t === 'end') {
     s.trade = null;
     settle(s, m.p, n);
-    if (s.lastTurn) { s.phase = 'over'; s.endedAt = m.at; log('ended'); return s; }
-    s.turn = (s.turn + 1) % s.players.length;
-    if (s.turn === s.first) s.round += 1;
-    s.collected = false; s.casts = []; s.used = 0;
-    const next = s.players[s.turn];
-    next.counters += next.soon; next.soon = 0;
-    s.log.push({ p: s.turn, k: 'turn', round: s.round });
+    const schism = s.expansion === 'schism';
+    const roundOver = schism ? s.turn !== s.lead : (s.turn + 1) % s.players.length === s.first;
+    // A Rift hands both players the last cards, so both get their Learning phase.
+    if (s.lastTurn && (roundOver || !schism || s.ending === 'draw')) { s.phase = 'over'; s.endedAt = m.at; log('ended'); return s; }
+    if (roundOver) s.round += 1;
+    if (schism && roundOver) openRound(s); else startTurn(s, (s.turn + 1) % s.players.length);
     return s;
   } else return before;
   settle(s, m.p, n);
@@ -324,6 +386,7 @@ export function summary(s) {
       total: bookPoints(p.book), cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
       spells: p.book.map((sp) => ({ kind: sp.kind, size: sp.cards.length, pts: spellPoints(sp) })).sort((a, b) => b.pts - a.pts),
       cast: s.stats.spellsCast[i], discards: s.stats.spellDiscards[i],
+      chose: s.stats.chose[i], tookMore: s.stats.tookMore[i],
     })),
   };
 }
@@ -333,5 +396,5 @@ export function winner(s) {
   rank.sort((a, b) => b.by[0] - a.by[0] || b.by[1] - a.by[1] || b.by[2] - a.by[2]);
   return rank[0].by.every((x, i) => x === rank[1].by[i]) ? null : rank[0].i;
 }
-export const totalCards = (s) => s.players.reduce((n, p) => n + p.hand.length + (s.phase === 'binding' && p.bound ? 1 : 0) + p.book.reduce((k, sp) => k + sp.cards.length, 0), 0) + s.source.length + s.array.filter(Boolean).length + s.reserve.length + (s.released || []).length;
+export const totalCards = (s) => s.players.reduce((n, p) => n + p.hand.length + (s.phase === 'binding' && p.bound ? 1 : 0) + p.book.reduce((k, sp) => k + sp.cards.length, 0), 0) + s.source.length + s.array.filter(Boolean).length + s.reserve.length + (s.released || []).length + (s.rift ? s.rift.cards.length : 0);
 export const DECK_SIZE = deckSize(DECK);

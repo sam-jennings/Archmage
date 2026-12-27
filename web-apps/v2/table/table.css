@@ -49,6 +49,17 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0 0 0 4px var(--ax-gold-bright); transform: translateY(-5px); }
 :root[data-theme='day'] .ct-card[data-fresh]::after { background: #f6c94a; }
 
+/* Hints: a gold line under cards that fit, and a brighter edge where the next tap goes */
+.ct-card[data-fits]::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 5px; background: var(--ax-gold-bright); }
+:root[data-theme='day'] .ct-card[data-fits]::before { background: #f6c94a; }
+.ct-shared[data-go] { border: 2px solid var(--ax-gold-bright); padding: 9px 4px; }
+.ct-shared[data-array] .ct-array .ct-card { outline: 2px solid var(--ax-gold-bright); outline-offset: 1px; }
+.ct-page:has(> .ct-how) { grid-template-rows: auto auto 1fr auto; }
+.ct-how { padding: var(--ax-sp-3); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); display: grid; gap: var(--ax-sp-2); }
+.ct-how h2 { font-size: 1.0625rem; }
+.ct-how ul, .ct-help ul { margin: 0; padding-left: 1.1em; }
+.ct-guide { display: grid; gap: 6px; padding-bottom: var(--ax-sp-3); border-bottom: 1px solid var(--ax-line); }
+
 /* Shared row */
 .ct-shared { --gap: 6px; --w: calc((100cqw - 6 * var(--gap) - 10px) / 7); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--gap); padding: 10px 5px; margin: 0; border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); }
 .ct-pile, .ct-array { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; }
@@ -62,6 +73,22 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-shared-dry { grid-template-columns: 1fr; justify-items: center; }
 .ct-shared-dry .ct-pile { width: auto; }
 
+/* The Schism: the Rift */
+.ct-rift { --w: 46px; display: grid; gap: 6px; padding: 10px; border: 1px solid var(--ax-gold); border-radius: var(--ax-r-md); background: var(--ax-gold-wash); }
+.ct-shares { display: flex; flex-wrap: wrap; gap: var(--ax-sp-2); }
+.ct-share { display: grid; align-content: start; gap: 6px; padding: 8px; color: inherit; background: var(--ax-surface); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); text-align: left; }
+.ct-share[aria-pressed='true'] { outline: 2px solid var(--ax-gold-bright); background: var(--ax-gold-wash); }
+.ct-share-cards { display: flex; gap: 6px; }
+.ct-badge { padding: 0 8px; border: 1px solid var(--ax-gold); border-radius: 999px; color: var(--ax-gold); }
+
+/* Choosing the game */
+.ct-options { display: grid; gap: var(--ax-sp-2); min-width: 0; margin: 0; padding: 0 0 var(--ax-sp-2); border: 0; }
+.ct-option { display: flex; gap: var(--ax-sp-3); align-items: flex-start; padding: var(--ax-sp-2) var(--ax-sp-3); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); cursor: pointer; }
+.ct-option:has(:checked) { border-color: var(--ax-gold); background: var(--ax-gold-wash); }
+.ct-option input { flex: none; width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--ax-gold); }
+.ct-option small { display: block; font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
+.ct-help summary { min-height: var(--ax-tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+
 /* Spellbooks: long spells tuck closer together */
 .ct-book { display: flex; flex-wrap: wrap; gap: var(--ax-sp-2) var(--ax-sp-3); align-items: flex-start; }
 .ct-spell { display: block; max-width: 100%; padding: 4px; margin: -4px; border: 0; background: none; border-radius: var(--ax-r-sm); text-align: left; }
@@ -69,8 +96,10 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-fan { position: relative; display: flex; width: max-content; }
 .ct-fan .ct-card + .ct-card { margin-left: calc(var(--w) * -0.48); }
 .ct-fan[data-long] .ct-card + .ct-card { margin-left: calc(var(--w) * -0.6); }
-.ct-spell-name { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--ax-sp-2); width: 0; min-width: 100%; margin-top: 5px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-text-soft); }
-.ct-spell-name b { color: var(--ax-gold); white-space: nowrap; }
+.ct-spell-does { display: flex; flex-wrap: wrap; gap: 0 var(--ax-sp-2); width: 0; min-width: 100%; margin-top: 2px; font-size: 0.875rem; line-height: 1.15; color: var(--ax-text-soft); }
+.ct-spell[data-ready] .ct-spell-does span { color: var(--ax-gold); font-weight: 600; }
+.ct-spell-name { display: block; width: 0; min-width: 100%; margin-top: 5px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-text-soft); }
+.ct-spell-does b { color: var(--ax-gold); white-space: nowrap; }
 .ct-rival { --w: 34px; padding-bottom: 2px; }
 .ct-rival .ct-spell-name { font-size: 0.875rem; }
 
@@ -97,9 +126,10 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-dialog { width: min(32rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; padding: var(--ax-sp-4); color: var(--ax-text); background: var(--ax-surface); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-lg); box-shadow: var(--ax-elev-2); --w: 46px; }
 .ct-dialog[open] { display: grid; gap: var(--ax-sp-3); }
 .ct-dialog::backdrop { background: rgba(5, 3, 12, 0.7); }
-.ct-dialog h2 { font-size: 1.25rem; }
+.ct-dialog h2 { font-size: 1.25rem; outline: none; }
+.ct-dialog > .ax-btn:last-child { position: sticky; bottom: 0; }
 .ct-dialog h3 { font-size: 1rem; }
-.ct-log { max-height: 55dvh; overflow: auto; list-style: none; padding: 0; font-size: var(--ax-fs-small); }
+.ct-log { max-height: none; list-style: none; padding: 0; font-size: var(--ax-fs-small); }
 .ct-log li[data-k='turn'], .ct-log li[data-k='drought'] { color: var(--ax-gold); }
 .ct-pickspell { padding: var(--ax-sp-2); border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); background: none; text-align: left; overflow: hidden; }
 .ct-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ax-sp-2); }
@@ -113,6 +143,11 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-over dl { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ax-sp-3); font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
 .ct-over dd { text-align: right; color: var(--ax-text); }
 
+/* On a phone the site menu gives its space to the table, and can't be tapped by accident. */
+@media (max-width: 719px) {
+  .ct-playing .ax-top { display: none; }
+  .ct-playing .ct-page { min-height: 100dvh; padding-top: calc(var(--ax-sp-2) + env(safe-area-inset-top)); }
+}
 @media (min-width: 720px) {
   .ct-page { max-width: 60rem; padding: var(--ax-sp-3) var(--ax-sp-5) 0; }
   .ct-table { --w: 60px; }

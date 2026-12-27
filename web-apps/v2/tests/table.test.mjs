@@ -191,11 +191,87 @@ test('undo takes back exactly the move it names, never the deal', () => {
   assert.deepEqual(replay([...moves, { t: 'undo', n: 4 }, { t: 'undo', n: 4 }]).table, base.table);
 });
 
-test('200 random games finish, never lose a card, and replay the same', () => {
+/** A Schism table with the binding done, so the first Rift is open. */
+function schism(ending, seed = 5, first = 0) {
+  let s = deal({ seed, first, at: T0, game: 'schism', ending });
+  for (const p of [0, 1]) s = apply(s, { t: 'bind', p, card: s.players[p].hand[0] }, p);
+  return s;
+}
+const cut = (s, size) => { const [a, ...rest] = s.rift.cards; return s.rift.tithe ? { t: 'sever', p: s.turn, tithe: a, shares: [rest.slice(0, size), rest.slice(size)] } : { t: 'sever', p: s.turn, tithe: null, shares: [s.rift.cards.slice(0, size), s.rift.cards.slice(size)] }; };
+
+test('The Schism: one splits, the other chooses, and fewer cards takes the Severance and plays first', () => {
+  let s = schism('rift');
+  assert.deepEqual([s.rift.cards.length, s.rift.tithe, s.severance, s.turn, step(s)], [4, true, 0, 1, 'rift']);
+  assert.deepEqual(check(s, { ...cut(s, 2), tithe: null, shares: [s.rift.cards, []] }).map((x) => x.k), ['noTithe']);
+  assert.equal(apply(s, { ...cut(s, 2), shares: [[], []] }, 3), s, 'every card must be placed');
+  assert.equal(apply(s, { t: 'draw', p: 1 }, 3), s, 'nothing else happens while a Rift is open');
+  const m = cut(s, 2);
+  s = apply(s, m, 3);
+  assert.deepEqual([s.reserve.length, s.reserve[0], s.turn], [3, m.tithe, 0]);
+  assert.equal(apply(s, { t: 'claim', p: 1, share: 0 }, 4), s, 'the splitter does not choose');
+
+  const more = apply(s, { t: 'claim', p: 0, share: 0 }, 4);
+  assert.deepEqual([more.severance, more.turn, more.players[0].hand.length, more.players[1].hand.length, step(more)], [1, 1, 8, 7, 'casting']);
+  const fewer = apply(s, { t: 'claim', p: 0, share: 1 }, 4);
+  assert.deepEqual([fewer.severance, fewer.turn], [0, 0]);
+  assert.deepEqual(no(fewer, { t: 'draw' }), ['riftOnly']);
+
+  s = apply(apply(more, { t: 'end', p: 1 }, 5), { t: 'end', p: 0 }, 6);
+  assert.deepEqual([s.round, s.rift.cards.length, s.turn], [2, 4, 0], 'the player without the Severance splits the next Rift');
+  assert.equal(totalCards(s), DECK_SIZE);
+});
+
+test('The Schism: equal shares leave the Severance; short Rifts; the last card has no Tithe', () => {
+  for (const [left, tithe] of [[3, true], [2, true], [1, false]]) {
+    let s = schism('rift');
+    s.reserve.push(...s.source.splice(0), ...s.rift.cards.splice(left));
+    if (left === 1) s.rift.tithe = false;
+    s = apply(s, cut(s, 1), 3);
+    s = apply(s, { t: 'claim', p: 0, share: 0 }, 4);
+    assert.equal(s.severance, left === 3 ? 0 : 1);
+    assert.deepEqual([s.phase, s.stats.emptiedBy, step(s), s.rift], ['drought', 'rift', 'learning', null], 'the Rift finishes, then the Drought begins');
+    assert.equal(totalCards(s), DECK_SIZE);
+  }
+  let s = schism('rift');
+  s.reserve.push(...s.source.splice(1)); // the next Rift finds a single card
+  s = apply(apply(s, cut(s, 1), 3), { t: 'claim', p: 0, share: 0 }, 4);
+  s = apply(apply(s, { t: 'end', p: s.turn }, 5), { t: 'end', p: 1 - s.turn }, 6);
+  assert.deepEqual([s.rift.cards.length, s.rift.tithe], [1, false]);
+});
+
+test('The Schism Drought, both versions', () => {
+  const dry = (ending, pool) => {
+    let s = schism(ending);
+    s.players[0].hand.push(...s.source.splice(0));
+    s = apply(apply(s, cut(s, 2), 3), { t: 'claim', p: 0, share: 1 }, 4); // seat 0 keeps the Severance
+    s.players[0].hand.push(...s.released.splice(pool));
+    assert.deepEqual(no(s, { t: 'end' }), [], 'both already had a share this round');
+    return apply(apply(s, { t: 'end', p: 0 }, 5), { t: 'end', p: 1 }, 6);
+  };
+  let s = dry('rift', 3);
+  assert.deepEqual([s.rift.cards.length, s.rift.tithe], [3, false]);
+  s = apply(apply(s, cut(s, 3), 7), { t: 'claim', p: 0, share: 0 }, 8);
+  assert.deepEqual([s.turn, s.lastTurn], [1, true]);
+  s = apply(s, { t: 'end', p: 1 }, 9);
+  assert.deepEqual([s.phase, s.turn], ['drought', 0], 'the last Rift still gives both players a turn');
+  assert.equal(apply(s, { t: 'end', p: 0 }, 10).phase, 'over');
+
+  s = dry('draw', 3);
+  assert.deepEqual([s.rift, s.turn, s.collected, step(s)], [null, 0, false, 'collection']);
+  const had = s.players[0].hand.length;
+  s = apply(s, { t: 'draw', p: 0 }, 7);
+  assert.deepEqual([s.players[0].hand.length - had, s.released.length], [2, 1]);
+  assert.deepEqual(no(s, { t: 'draw' }), ['collected']);
+  s = apply(apply(s, { t: 'end', p: 0 }, 8), { t: 'draw', p: 1 }, 9);
+  assert.equal(apply(s, { t: 'end', p: 1 }, 10).phase, 'over', 'whoever draws the last card finishes, then it ends');
+});
+
+for (const [name, extra] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }]]) test('200 random games finish, never lose a card, and replay the same: ' + name, () => {
   let x = 42;
   const rnd = (n) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return (x >> 8) % n; };
   for (let g = 0; g < 200; g++) {
     const moves = opening(g + 1);
+    Object.assign(moves.at(-1), extra);
     let s = replay(moves).table;
     const play = (m) => { const n = moves.length; const next = apply(s, m, n); if (next === s) return false; moves.push(m); s = next; assert.equal(totalCards(s), DECK_SIZE); return true; };
     for (const p of [0, 1]) play({ t: 'bind', p, card: s.players[p].hand[rnd(7)] });
@@ -203,6 +279,11 @@ test('200 random games finish, never lose a card, and replay the same', () => {
       const p = s.turn;
       const hand = () => s.players[p].hand;
       const legal = (m) => !check(s, { p, ...m }).length && play({ p, ...m });
+      if (s.rift) {
+        assert.ok(s.rift.shares ? play({ t: 'claim', p, share: rnd(2) }) : play(cut(s, rnd(s.rift.cards.length))));
+        if (!rnd(9)) { moves.push({ t: 'undo', n: replay(moves).undo.n }); s = replay(moves).table; }
+        continue;
+      }
       if (rnd(3) || s.phase === 'drought') legal({ t: 'draw' }); else legal({ t: 'take', card: s.array[rnd(5)] });
       for (const sp of s.players[p].book.slice()) if (legal({ t: 'cast', spell: sp.id }) && s.trade) { legal({ t: 'discard', cards: hand().slice(0, s.trade.discard) }); legal({ t: 'take', card: s.array[rnd(5)] }); }
       for (const sp of s.players[p].book.slice()) for (const c of hand().slice()) legal({ t: 'empower', spell: sp.id, cards: [c] });
@@ -210,7 +291,7 @@ test('200 random games finish, never lose a card, and replay the same', () => {
       out: for (let i = 0; i < h.length; i++) for (let j = 0; j < i; j++) for (let k = 0; k < j; k++) if (readings([h[i], h[j], h[k]]).length && legal({ t: 'learn', cards: [h[i], h[j], h[k]] })) break out;
       if (!rnd(6) && s.players[p].book.length) legal({ t: 'unlearn', spell: s.players[p].book[0].id, cards: [s.players[p].book[0].cards[0]] });
       const undoable = !rnd(9) && replay(moves).undo;
-      if (undoable) { moves.push({ t: 'undo', n: undoable.n }); s = replay(moves).table; if (!inPlay(s) || s.turn !== p) continue; if (!s.collected) legal({ t: 'draw' }); }
+      if (undoable) { moves.push({ t: 'undo', n: undoable.n }); s = replay(moves).table; if (!inPlay(s) || s.turn !== p || s.rift) continue; if (!s.collected) legal({ t: 'draw' }); }
       assert.ok(play({ p, t: 'end', at: T0 + 1000 * guard }));
     }
     assert.equal(s.phase, 'over', 'game ' + g + ' ended');

@@ -1,9 +1,9 @@
 // SHARED CARD TABLE — the page. Draws the table that game.js replays, and turns taps into moves.
 // Nothing here decides a rule: game.js says what a move does and what the rules object to.
 import '../assets/js/app.js';
-import { h, put, clear, store, symbolUrl, cardName, url, playUrl, t, RULES, SITE } from '../assets/js/ui.js';
+import { h, put, clear, store, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { TABLE_VERSION, DECK, card, readings, castEffect, spellPoints, bookPoints, countersLeft, step, inPlay, check, apply, replay, summary, winner } from './game.js';
+import { TABLE_VERSION, DECK, card, readings, castEffect, spellPoints, bookPoints, countersLeft, step, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
@@ -22,8 +22,9 @@ let online = false;
 let busy = false;
 let error = null;
 let lookBack = false; // after the game: look at the table instead of the scores
-let sel = { hand: [], pile: null, spell: null, part: [] };
-const none = () => ({ hand: [], pile: null, spell: null, part: [] });
+const none = () => ({ hand: [], pile: null, spell: null, part: [], tithe: null, moved: [], share: null });
+let sel = none();
+let setup = store.get('table:setup', { game: null, ending: SCHISM.endings[0] });
 const seat = () => game.seats.findIndex((x) => x.id === me);
 const who = (p) => (p === seat() ? S.you : (game.seats[p] || { name: '?' }).name);
 
@@ -52,7 +53,7 @@ async function undo() {
 // ── Dialogs ─────────────────────────────────────────────────────────────────────────
 function dialog(title, body, className = '') {
   const box = h('dialog', { class: 'ct-dialog ' + className, 'aria-label': title });
-  put(box, h('h2', null, title), body);
+  put(box, h('h2', { tabindex: -1, autofocus: true }, title), body); // focus the title, so a long dialog opens at its top
   box.addEventListener('close', () => box.remove());
   box.addEventListener('click', (e) => { if (e.target === box) box.close(''); });
   document.body.append(box);
@@ -82,7 +83,7 @@ async function lay(move, list, size) {
 }
 
 function logLine(e) {
-  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), cards: e.cards && e.cards.map(nameOf).join(', ') };
+  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
   const list = (made) => made.map((x) => (x.kind ? RULES.spells[x.kind].name + ' (' + x.size + ')' : S.notSpellLog)).join(', ');
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
@@ -95,26 +96,48 @@ function logLine(e) {
 /** The latest move; or, when a turn has just begun, everything the other player did in theirs. */
 function latest(log) {
   const last = log.at(-1);
-  if (!last || last.k !== 'turn') return last ? logLine(last) : '';
+  const marks = ['turn', 'begins', 'severance', 'rift'];
+  if (!last || !['turn', 'rift'].includes(last.k)) return last ? logLine(last) : '';
   const before = log.slice(0, -1);
-  const from = before.findLastIndex((e) => e.k === 'turn' || e.k === 'begins');
+  const from = before.findLastIndex((e) => marks.includes(e.k));
   return before.slice(from + 1).map(logLine).join('. ') || logLine(last);
 }
 function showLog() {
   const lines = game.table.log.slice().reverse();
   const box = dialog(S.logTitle, [lines.length ? h('ol', { class: 'ct-log' }, lines.map((e) => h('li', { dataset: { k: e.k } }, logLine(e)))) : h('p', null, S.logEmpty), btn(S.close, () => box.close(''))]);
 }
+/** What a spell does, in a few words: "Draw 1", "Trade 2 for 1", "+1 counter". */
+function effectOf(sp, words = S.effectShort) {
+  if (!sp.kind) return '';
+  if (sp.kind === 'enchantment') return fill(words.always, { n: castTier('enchantment', sp.cards.length).counters });
+  const fx = castEffect(sp);
+  return fill(fx.draw && fx.take ? words.both : fx.draw ? words.draw : words.trade, { n: fx.draw, d: fx.discard });
+}
+function showSpells() {
+  const box = dialog(S.spellsTitle, [
+    RULES.spellOrder.map((k) => {
+      const spell = RULES.spells[k];
+      return h('section', { class: 'ct-guide' }, h('h3', null, spell.name), h('p', null, spell.pattern + '. ', h('span', { class: 'ax-note' }, S.guide[k])),
+        h('span', { class: 'ct-share-cards', 'aria-hidden': 'true' }, spell.example.slice(0, 4).map((c) => face(c.e + '-' + String(c.v).padStart(2, '0')))), effectRows(k, '2-4'));
+    }),
+    h('h3', null, S.points), scoreTable('2-4'), btn(S.close, () => box.close(''), 'primary')]);
+}
+const howList = () => h('ul', null, S.how.map((x) => h('li', null, x)));
 function showMore() {
   const s = game.table;
   const p = seat();
   const cap = (d) => { box.close(''); act({ t: 'cap', d }); };
   const box = dialog(S.more.title, [
+    h('details', { class: 'ct-help' }, h('summary', null, S.howTitle), howList()),
     h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons()),
+    s.expansion ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
     s.phase !== 'over' ? [
       h('h3', null, S.more.counters), h('p', { class: 'ax-note' }, S.more.countersNote),
       h('div', { class: 'ct-stepper' }, btn('−', () => cap(-1), '', { 'aria-label': S.more.less }), h('b', null, s.players[p].counters), btn('+', () => cap(1), '', { 'aria-label': S.more.plus })),
+      s.turn === p && !s.rift && sel.hand.length && !(s.trade && s.trade.discard) ? btn(fill(S.more.discard, { n: sel.hand.length }), () => { box.close(''); act({ t: 'discard', cards: sel.hand }); }) : null,
       btn(S.more.finish, async () => { box.close(''); if (await confirmBox(S.ask.titleSoft, [S.more.finishAsk], S.ask.yes)) act({ t: 'finish' }); }),
     ] : null,
+    h('a', { class: 'ax-btn', href: url('index.html') }, S.more.leave),
     btn(S.close, () => box.close(''), 'primary'),
   ]);
 }
@@ -147,16 +170,17 @@ async function showReshape(startWith) {
 
 // ── Drawing: cards and zones ────────────────────────────────────────────────────────
 /** A card. Covered cards show number + symbol; fully visible ones show number + emblem. Never both. */
-function face(id, { covered, on, fresh, onclick, as, fk } = {}) {
+function face(id, { covered, on, fresh, fits, onclick, as, fk } = {}) {
   const c = card(id);
-  const label = nameOf(id) + (as != null ? ' ' + fill(S.wildAs, { v: as }) : '');
-  return h(onclick ? 'button' : 'span', { type: onclick ? 'button' : null, class: 'ct-card', role: onclick ? null : 'img', 'aria-label': label, 'aria-pressed': onclick ? String(!!on) : null, onclick, dataset: { e: c.e, fresh: fresh ? '' : null, fk: onclick ? fk || id : null } },
+  const label = nameOf(id) + (as != null ? ' ' + fill(S.wildAs, { v: as }) : '') + (fits ? ', ' + S.fits : '');
+  return h(onclick ? 'button' : 'span', { type: onclick ? 'button' : null, class: 'ct-card', role: onclick ? null : 'img', 'aria-label': label, 'aria-pressed': onclick ? String(!!on) : null, onclick, dataset: { e: c.e, fresh: fresh ? '' : null, fits: fits ? '' : null, fk: onclick ? fk || id : null } },
     covered ? null : h('img', { class: 'ct-emblem', src: art(id), alt: '', width: 240, height: 341, decoding: 'async' }),
     h('span', { class: 'ct-corner' }, h('b', null, as != null ? as : c.v), covered ? h('img', { src: symbolUrl(c.e), alt: '', width: 16, height: 16 }) : null));
 }
-const spellView = (sp, extra, brief) => [
+const spellView = (sp, extra, brief, effect) => [
   h('span', { class: 'ct-fan', dataset: { long: sp.cards.length > 10 ? '' : null } }, sp.cards.map((id, i) => face(id, { covered: i < sp.cards.length - 1, as: sp.as[id] })), extra),
-  h('span', { class: 'ct-spell-name' }, h('span', null, sp.kind ? RULES.spells[sp.kind][brief ? 'short' : 'name'] : S.notSpell), h('b', null, t('pts', { n: spellPoints(sp) }))),
+  h('span', { class: 'ct-spell-name' }, sp.kind ? RULES.spells[sp.kind][brief ? 'short' : 'name'] : S.notSpell),
+  h('span', { class: 'ct-spell-does' }, h('b', null, t('pts', { n: spellPoints(sp) })), effect ? h('span', null, effect) : null),
 ];
 const token = (kind) => h('img', { class: 'ct-token', src: url('assets/art/table/counter.webp'), alt: '', width: 96, height: 96, dataset: { kind } });
 const label = (text, ...extra) => h('div', { class: 'ct-label' }, h('span', null, text), extra);
@@ -177,21 +201,55 @@ function pile(key, name, count, top, tappable) {
     : h('div', { class: 'ct-pile', role: 'img', 'aria-label': say }, text);
 }
 function shared(s, mine) {
-  if (s.released) return h('section', { class: 'ct-shared ct-shared-dry', 'aria-label': S.released }, pile('source', S.released, s.released.length, null, mine));
+  const next = mine && !sel.pile && !sel.hand.length && !sel.spell; // show where to tap
+  const collect = next && step(s) === 'collection';
+  const glow = (yes) => ({ go: yes ? '' : null });
+  if (s.released) return h('section', { class: 'ct-shared ct-shared-dry', dataset: glow(collect), 'aria-label': S.released }, pile('source', S.released, s.released.length, null, mine));
   const slot = (id) => (id
     ? face(id, { fk: 'array-' + id, on: sel.pile === id, onclick: mine ? () => { sel = { ...none(), pile: sel.pile === id ? null : id }; paint(); } : null })
     : h('span', { class: 'ct-card ct-none' }));
-  return h('section', { class: 'ct-shared', 'aria-label': S.array },
+  return h('section', { class: 'ct-shared', dataset: { ...glow(collect), array: next && s.trade && !s.trade.discard ? '' : null }, 'aria-label': S.array },
     pile('source', S.source, s.source.length, null, mine),
     h('div', { class: 'ct-array' }, h('span', { class: 'ct-pile-name' }, S.array), h('div', { class: 'ct-array-cards' }, s.array.map(slot))),
     pile('reserve', S.reserve, s.reserve.length, s.reserve[0], false));
 }
+const badge = (s, p) => (s.severance === p ? h('span', { class: 'ct-badge' }, S.severance) : null);
+/** The Schism: the cards on offer. The splitter sets one aside, then moves cards between two shares. */
+function rift(s, p) {
+  const r = s.rift;
+  const mineToDo = s.turn === p;
+  const splitting = !r.shares && mineToDo;
+  const row = (ids, onclick) => h('div', { class: 'ct-share-cards' }, ids.length ? sorted(ids).map((id) => face(id, { fk: 'rift-' + id, onclick: onclick && (() => { onclick(id); paint(); }) })) : h('span', { class: 'ct-card ct-none' }));
+  const wrap = (...body) => h('section', { class: 'ct-rift', 'aria-label': S.rift }, h('div', { class: 'ct-pile-name' }, S.rift), body);
+  if (r.shares) {
+    return wrap(h('div', { class: 'ct-shares' }, r.shares.map((ids, i) => h(mineToDo ? 'button' : 'div', {
+      type: mineToDo ? 'button' : null, class: 'ct-share', 'aria-pressed': mineToDo ? String(sel.share === i) : null, dataset: { fk: 'share-' + i },
+      'aria-label': fill(S.share_, { n: i + 1 }) + ': ' + (ids.map(nameOf).join(', ') || S.noCards),
+      onclick: mineToDo ? () => { sel = { ...none(), share: sel.share === i ? null : i }; paint(); } : null,
+    }, h('span', { class: 'ct-pile-name' }, fill(S.share_, { n: i + 1 })), row(ids)))));
+  }
+  if (!splitting) return wrap(row(r.cards));
+  if (r.tithe && !sel.tithe) return wrap(row(r.cards, (id) => { sel = { ...none(), tithe: id }; }));
+  const [one, two] = split(r);
+  const box = (name, ids, onclick) => h('div', { class: 'ct-share' }, h('span', { class: 'ct-pile-name' }, name), row(ids, onclick));
+  const move = (id) => { sel.moved = toggle(sel.moved, id); };
+  return wrap(h('div', { class: 'ct-shares' }, r.tithe ? box(S.tithe, [sel.tithe], () => { sel = none(); }) : null, box(fill(S.share_, { n: 1 }), one, move), box(fill(S.share_, { n: 2 }), two, move)));
+}
+const split = (r) => { const left = r.cards.filter((id) => id !== sel.tithe); return [left.filter((id) => !sel.moved.includes(id)), left.filter((id) => sel.moved.includes(id))]; };
 function rival(s, p) {
   const r = s.players[p];
   const on = s.turn === p ? s.casts : [];
   return h('section', { class: 'ct-rival' },
-    label(who(p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: bookPoints(r.book) }))),
+    label(who(p), badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: bookPoints(r.book) }))),
     h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true))) : h('p', { class: 'ct-empty' }, S.theirBook)));
+}
+/** Hand cards that would make a spell with what is picked now. Silent until something is picked. */
+function fitting(s, p) {
+  const m = s.players[p];
+  const sp = m.book.find((x) => x.id === sel.spell);
+  if (sel.part.length || (!sp && sel.hand.length < RULES.limits.minSpellSize - 1)) return [];
+  const base = [...(sp ? sp.cards : []), ...sel.hand];
+  return m.hand.filter((id) => !sel.hand.includes(id) && readings([...base, id], sp || null).length);
 }
 function mine(s, p) {
   const m = s.players[p];
@@ -199,21 +257,25 @@ function mine(s, p) {
   const on = s.turn === p ? s.casts : [];
   const free = countersLeft(s, p);
   const tapHand = (id) => { sel = s.phase === 'binding' ? { ...none(), hand: sel.hand.includes(id) ? [] : [id] } : { ...sel, pile: null, part: [], hand: toggle(sel.hand, id) }; paint(); };
+  const fits = live ? fitting(s, p) : [];
+  // Nothing is cast in the Drought, so only Enchantments still do anything there.
+  const does = (sp) => (s.phase === 'main' || sp.kind === 'enchantment' ? effectOf(sp) : '');
+  const castable = (sp) => s.turn === p && step(s) === 'casting' && !s.trade && sp.kind && sp.kind !== 'enchantment' && !check(s, { t: 'cast', p, spell: sp.id }).length;
   const canTap = live || (s.phase === 'binding' && !m.bound);
   return [
     h('section', { class: 'ct-mine' },
-      label(S.book, h('b', null, t('pts', { n: bookPoints(m.book) }))),
+      label(S.book, badge(s, p), h('b', null, t('pts', { n: bookPoints(m.book) }))),
       h('div', { class: 'ct-book' }, m.book.length ? m.book.map((sp) => h(live ? 'button' : 'div', {
-        type: live ? 'button' : null, class: 'ct-spell', 'aria-pressed': live ? String(sel.spell === sp.id) : null, dataset: { fk: sp.id },
-        'aria-label': live ? spellName(sp, sp.cards.length) + ', ' + t('pts', { n: spellPoints(sp) }) + (on.includes(sp.id) ? ', ' + S.counterOn : '') : null,
+        type: live ? 'button' : null, class: 'ct-spell', 'data-ready': castable(sp) ? '' : null, 'aria-pressed': live ? String(sel.spell === sp.id) : null, dataset: { fk: sp.id },
+        'aria-label': live ? spellName(sp, sp.cards.length) + ', ' + t('pts', { n: spellPoints(sp) }) + (does(sp) ? ', ' + does(sp) : '') + (on.includes(sp.id) ? ', ' + S.counterOn : '') : null,
         onclick: live ? () => { sel = { ...sel, pile: null, part: [], spell: sel.spell === sp.id ? null : sp.id }; paint(); } : null,
-      }, spellView(sp, on.includes(sp.id) ? token('on') : null))) : h('p', { class: 'ct-empty' }, S.bookEmpty))),
+      }, spellView(sp, on.includes(sp.id) ? token('on') : null, false, (castable(sp) ? S.canCast + ' ' : '') + does(sp)))) : h('p', { class: 'ct-empty' }, S.bookEmpty))),
     h('section', { class: 'ct-seat' },
       label(S.hand,
         btn(S.sort[sortBy], () => { sortBy = sortBy === 'energy' ? 'value' : 'energy'; store.set('table:sort', sortBy); paint(); }, 'quiet ct-sort', { 'aria-label': S.sortLabel + ': ' + S.sort[sortBy], 'data-fk': 'sort' }),
-        h('span', { class: 'ct-pool', role: 'img', 'aria-label': fill(S.counters, { free, all: m.counters }) + (m.soon ? ', ' + fill(S.soon, { n: m.soon }) : '') },
+        h('span', { class: 'ct-pool', role: 'img', 'aria-label': fill(S.counters, { free, all: m.counters }) + (m.soon ? ', ' + fill(S.soon, { n: m.soon }) : '') }, h('span', null, S.countersLabel),
           Array.from({ length: Math.max(0, free) }, () => token('free')), Array.from({ length: Math.max(0, m.counters - Math.max(0, free)) }, () => token('used')), m.soon ? h('span', { class: 'ct-soon' }, fill(S.soon, { n: m.soon })) : null)),
-      m.hand.length ? h('div', { class: 'ct-hand' }, sorted(m.hand).map((id) => face(id, { on: sel.hand.includes(id), fresh: s.turn === p && s.fresh.includes(id), onclick: canTap ? () => tapHand(id) : null }))) : h('p', { class: 'ct-empty' }, S.handEmpty)),
+      m.hand.length ? h('div', { class: 'ct-hand' }, sorted(m.hand).map((id) => face(id, { on: sel.hand.includes(id), fits: fits.includes(id), fresh: s.fresh.includes(id), onclick: canTap ? () => tapHand(id) : null }))) : h('p', { class: 'ct-empty' }, S.handEmpty)),
   ];
 }
 
@@ -233,20 +295,22 @@ function bar(s, p) {
   const n = sel.hand.length;
   const spell = m.book.find((x) => x.id === sel.spell) || null;
   const clearBtn = btn(S.do.clear, () => { sel = none(); paint(); }, 'quiet');
-  if (sel.pile && myTurn) return out(sel.pile === 'source' ? (s.released ? S.released : S.source) : S.array, sel.pile === 'source' ? btn(S.do.draw, () => act({ t: 'draw' }), 'primary') : btn(fill(S.do.take, { card: nameOf(sel.pile) }), () => act({ t: 'take', card: sel.pile }), 'primary'), clearBtn);
+  if (sel.pile && myTurn && !s.rift) return out(sel.pile === 'source' ? (s.released ? S.released : S.source) : S.array, sel.pile === 'source' ? btn(fill(S.do.draw, { n: drawSize(s) }), () => act({ t: 'draw' }), 'primary') : btn(fill(S.do.take, { card: nameOf(sel.pile) }), () => act({ t: 'take', card: sel.pile }), 'primary'), clearBtn);
 
   if (n || spell) {
     const all = spell ? [...spell.cards, ...sel.hand] : sel.hand;
     const list = n ? readings(all, spell) : [];
-    const made = n ? (list[0] ? spellShort(list[0], all.length) : S.notSpell + ', ' + fill(S.noneMade, { n })) : spellShort({ ...spell, pts: spellPoints(spell) }, spell.cards.length);
-    if (!myTurn) return out(made, clearBtn);
+    const about = (r) => spellShort(r, all.length) + '. ' + RULES.spells[r.kind].pattern + '.';
+    const fits = fitting(s, p).length;
+    const few = !spell && n < RULES.limits.minSpellSize;
+    const made = (list[0] ? about(list[0]) : n ? (few ? fill(S.pickMore, { n: RULES.limits.minSpellSize - n }) : S.noSpellYet) : spell.kind ? about({ ...spell, pts: spellPoints(spell) }) : S.notSpell + '.') + (fits ? ' ' + S.marked : n >= RULES.limits.minSpellSize - 1 && few ? ' ' + S.noneFit : '');
+    if (!myTurn || s.rift) return out(made, clearBtn);
     const buttons = [];
     const owed = s.trade && s.trade.discard > 0;
     if (n && !spell) {
       if (owed) buttons.push(btn(fill(S.do.discard, { n }), () => act({ t: 'discard', cards: sel.hand }), 'primary'));
       if (list.length) buttons.push(btn(fill(S.do.learn, { spell: RULES.spells[list[0].kind].name }), () => lay({ t: 'learn', cards: sel.hand }, list, all.length), owed ? '' : 'primary'));
       else if (n >= RULES.limits.minSpellSize && !owed) buttons.push(btn(S.do.layAnyway, () => act({ t: 'learn', cards: sel.hand, pick: null })));
-      if (!owed) buttons.push(btn(fill(S.do.discard, { n }), () => act({ t: 'discard', cards: sel.hand })));
     } else if (n) {
       buttons.push(list.length ? btn(fill(S.do.empower, { spell: RULES.spells[list[0].kind].name }), () => lay({ t: 'empower', spell: spell.id, cards: sel.hand }, list, all.length), 'primary') : btn(S.do.empowerAnyway, () => act({ t: 'empower', spell: spell.id, cards: sel.hand, pick: null })));
     } else {
@@ -267,13 +331,27 @@ function bar(s, p) {
     return out(made, buttons, clearBtn);
   }
 
+  if (s.rift) {
+    const R = S.riftSay;
+    const r = s.rift;
+    if (!myTurn) return out(fill(r.shares ? R.theyChoose : R.theySplit, { name: other }) + ' ' + S.say.waiting);
+    if (r.shares) {
+      if (sel.share == null) return out(R.choose);
+      const n = r.shares[sel.share].length;
+      const left = r.shares[1 - sel.share].length;
+      return out(n === left ? R.stays : n < left ? R.youLead : fill(R.theyLead, { name: other }), btn(n ? fill(R.take, { n }) : R.takeNone, () => act({ t: 'claim', share: sel.share }), 'primary'), clearBtn);
+    }
+    if (r.tithe && !sel.tithe) return out(R.tithe);
+    const shares = split(r);
+    return out(R.split, btn(fill(R.offer, { a: shares[0].length, b: shares[1].length }), () => act({ t: 'sever', tithe: sel.tithe, shares }), 'primary'), clearBtn);
+  }
   if (!myTurn) return out(fill(S.theirTurn, { name: other }) + '. ' + S.say.waiting);
   const now = step(s);
   const free = countersLeft(s, p);
   const canCast = m.book.some((sp) => sp.kind && sp.kind !== 'enchantment' && !s.casts.includes(sp.id)) && free > 0;
   const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }) }) : S.say.tradeTake)
-    : now === 'collection' ? (s.released ? S.say.collectionDrought : S.say.collection)
-      : s.lastTurn ? S.say.lastTurn
+    : now === 'collection' ? (s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
+      : s.lastTurn ? (s.expansion && s.ending === 'rift' ? S.say.lastRift : S.say.lastTurn)
         : now === 'casting' ? (canCast ? S.say.casting : S.say.castingNone) : free > 0 ? S.say.learning : S.say.spent;
   return out(say, btn(S.do.end, () => act({ t: 'end' }), now !== 'collection' && !s.trade ? 'primary' : ''));
 }
@@ -318,21 +396,41 @@ function waiting() {
     return panel(h('h1', null, S.who), h('p', null, S.whoNote), h('div', { class: 'ct-choices' }, seats.map((x) => btn(fill(S.am, { name: x.name }), () => { store.set('table:me', x.id); location.reload(); }))));
   }
   if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote));
-  return panel(h('h1', null, seats.map((x) => x.name).join(' & ')), h('p', null, S.startNote), error ? h('p', { class: 'ct-error' }, error) : null, btn(S.start, start, 'primary'));
+  return panel(h('h1', null, seats.map((x) => x.name).join(' & ')), error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
 }
-const start = () => { const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: TABLE_VERSION, seed, first: seed % 2 }, () => (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+function setupForm(done = () => {}) {
+  const box = h('div', { class: 'ct-stack' });
+  const draw = () => {
+    const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([value, name, note]) => h('label', { class: 'ct-option' },
+      h('input', { type: 'radio', name: 'ct-' + key, checked: setup[key] === value, onchange: () => { setup = { ...setup, [key]: value }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
+      h('span', null, h('b', null, name), h('small', null, note)))));
+    const O = S.setup;
+    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ['schism', O.schism, O.schismNote]]),
+      setup.game === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
+      h('p', { class: 'ax-note' }, setup.game === 'schism' ? S.startSchism : S.startNote),
+      btn(S.start, () => { done(); start(); }, 'primary'));
+  };
+  draw();
+  return box;
+}
+function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
+const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : S.setup.plain);
+const start = () => { const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: TABLE_VERSION, seed, first: seed % 2, ...(setup.game ? { game: setup.game, ending: setup.ending } : {}) }, () => (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
+const firstLabel = (s) => (s.expansion ? S.over.firstSchism : S.over.first);
+const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
 function resultText(s) {
   const r = summary(s);
   const names = game.seats.map((x) => x.name);
   const O = S.over;
   return [
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
+    gameName(s),
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
-    O.first + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds,
-    r.emptiedBy != null ? O.emptied + ': ' + names[r.emptiedBy] : null,
-    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, O.cards + ': ' + p.cards]),
+    firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds,
+    r.emptiedBy != null ? O.emptied + ': ' + emptier(r, (p) => names[p]) : null,
+    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...(s.expansion ? [O.chose + ': ' + p.chose, O.tookMore + ': ' + p.tookMore] : []), O.cards + ': ' + p.cards]),
   ].filter((x) => x != null).join('\n');
 }
 function results(s) {
@@ -345,29 +443,41 @@ function results(s) {
     h('h1', null, w == null ? O.tie : w === seat() ? O.youWin : fill(O.win, { name: who(w) })),
     h('div', { class: 'ct-scores' }, r.players.map((p, i) => h('section', null, h('h2', null, who(i), ' ', h('b', null, p.total)),
       h('ul', null, p.spells.length ? p.spells.map((x) => h('li', null, h('span', null, spellName(x, x.size)), h('b', null, x.pts))) : h('li', null, O.none)),
-      h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards))))),
+      h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), s.expansion ? [row(O.chose, p.chose), row(O.tookMore, p.tookMore)] : null)))),
     h('h2', null, O.facts),
-    h('dl', null, r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(O.first, who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, who(r.emptiedBy)) : null),
-    h('div', { class: 'ct-buttons' }, copy, btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, start), btn(S.do.undo, undo, 'quiet')));
+    h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null),
+    h('div', { class: 'ct-buttons' }, copy, btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
 }
 
 function table(s) {
   const p = seat();
   const now = step(s);
   const live = inPlay(s);
-  const track = (s.phase === 'drought' ? ['collection', 'learning'] : ['collection', 'casting', 'learning']);
+  const get = s.expansion && !drawsInstead(s) ? 'rift' : 'collection';
+  const track = s.phase === 'drought' ? [get, 'learning'] : [get, 'casting', 'learning'];
   return h('div', { class: 'ct-page', dataset: { turn: live && s.turn === p ? 'mine' : null } },
     h('header', { class: 'ct-status' },
       h('div', { class: 'ct-turn' },
-        h('h1', null, !live ? S.title : s.turn === p ? S.yourTurn : fill(S.theirTurn, { name: who(s.turn) })),
+        h('h1', null, !live ? (s.expansion ? S.setup.schism : S.title) : s.turn === p ? S.yourTurn : fill(S.theirTurn, { name: who(s.turn) })),
+        !live && s.expansion ? h('span', null, S.setup.short[s.ending]) : null,
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
-      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.log, showLog, 'quiet'), h('a', { class: 'ax-btn ax-btn-quiet', href: playUrl('spells'), target: '_blank', rel: 'noopener' }, S.do.spells), btn(S.do.more, showMore, 'quiet'))),
-    h('div', { class: 'ct-table' }, rival(s, 1 - p), s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p) : null, mine(s, p)),
+      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.log, showLog, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), btn(S.do.more, showMore, 'quiet'))),
+    s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
+    h('div', { class: 'ct-table' }, rival(s, 1 - p), s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift) : null, mine(s, p)),
     bar(s, p));
 }
 
+let wasMine = false;
+/** Keep the phone's screen on during a game. The browser drops this whenever the page is hidden. */
+let awake = null;
+async function keepAwake() {
+  if (awake || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  awake = 'asking';
+  try { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => { awake = null; }); } catch { awake = 'no'; }
+}
+document.addEventListener('visibilitychange', () => { if (game.table && seat() >= 0) keepAwake(); });
 function paint() {
   const s = game.table;
   const playing = !!s && seat() >= 0;
@@ -379,15 +489,21 @@ function paint() {
     const sp = m.book.find((x) => x.id === sel.spell);
     if (!sp) sel.spell = null;
     sel.part = sp ? sel.part.filter((id) => sp.cards.includes(id)) : [];
+    if (!s.rift || !s.rift.cards.includes(sel.tithe)) { sel.tithe = null; sel.moved = []; }
+    if (!s.rift || !s.rift.shares) sel.share = null;
     if (sel.pile && sel.pile !== 'source' && !s.array.includes(sel.pile)) sel.pile = null;
   }
+  const mineNow = playing && inPlay(s) && s.turn === seat();
+  if (mineNow && !wasMine && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(80);
+  wasMine = mineNow;
+  if (playing) keepAwake();
   const board = playing && !(s.phase === 'over' && !lookBack);
   document.body.classList.toggle('ct-playing', board);
   put(clear(main), !code ? lobby()
     : game.version && game.version !== TABLE_VERSION ? panel(h('p', null, S.update), btn(S.reload, () => location.reload(), 'primary'))
       : !playing ? waiting() : board ? table(s) : results(s));
   if (at) { const again = main.querySelector(`[data-fk="${CSS.escape(at)}"]`); if (again) again.focus({ preventScroll: true }); }
-  document.title = (playing && inPlay(s) && s.turn === seat() ? '● ' : '') + S.title + ' · ' + SITE.title;
+  document.title = (mineNow ? '● ' : '') + S.title + ' · ' + SITE.title;
 }
 
 /** Connect to the room in `code`. */
