@@ -2,7 +2,7 @@
 title: Ascension Trials — Package review and shorter test list
 type: design-review
 date: 2026-12-27
-status: for-decision — picks not yet confirmed by Sam
+status: test list confirmed by Sam 2026-12-27; rules not canon
 relates_to:
   - "ascension-trials/design-history/ASCENSION_TRIALS_07_CANDIDATE_SHORTLIST_2026-07-11.md"
   - "simulation/trials_package_review_2026-12/"

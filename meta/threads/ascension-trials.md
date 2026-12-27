@@ -3,7 +3,7 @@ thread: ascension-trials
 status: active
 updated: 2026-12-27
 goal: Reconcile and implement the Ascension Trials configuration model (advanced endgame variant) through the approved Kiro spec, without losing test-functional playability of the current rules.
-next: Sam confirms the 2026-12-27 shortlist and publishes the companion change (branch `trials-shortlist`), then runs one finished game's Spellbooks through C1 and Undivided Duel (2p) or C1 and Undivided Power (3-4p).
+next: Run one finished game's Spellbooks through C1 and Undivided Duel (2p), or C1 and Undivided Power (3-4p), and log it.
 hypothesis: The hybrid rebuild (secret allocation retained, 2n-3 power formula, Enchantments 4/8/12, 7 trials) resolves D-AT1; D-AT2 (PT double-count) and D-AT3 (RP tuning) remain open, gated on a live 5-6p + AT playtest.
 ---
 
@@ -12,7 +12,7 @@ hypothesis: The hybrid rebuild (secret allocation retained, 2n-3 power formula, 
 ## Package review - 2026-12-27
 
 Sam asked to cut the six packages to the current text plus two, with an optional extra for
-2 players. Picks (the agent's, not yet confirmed by Sam): rulebook text, **C1 Coherent Claim**,
+2 players. Test list (confirmed by Sam the same day): rulebook text, **C1 Coherent Claim**,
 **Undivided Power** (new) and **Undivided Duel** (new, 2p only). C2, C3, C4 and the hybrid
 rebuild are shelved in the companion: hidden from the list, still loadable. Evidence and rules:
 `ascension-trials/design-history/ASCENSION_TRIALS_09_PACKAGE_REVIEW_2026-12-27.md`. The old
