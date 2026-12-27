@@ -89,6 +89,21 @@ button.ct-badge::after { content: ''; position: absolute; inset: -7px 0; }
 .ct-dialog [aria-pressed='true'].ax-btn { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); }
 .ct-card[data-shift]::after { content: '±'; position: absolute; right: 4px; bottom: 2px; font-weight: 700; color: var(--ax-gold-bright); }
 
+/* Spell Duels */
+.ct-duel { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.ct-side { display: grid; justify-items: center; gap: 4px; min-width: 52px; }
+.ct-side[data-won] .ct-card { box-shadow: 0 0 0 2px var(--ax-card-bg), 0 0 0 4px var(--ax-gold-bright); }
+.ct-side[data-won] .ct-pile-n { padding-top: 3px; color: var(--ax-gold); }
+.ct-side .ct-pile-n:empty { display: none; }
+.ct-duel-form { text-align: center; font-size: var(--ax-fs-small); line-height: 1.25; }
+img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+.ct-forms { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ax-sp-2); }
+.ct-forms .ax-btn { padding: 6px; letter-spacing: 0; }
+.ct-outcomes { display: grid; gap: 2px; margin: 0; font-size: var(--ax-fs-small); }
+.ct-outcomes dt { color: var(--ax-text-soft); }
+.ct-outcomes dd { margin: 0 0 4px; }
+.ct-mark { display: block; width: max-content; max-width: 100%; margin-top: 2px; padding: 0 6px; border: 1px solid var(--ax-aether); border-radius: 999px; font-size: 0.8125rem; color: var(--ax-text); }
+
 /* Choosing the game */
 .ct-options { display: grid; gap: var(--ax-sp-2); min-width: 0; margin: 0; padding: 0 0 var(--ax-sp-2); border: 0; }
 .ct-option { display: flex; gap: var(--ax-sp-3); align-items: flex-start; padding: var(--ax-sp-2) var(--ax-sp-3); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); cursor: pointer; }

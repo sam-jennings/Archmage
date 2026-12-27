@@ -10,12 +10,12 @@ import { RULES, groupById, deckSize, enchantmentMax, points, castTier } from '..
 
 /**
  * Which way of replaying a game was dealt with; phones must agree. Raise a number whenever the same
- * moves would give a different table. Three seats have their own number, so that a page loaded
- * before they existed asks to be reloaded instead of dealing the wrong table.
+ * moves would give a different table. Three seats and Spell Duels have their own numbers, so that a
+ * page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id };
 export const TABLE_VERSION = VERSIONS[2];
-export const versionFor = (seats) => VERSIONS[seats];
+export const versionFor = (seats, game = null) => VERSIONS[game] || VERSIONS[seats];
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
 export const MAX_SEATS = 3;
 
@@ -37,6 +37,9 @@ export const RITES = {
   dusk: { cost: 2 },
 };
 export const RITE_LIMIT = 2;
+
+// Spell Duels, Tier 2 "Resonance Gambits" (expansion/spell-duels/). Each form and its energy.
+export const FORMS = { flare: 'radiance', dampen: 'void', displace: 'flux', imprint: 'aether' };
 
 const GROUP = groupById('2-4');
 export const DECK = RULES.decks[GROUP.deck];
@@ -158,7 +161,7 @@ export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.pl
 export function deal({ seed, first, at, game = null, ending = null }, seats = 2) {
   const deck = shuffle(fullDeck(), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [] }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false }));
   return {
     seed, first, startedAt: at, endedAt: null,
     phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
@@ -166,11 +169,12 @@ export function deal({ seed, first, at, game = null, ending = null }, seats = 2)
     expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
     market: game === 'schools' ? shuffle(SCHOOLS, seed + 101).slice(0, seats + 2) : null,
     rites: game === 'rites' ? {} : null, banished: [], riteDone: false, dryTurn: false,
+    duel: null, dueled: false, imprints: [], due: [], // Spell Duels: `due` lists Imprints to pay once the marked spell has finished
     peek: null, // someone must choose a card before anything else happens: { kind, p, cards, held }
     swap: null, delayed: false, recalled: false, // the Menders' offer; the Chronomancers' late Collection
     rift: null, severance: game === 'schism' ? first : null, lead: first,
     turn: game === 'schools' ? (first + seats - 1) % seats : first, round: 1, collected: false, casts: [], used: 0, trade: null, lastTurn: false,
-    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0), dryTurns: Array(seats).fill(0) },
+    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0), dryTurns: Array(seats).fill(0), duels: [] },
     fresh: [], log: [],
   };
 }
@@ -245,7 +249,7 @@ export function check(s, m) {
     if (!sp) return out;
     const fx = castEffect(sp, me.school, m.extra);
     if (!s.collected && !s.delayed) out.push({ k: 'collectFirst' });
-    if (s.used || s.recalled) out.push({ k: 'castAfterLearning' });
+    if (s.used || s.recalled) out.push({ k: s.dueled && !s.used ? 'castAfterDuel' : 'castAfterLearning' });
     if (s.casts.includes(sp.id)) out.push({ k: 'castTwice' });
     if (s.casts.length >= me.counters) out.push({ k: 'noCounters', n: me.counters });
     if (fx.draw + fx.take > s.source.length && !(fx.take && !fx.draw)) out.push({ k: 'sourceShort', n: s.source.length });
@@ -265,6 +269,12 @@ export function check(s, m) {
   if (m.t === 'end' && !s.collected) out.push({ k: 'noCollection' });
   if (m.t === 'end' && me.hand.some((id) => id.includes('~'))) out.push({ k: 'shiftUnused' });
   if (m.t === 'rite') out.push(...riteProblems(s, m));
+  if (m.t === 'duel') {
+    if (!s.collected) out.push({ k: 'collectFirst' });
+    if (s.dueled) out.push({ k: 'duelTwice' });
+    if (s.used) out.push({ k: 'duelLate' });
+    if (s.players[m.target]?.warded) out.push({ k: 'warded' });
+  }
   return out;
 }
 
@@ -340,10 +350,127 @@ function perform(s, m, n) {
   return true;
 }
 
+// ── Spell Duels ─────────────────────────────────────────────────────────────────────
+/** A spell an Imprint can go on: one that gets cast. */
+export const canImprint = (sp) => !!sp.kind && sp.kind !== 'enchantment';
+/** What a card is worth in a duel. A wild is one below the highest card. */
+export const duelValue = (id) => (isWild(id) ? DECK.maxValue - 1 : card(id).v);
+export const fitsForm = (id, form) => isWild(id) || card(id).e === FORMS[form];
+/** Could this player start a duel now, within the rules? */
+export const canDuel = (s, p) => s.expansion === 'duels' && s.phase === 'main' && s.turn === p && !s.peek && !s.trade && s.players[p].hand.length > 0
+  && s.players.some((q, i) => i !== p && !check(s, { t: 'duel', p, target: i }).length);
+
+function startDuel(s, m) {
+  const me = s.players[m.p];
+  const them = s.players[m.target];
+  if (s.expansion !== 'duels' || s.phase !== 'main' || !them || m.target === m.p || !Object.hasOwn(FORMS, m.form) || !me.hand.includes(m.card)) return false;
+  if (m.form === 'imprint' && !them.book.some((sp) => sp.id === m.spell && canImprint(sp))) return false;
+  me.hand = without(me.hand, [m.card]);
+  s.trade = null; s.dueled = true; s.recalled = true; // Casting is over
+  s.duel = { a: m.p, d: m.target, form: m.form, spell: m.form === 'imprint' ? m.spell : null, strike: m.card, guard: null, result: null, done: false };
+  s.peek = { kind: 'guard', p: m.target, cards: [], held: [m.card] };
+  s.log.push({ p: m.p, k: 'duel', q: m.target, form: m.form });
+  return true;
+}
+const duelWinner = (D) => (D.result === 'parry' ? D.d : D.a);
+/** Both cards are on the table: who won? 'fizzle' is an unanswered card that didn't match its form. */
+function reveal(s, guard) {
+  const D = s.duel;
+  D.guard = guard;
+  const fits = fitsForm(D.strike, D.form);
+  if (guard) D.result = fits && duelValue(D.strike) > duelValue(guard) ? 'strike' : 'parry';
+  else D.result = fits ? 'yield' : 'fizzle';
+  s.stats.duels.push({ a: D.a, d: D.d, form: D.form, result: D.result });
+  const w = duelWinner(D);
+  s.log.push(guard ? { p: w, k: fits ? 'duelWon' : 'duelBluff', card: w === D.a ? D.strike : guard, give: w === D.a ? guard : D.strike } : { p: D.d, k: fits ? 'duelYield' : 'duelFizzle', card: D.strike });
+  // With two players nobody takes the other's card.
+  if (guard && s.players.length > 2) { s.peek = { kind: 'spoils', p: w, cards: [D.strike, guard], held: [D.strike, guard] }; return; }
+  s.reserve.unshift(...[D.strike, guard].filter(Boolean));
+  duelEffect(s);
+}
+/** What the form does. It may leave someone a choice; if not, the duel is over. */
+function duelEffect(s) {
+  const D = s.duel;
+  const w = duelWinner(D);
+  const loser = w === D.a ? D.d : D.a;
+  const ask = (kind, p, more = {}) => { s.peek = { kind, p, cards: [], held: [], ...more }; };
+  if (D.result === 'fizzle') { /* nothing happens */ } else if (D.form === 'flare') {
+    if (toHand(s, w, s.source, 1)) { D.drew = w; s.log.push({ p: w, k: 'drew', n: 1 }); }
+    if (D.result === 'yield') ask('toss', w);
+  } else if (D.form === 'dampen') { if (s.players[loser].hand.length) ask('toss', loser); } else if (D.form === 'displace') {
+    if (s.players[w].hand.length) ask('displace', w, { left: D.result === 'yield' ? 1 : 2 });
+  } else if (D.result === 'parry') { if (s.players[w].book.some(canImprint)) ask('mark', w); } else imprint(s, w, D.d, D.spell);
+  if (!s.peek) endDuel(s);
+}
+function endDuel(s) { s.duel.done = true; s.players[s.duel.d].warded = true; }
+/** Each player has one Imprint at most, so a new one replaces the old. */
+function imprint(s, p, q, spell) {
+  s.imprints = [...s.imprints.filter((x) => x.p !== p), { p, q, spell }];
+  s.log.push({ p, k: 'imprinted', q });
+}
+/** The marked spell has finished: its Imprint's owner draws 1, then discards 1. */
+function payImprints(s) {
+  while (s.due.length && !s.peek && !s.trade) {
+    const p = s.due.shift();
+    if (s.phase !== 'main' || !toHand(s, p, s.source, 1)) continue;
+    s.log.push({ p, k: 'imprintPaid' });
+    s.peek = { kind: 'toss', p, by: p, cards: [], held: [], imprint: true };
+  }
+}
+/** Imprints go when their spell does, and all of them when the Drought begins. */
+function dropImprints(s) {
+  if (s.imprints.length) s.imprints = s.phase === 'main' ? s.imprints.filter((x) => s.players[x.q].book.some((sp) => sp.id === x.spell)) : [];
+}
+const DUEL_ASKS = ['guard', 'spoils', 'toss', 'displace', 'mark'];
+function answerDuel(s, m, n) {
+  const k = s.peek;
+  const D = s.duel;
+  const me = s.players[m.p];
+  const has = m.card && me.hand.includes(m.card);
+  if (k.kind === 'guard') {
+    if (m.card && !has) return false;
+    s.peek = null;
+    if (m.card) me.hand = without(me.hand, [m.card]);
+    reveal(s, m.card || null);
+  } else if (k.kind === 'spoils') {
+    if (!k.cards.includes(m.card)) return false;
+    s.peek = null;
+    me.hand.push(m.card); s.fresh.push(m.card);
+    s.reserve.unshift(...without(k.cards, [m.card]));
+    s.log.push({ p: m.p, k: 'spoils', card: m.card });
+    duelEffect(s);
+  } else if (k.kind === 'toss') {
+    if (!has) return false;
+    s.peek = null;
+    me.hand = without(me.hand, [m.card]); s.reserve.unshift(m.card);
+    s.log.push({ p: m.p, k: 'discarded', cards: [m.card] });
+    if (!k.imprint) endDuel(s);
+  } else if (k.kind === 'displace') {
+    if (m.give) {
+      const i = s.array.indexOf(m.take);
+      if (!me.hand.includes(m.give) || !m.take || i < 0) return false;
+      me.hand = [...without(me.hand, [m.give]), m.take]; s.fresh.push(m.take); s.array[i] = m.give;
+      s.log.push({ p: m.p, k: 'swapped', give: m.give, card: m.take });
+      k.left -= 1;
+    } else k.left = 0;
+    if (!k.left) { s.peek = null; endDuel(s); }
+  } else {
+    if (m.spell && !me.book.some((sp) => sp.id === m.spell && canImprint(sp))) return false;
+    s.peek = null;
+    if (m.spell) imprint(s, m.p, m.p, m.spell);
+    endDuel(s);
+  }
+  payImprints(s);
+  settle(s, k.by ?? D?.drew ?? s.turn, n);
+  dropImprints(s);
+  return true;
+}
+
 /** Someone was shown cards, or asked for one. This is their answer. */
 function choose(s, m, n) {
   const k = s.peek;
   if (m.t !== 'choose' || m.p !== k.p) return false;
+  if (DUEL_ASKS.includes(k.kind)) return answerDuel(s, m, n);
   const me = s.players[m.p];
   const log = (key, vars) => s.log.push({ p: m.p, k: key, ...vars });
   if (k.kind === 'dusk') {
@@ -401,6 +528,8 @@ function beginDrought(s, p, n) {
 }
 function endTurn(s, p, at) {
   const schism = s.expansion === 'schism';
+  // An Imprint on your own spell lasts until the end of your next turn.
+  s.imprints = s.imprints.filter((x) => x.p !== p || x.q !== p);
   const roundOver = schism ? s.turn !== s.lead : (s.turn + 1) % s.players.length === s.first;
   // A Rift hands both players the last cards, so both get their Learning phase.
   if (s.lastTurn && (roundOver || !schism || s.ending === 'draw')) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended' }); return; }
@@ -422,6 +551,8 @@ function startTurn(s, p) {
   s.collected = s.expansion === 'schism' && !(drawsInstead(s) && s.round > s.stats.droughtRound);
   const me = s.players[p];
   me.counters += me.soon; me.soon = 0;
+  me.warded = false; s.duel = null; s.dueled = false; s.due = [];
+  s.imprints = s.imprints.filter((x) => x.p !== p || x.q === p);
   if (me.song) me.song = 'now';
   s.log.push({ p, k: 'turn', round: s.round });
 }
@@ -551,6 +682,8 @@ export function apply(before, m, n) {
     log('cast', { kind: sp.kind, size: sp.cards.length, drew: Math.min(fx.draw, s.source.length) });
     toHand(s, m.p, s.source, fx.draw);
     if (fx.take && s.array.some(Boolean)) s.trade = { discard: fx.discard, take: fx.take };
+    s.due.push(...s.imprints.filter((x) => x.spell === sp.id && x.q === m.p).map((x) => x.p));
+    s.imprints = s.imprints.filter((x) => x.spell !== sp.id || x.q !== m.p);
   } else if (LEARNING.includes(m.t)) {
     const r = rebuilt(s, m, n);
     if (!r) return before;
@@ -573,13 +706,17 @@ export function apply(before, m, n) {
     s.delayed = true; log('delayed');
   } else if (m.t === 'rite') {
     if (!perform(s, m, n)) return before;
+  } else if (m.t === 'duel') {
+    if (!startDuel(s, m)) return before;
   } else if (m.t === 'end') {
     s.trade = null; me.hand = me.hand.map(printed);
     settle(s, m.p, n);
     if (s.peek) s.peek.end = m.at || 1; else endTurn(s, m.p, m.at);
     return s;
   } else return before;
+  payImprints(s);
   settle(s, m.p, n);
+  dropImprints(s);
   return s;
 }
 
@@ -617,11 +754,12 @@ export function summary(s) {
   const drought = s.stats.droughtRound;
   return {
     minutes: s.endedAt ? Math.max(1, Math.round((s.endedAt - s.startedAt) / 60000)) : null,
-    first: s.first, rounds: drought || s.round, droughtRounds: drought ? s.round - drought : 0, emptiedBy: s.stats.emptiedBy,
+    first: s.first, rounds: drought || s.round, droughtRounds: drought ? s.round - drought : 0, emptiedBy: s.stats.emptiedBy, duels: s.stats.duels,
     players: s.players.map((p, i) => ({
       total: score(s, i), school: p.school, lean: lean(s, i), ritePts: p.ritePts, rites: p.rites, dryTurns: s.stats.dryTurns[i], cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
       spells: p.book.map((sp) => ({ kind: sp.kind, size: sp.cards.length, pts: spellPoints(sp) })).sort((a, b) => b.pts - a.pts),
       cast: s.stats.spellsCast[i], discards: s.stats.spellDiscards[i],
+      duelsStarted: s.stats.duels.filter((x) => x.a === i).length, duelsWon: s.stats.duels.filter((x) => (x.result === 'strike' ? x.a : x.result === 'parry' ? x.d : -1) === i).length,
       chose: s.stats.chose[i], tookMore: s.stats.tookMore[i],
     })),
   };

@@ -1,7 +1,7 @@
 // The shared card table: rules readings, the turn, the Drought, undo, and whole random games.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -505,22 +505,134 @@ test('three players: Schools are picked in reverse turn order, and turns go roun
   assert.deepEqual(turns, [[1, 1], [2, 1], [0, 1], [1, 2]]);
 });
 
+// ── Spell Duels ─────────────────────────────────────────────────────────────────────
+/** Seat 0 to move, holding `hand`; seat 1 holds `theirs`. Three seats unless told otherwise. */
+function ring({ hand = [], theirs = [], book = [], theirBook = [], array, source = [], seats = 3 }) {
+  const s = deal({ seed: 5, first: 0, at: T0, game: 'duels' }, seats);
+  let rest = fullDeck().filter((id) => ![...hand, ...theirs, ...source, ...(array || []), ...book.flat(), ...theirBook.flat()].includes(id));
+  const make = (list, tag) => list.map((cards, i) => { const r = readings(cards)[0]; return { id: tag + i, kind: r.kind, as: r.as, lo: r.lo, cards }; });
+  Object.assign(s.players[0], { hand, book: make(book, 'a') }); Object.assign(s.players[1], { hand: theirs, book: make(theirBook, 'b') });
+  if (seats > 2) s.players[2].hand = rest.splice(0, 3);
+  s.array = array || rest.splice(0, 5); s.source = [...source, ...rest.splice(0, 6)]; s.reserve = rest;
+  s.phase = 'main'; s.collected = true;
+  assert.equal(totalCards(s), DECK_SIZE);
+  return s;
+}
+const fight = (s, form, card, guard, spell) => { const open = apply(s, { t: 'duel', p: 0, target: 1, form, card, spell }, 1); assert.equal(open.peek.p, 1); return apply(open, { t: 'choose', p: 1, card: guard }, 2); };
+
+test('Spell Duels: the higher number wins, ties go to the defender, a wild is 14, a wrong energy loses', () => {
+  const result = (card, guard, form = 'flare') => fight(ring({ hand: [card, 'void-01'], theirs: [guard, 'void-02'].filter(Boolean) }), form, card, guard).duel.result;
+  assert.equal(result('radiance-09', 'flux-08'), 'strike');
+  assert.equal(result('radiance-09', 'flux-09'), 'parry');
+  assert.equal(result('wild-1', 'flux-13'), 'strike');
+  assert.equal(result('wild-1', 'flux-14'), 'parry');
+  assert.equal(result('radiance-15', 'wild-1'), 'strike');
+  assert.equal(result('aether-15', 'flux-01'), 'parry');
+  assert.equal(result('aether-15', null), 'fizzle');
+  assert.equal(result('radiance-01', null), 'yield');
+});
+
+test('Spell Duels: when you can start one, and what it ends', () => {
+  let s = ring({ hand: ['radiance-09', 'void-01'], theirs: ['flux-08'], book: [['void-03', 'void-05', 'void-09']] });
+  const duel = { t: 'duel', target: 1, form: 'flare', card: 'radiance-09' };
+  assert.ok(canDuel(s, 0));
+  assert.deepEqual(no(s, duel), []);
+  assert.deepEqual([no({ ...s, collected: false }, duel), no({ ...s, used: 1 }, duel)], [['collectFirst'], ['duelLate']]);
+  assert.equal(apply(s, { ...duel, p: 0, target: 0 }, 1), s, 'not yourself');
+  assert.equal(apply({ ...s, phase: 'drought', released: ['x'] }, { ...duel, p: 0 }, 1).duel, null, 'not in the Drought');
+  s = fight(s, 'flare', 'radiance-09', null);
+  assert.deepEqual([s.peek.kind, s.peek.p, s.players[0].hand.length], ['toss', 0, 2], 'draws 1, then discards 1');
+  s = apply(s, { t: 'choose', p: 0, card: 'void-01' }, 3);
+  assert.deepEqual([s.peek, s.duel.done, s.players[1].warded, step(s), s.reserve[0]], [null, true, true, 'learning', 'void-01']);
+  assert.deepEqual([no(s, { t: 'cast', spell: 'a0' }), no(s, duel)], [['castAfterDuel'], ['duelTwice', 'warded']]);
+  assert.ok(!canDuel(s, 0));
+  s = apply(s, { t: 'end', p: 0 }, 4);
+  assert.deepEqual([s.players[1].warded, s.duel, s.dueled], [false, null, false], 'their turn starts');
+});
+
+test('Spell Duels: the winner takes either card with three; with two, neither', () => {
+  const setup = { hand: ['void-09', 'void-01'], theirs: ['flux-08', 'flux-02'] };
+  let s = fight(ring(setup), 'dampen', 'void-09', 'flux-08');
+  assert.deepEqual([s.peek.kind, s.peek.p], ['spoils', 0]);
+  assert.equal(totalCards(s), DECK_SIZE);
+  s = apply(s, { t: 'choose', p: 0, card: 'flux-08' }, 3);
+  assert.deepEqual([s.players[0].hand, s.reserve[0], s.peek.kind, s.peek.p], [['void-01', 'flux-08'], 'void-09', 'toss', 1]);
+  s = fight(ring({ ...setup, seats: 2 }), 'dampen', 'void-09', 'flux-08');
+  assert.deepEqual([s.players[0].hand, s.reserve.slice(0, 2), s.peek.kind], [['void-01'], ['void-09', 'flux-08'], 'toss']);
+  s = fight(ring({ hand: ['void-09'], theirs: ['flux-08'], seats: 2 }), 'dampen', 'void-09', 'flux-08');
+  assert.deepEqual([s.peek, s.duel.done], [null, true], 'an empty hand has nothing to discard');
+});
+
+test('Spell Duels: Displace swaps with the Array and never touches the Source', () => {
+  const array = ['void-10', 'void-11', 'void-12', 'void-13', 'void-14'];
+  let s = fight(ring({ hand: ['flux-02'], theirs: ['flux-08', 'aether-01', 'aether-02'], array, seats: 2 }), 'displace', 'flux-02', 'flux-08');
+  assert.deepEqual([s.peek.kind, s.peek.p, s.peek.left], ['displace', 1, 2]);
+  const before = s.source.length;
+  s = apply(s, { t: 'choose', p: 1, give: 'aether-01', take: 'void-11' }, 3);
+  assert.deepEqual([s.array[1], s.players[1].hand, s.peek.left, s.source.length], ['aether-01', ['aether-02', 'void-11'], 1, before]);
+  assert.equal(apply(s, { t: 'choose', p: 1 }, 4).peek, null, 'may stop');
+});
+
+test('Spell Duels: an Imprint pays its owner after the spell, and when it goes', () => {
+  const setup = { hand: ['aether-09', 'void-01'], theirs: ['flux-01', 'flux-02'], theirBook: [['void-05', 'flux-06', 'radiance-07'], ['void-02', 'flux-02', 'aether-02'].map((x) => x.replace('flux-02', 'radiance-02'))] };
+  let s = ring(setup);
+  assert.equal(apply(s, { t: 'duel', p: 0, target: 1, form: 'imprint', card: 'aether-09', spell: 'b1' }, 1), s, 'not on an Enchantment');
+  s = fight(s, 'imprint', 'aether-09', null, 'b0');
+  assert.deepEqual(s.imprints, [{ p: 0, q: 1, spell: 'b0' }]);
+  s = apply(apply(s, { t: 'end', p: 0 }, 3), { t: 'draw', p: 1 }, 4);
+  const skipped = apply(apply(apply(s, { t: 'end', p: 1 }, 5), { t: 'draw', p: 2 }, 6), { t: 'end', p: 2 }, 7);
+  assert.deepEqual([skipped.turn, skipped.imprints], [0, []], 'gone when its owner’s next turn starts');
+  assert.deepEqual(apply(s, { t: 'unlearn', p: 1, spell: 'b0', cards: ['void-05'] }, 5).imprints, [], 'gone with the spell');
+  s = apply(s, { t: 'cast', p: 1, spell: 'b0' }, 5);
+  assert.equal(s.peek, null, 'the trade comes first');
+  s = apply(s, { t: 'discard', p: 1, cards: ['flux-01', 'flux-02'] }, 6);
+  s = apply(s, { t: 'take', p: 1, card: s.array[0] }, 7);
+  assert.deepEqual([s.peek.kind, s.peek.p, s.players[0].hand.length, s.imprints], ['toss', 0, 2, []]);
+  s = apply(s, { t: 'choose', p: 0, card: 'void-01' }, 8);
+  assert.deepEqual([s.peek, s.turn, s.players[1].warded], [null, 1, false]);
+
+  // Won as the defender, on your own spell: it lasts through your next turn.
+  s = fight(ring({ ...setup, hand: ['aether-01', 'void-01'], seats: 2 }), 'imprint', 'aether-01', 'flux-01', 'b0');
+  assert.deepEqual([s.peek.kind, s.peek.p], ['mark', 1]);
+  s = apply(apply(s, { t: 'choose', p: 1, spell: 'b0' }, 3), { t: 'end', p: 0 }, 4);
+  assert.equal(s.imprints.length, 1);
+  assert.equal(apply(apply(s, { t: 'draw', p: 1 }, 5), { t: 'end', p: 1 }, 6).imprints.length, 0);
+});
+
+test('Spell Duels: Flare can start the Drought, once the duel is over', () => {
+  let s = ring({ hand: ['radiance-09', 'void-01'], theirs: ['flux-08'] });
+  s.reserve.push(...s.source.splice(1));
+  s.imprints = [{ p: 2, q: 0, spell: 'zz' }];
+  s = fight(s, 'flare', 'radiance-09', null);
+  assert.deepEqual([s.phase, s.source.length], ['main', 0]);
+  s = apply(s, { t: 'choose', p: 0, card: 'void-01' }, 3);
+  assert.deepEqual([s.phase, s.stats.emptiedBy, s.imprints, step(s)], ['drought', 0, [], 'learning']);
+  assert.equal(totalCards(s), DECK_SIZE);
+});
+
 const seen = new Set();
 const GAMES = 100;
-for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
+for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3], ['Spell Duels', { game: 'duels' }], ['Spell Duels, three players', { game: 'duels' }, 3]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
   let x = 42;
   const rnd = (n) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return (x >> 8) % n; };
   for (let g = 0; g < GAMES; g++) {
     const moves = opening(g + 1);
     if (!g) seen.clear();
-    if (seats === 3) moves.at(-1).v = versionFor(3);
+    if (seats === 3) moves.splice(2, 0, { t: 'sit', id: 'c', name: 'Cy' });
+    moves.at(-1).v = versionFor(seats, extra.game);
     Object.assign(moves.at(-1), extra, { first: g % seats });
     let s = replay(moves).table;
     const play = (m) => { const n = moves.length; const next = apply(s, m, n); if (next === s) return false; moves.push(m); s = next; assert.equal(totalCards(s), DECK_SIZE); return true; };
     while (s.phase === 'schools') play({ t: 'school', p: s.turn, school: s.market[rnd(s.market.length)] });
     for (const p of s.players.keys()) play({ t: 'bind', p, card: s.players[p].hand[rnd(7)] });
     assert.equal(s.players.length, seats);
-    const answer = () => { while (s.peek) { const k = s.peek; const from = k.kind === 'dusk' ? s.players[k.p].hand : k.cards; assert.ok(play({ t: 'choose', p: k.p, card: from[rnd(from.length + (k.kind === 'dusk' ? 1 : 0))] ?? null, bottom: !rnd(2) })); seen.add(k.kind); } };
+    const answer = () => { while (s.peek) { const k = s.peek;
+      if (['guard', 'toss', 'displace', 'mark'].includes(k.kind)) {
+        const own = s.players[k.p]; const card = own.hand[rnd(own.hand.length || 1)]; const pass = !rnd(3);
+        const spell = own.book.find(canImprint)?.id;
+        assert.ok(play({ t: 'choose', p: k.p, ...{ guard: { card: pass ? null : card }, toss: { card }, displace: pass ? {} : { give: card, take: s.array[rnd(5)] }, mark: { spell: pass ? null : spell } }[k.kind] }));
+        seen.add(k.imprint ? 'paid' : k.kind); continue;
+      } const from = k.kind === 'dusk' ? s.players[k.p].hand : k.cards; assert.ok(play({ t: 'choose', p: k.p, card: from[rnd(from.length + (k.kind === 'dusk' ? 1 : 0))] ?? null, bottom: !rnd(2) })); seen.add(k.kind); } };
     for (let guard = 0; inPlay(s) && guard < 500; guard++) {
       answer();
       const p = s.turn;
@@ -535,6 +647,10 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
       if (s.delayed) { /* cast first */ } else if (rnd(3) || s.phase === 'drought') legal({ t: 'draw' }); else legal({ t: 'take', card: s.array[rnd(5)] });
       for (const sp of s.players[p].book.slice()) if (legal({ t: 'cast', spell: sp.id }) && s.trade) { legal({ t: 'discard', cards: hand().slice(0, s.trade.discard) }); legal({ t: 'take', card: s.array[rnd(5)] }); }
       if (s.delayed && !s.collected) { legal({ t: 'draw' }); seen.add('late'); }
+      if (canDuel(s, p)) for (let i = 0; i < 6; i++) {
+        const target = rnd(seats);
+        if (target !== p && legal({ t: 'duel', target, form: Object.keys(FORMS)[rnd(4)], card: hand()[rnd(hand().length)], spell: s.players[target].book.find(canImprint)?.id })) break;
+      }
       for (const sp of s.players[p].book.slice()) for (const c of hand().slice()) legal({ t: 'empower', spell: sp.id, cards: [c] });
       const h = hand();
       out: for (let i = 0; i < h.length; i++) for (let j = 0; j < i; j++) for (let k = 0; k < j; k++) if (readings([h[i], h[j], h[k]]).length && legal({ t: 'learn', cards: [h[i], h[j], h[k]] })) break out;
@@ -554,6 +670,7 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
     assert.equal(s.phase, 'over', 'game ' + g + ' ended');
     assert.deepEqual(replay(moves).table, s);
   }
+  if (name.startsWith('Spell Duels')) assert.deepEqual([...seen].sort(), ['displace', 'guard', 'mark', 'paid', ...(seats > 2 ? ['spoils'] : []), 'toss']);
   if (name.startsWith('The Schools')) assert.deepEqual([...seen].sort(), ['archive', 'aside', 'late', 'refill', 'swap']);
   if (name.startsWith('The Last Rites')) assert.deepEqual([...seen].sort(), [...Object.keys(RITES).filter((k) => k !== 'dusk'), 'dusk', 'song'].sort());
 });

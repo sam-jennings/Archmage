@@ -15,7 +15,7 @@ export const S = {
   connecting: 'Connecting…', offline: 'No connection. Trying again…', failed: 'That didn’t go through. Check your connection and try again.',
   update: 'This table was opened with a different version of the page. Reload on every device.', reload: 'Reload',
 
-  you: 'You', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
+  you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
   hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',
   countersLabel: 'Counters', counters: '{free} of {all} counters', soon: '+{n} next turn', sort: { energy: '⇅ by energy', value: '⇅ by number' }, sortLabel: 'Sort your hand',
@@ -32,6 +32,7 @@ export const S = {
   setup: {
     game: 'Which game?', plain: 'Plain game', plainNote: 'The base rules.', schism: 'The Schism', schismNote: 'Each round, one of you splits the cards and the other chooses.',
     schools: 'The Schools', schoolsNote: 'You each pick a wizard identity with its own power.', rites: 'The Last Rites', ritesNote: 'Eight powerful endings you can only use in the Drought.',
+    duels: 'Spell Duels', duelsNote: 'Bluff and clash with one hidden card each.', duelsNoteTwo: 'Bluff and clash with one hidden card each. The draft expects this to work better with three.',
     drought: 'In the Drought', endings: { rift: ['Keep the Rift', 'Split 3 cards each round, as in the draft.'], draw: ['Draw 2 each', 'No Rift. You each draw 2 cards on your turn.'] },
     short: { rift: 'Rift in the Drought', draw: 'draw 2 in the Drought' },
   },
@@ -65,6 +66,11 @@ export const S = {
     aside: { title: 'The Arcane Reserve', say: 'The Source is empty. Before the Drought begins, tap one card to set aside for your next Collection.', go: 'Set {card} aside', theirs: 'The Source is empty. {name} is setting a card aside before the Drought begins.' },
     song: { title: 'Top of the Released Reserve', say: 'Tap the card you want to take.', then: 'Take {card}. Which card goes back on top, to be drawn next?', go: 'Take {card}', theirs: '{name} is choosing from the top of the Released Reserve.' },
     dusk: { title: 'Long Dusk', say: 'You may add 1 card from your hand, face down, to the Released Reserve.', go: 'Add {card}', pass: 'Add nothing', theirs: '{name} is deciding whether to add a card to the Released Reserve.' },
+    guard: { say: '{name} challenges you with {form}. Tap a card to answer with, or yield.', noCards: '{name} challenges you with {form}. You have no cards, so you can only yield.', go: 'Answer with {card}', pass: 'Yield', theirs: 'Waiting for {name} to answer or yield.' },
+    spoils: { title: 'You won the duel', say: 'Tap the card you want to take. The other goes to the Arcane Reserve.', go: 'Take {card}', theirs: '{name} won and is choosing a card.' },
+    toss: { say: 'Tap a card in your hand to discard.', imprint: 'Your Imprint drew you a card. Now tap a card in your hand to discard.', go: 'Discard {card}', theirs: '{name} is choosing a card to discard.' },
+    displace: { say: ['You may swap {n} card with the Array.', 'You may swap {n} cards with the Array, one at a time.'], give: 'Give one card from your hand', pass: 'No more swaps', theirs: '{name} may swap cards with the Array.' },
+    mark: { say: 'You may put an Imprint on one of your own spells. Tap the spell.', go: 'Mark {spell}', pass: 'No Imprint', theirs: '{name} may put an Imprint on a spell.' },
   },
 
   // The Last Rites
@@ -85,6 +91,33 @@ export const S = {
     dusk: { name: 'Long Dusk', cost: '2 cards.', effect: 'Each player, starting with you, may add 1 card from hand to the Released Reserve, face down. Then it’s shuffled.' },
   },
 
+  // Spell Duels (wording from the phone playtest pack)
+  duels: {
+    title: 'Start a duel', whom: 'Who do you challenge?', which: 'Which form?', whichSpell: 'Which of {name}’s spells?', noSpell: 'They have no spell you can put an Imprint on.', card: 'Your card, face down',
+    cardNote: 'The higher number wins. The defender wins ties. Marked cards match the form.', wild: 'A wild counts as {n} and as any energy.', bluff: 'This card doesn’t match the form, so it’s a bluff. If they answer, they win. If they yield, nothing happens.', go: 'Play it face down',
+    formOf: '{form} ({energy})', warded: 'Warded', won: 'won', yielded: 'yielded', waiting: 'Both cards stay face down until the answer.', onSpell: 'Aimed at: {spell}', fizzle: 'The card didn’t match its form, so nothing happens.',
+    mark: '{name}’s Imprint', yourMark: 'Your Imprint', tally: '{n} (attacker won {a}, defender won {d}, yielded {y})',
+    results: ['If they yield', 'If the attacker wins', 'If the defender wins'],
+    rules: [
+      'Once on your turn, after your last spell and before you learn, you may challenge another player. It costs no counter.',
+      'Name a form and play a card face down. It should match the form’s energy.',
+      'The defender yields and plays nothing, or answers with any card, face down.',
+      'The higher number wins, and the defender wins ties. A wild counts as 14 and as any energy.',
+      'If your card doesn’t match the form, a defender who answers wins. If they yield, nothing happens.',
+      'If the defender yields, your card goes to the Arcane Reserve.',
+      'There are no duels in the Drought.',
+    ],
+    spoilsTwo: 'If they answer, both cards go to the Arcane Reserve.', spoilsThree: 'If they answer, the winner takes either card into hand and the other goes to the Arcane Reserve.',
+    wardedRule: 'After a duel, the defender is Warded. Nobody can challenge them until their next turn starts.',
+    imprints: 'Imprints', imprintRule: 'The next time the marked spell is cast, whoever placed the Imprint draws 1 from the Source, then discards 1. You can have one Imprint out at a time. It goes if the spell isn’t cast before your next turn starts, or if the spell is broken up. On your own spell, it stays until your next turn ends. All Imprints go when the Drought begins.',
+    forms: {
+      flare: { name: 'Flare', does: ['The attacker draws 1 from the Source, then discards 1.', 'The attacker draws 1 from the Source.', 'The defender draws 1 from the Source.'] },
+      dampen: { name: 'Dampen', does: ['The defender discards 1 card of their choice.', 'The defender discards 1 card of their choice.', 'The attacker discards 1 card of their choice.'] },
+      displace: { name: 'Displace', does: ['The attacker swaps 1 card from hand with 1 in the Array.', 'The attacker swaps up to 2 cards with the Array, one at a time.', 'The defender swaps up to 2 cards with the Array, one at a time.'] },
+      imprint: { name: 'Imprint', does: ['The attacker puts an Imprint on the spell they named.', 'The attacker puts an Imprint on the spell they named.', 'The defender may put an Imprint on one of their own spells, but not an Enchantment.'] },
+    },
+  },
+
   bind: { say: 'Choose 1 card from your hand for the Arcane Reserve.', done: 'Waiting for {name} to choose a card.', go: 'Put {card} in the Reserve', theirs: 'Already chosen: {name}.' },
   say: {
     collection: 'Collect 1 card: tap the Source or a card in the Array.',
@@ -103,7 +136,7 @@ export const S = {
   do: {
     draw: ['Draw {n} card', 'Draw {n} cards'], take: 'Take {card}', discard: ['Discard {n} card', 'Discard {n} cards'], learn: 'Learn {spell}', layAnyway: 'Lay these down anyway',
     empower: 'Add to make {spell}', empowerAnyway: 'Add these anyway', cast: 'Cast: {effect}', unlearnSome: ['Take back {n} card', 'Take back {n} cards'], unlearn: 'Take back the whole spell',
-    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'All moves so far', notes: 'Notes', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', swap: 'Swap a card', delay: 'Cast first, collect later',
+    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'All moves so far', notes: 'Notes', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', duel: 'Duel', duels: 'Duels', swap: 'Swap a card', delay: 'Cast first, collect later',
   },
   effect: { draw: 'draw {n}', trade: 'discard {d}, take 1', both: 'draw {n}, then discard {d} and take 1' },
   effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for 1', both: 'Draw {n}, trade {d} for 1', always: ['+{n} counter', '+{n} counters'] },
@@ -131,6 +164,7 @@ export const S = {
     discardExtra: 'No spell is asking you to discard that many cards now.',
     collectFirst: 'You haven’t collected a card yet this turn.',
     castAfterLearning: 'You have started learning, so Casting is over this turn.',
+    castAfterDuel: 'You have fought a duel, so Casting is over this turn.', duelTwice: 'You have already started a duel this turn.', duelLate: 'You have started learning. Duels come before that.', warded: 'That player is Warded until their next turn starts.',
     castTwice: 'You have already cast that spell this turn.',
     noCounters: ['You don’t have enough counters left. You have {n} in total.', 'You don’t have enough counters left. You have {n} in total.'],
     sourceShort: ['The Source has only {n} card left, which isn’t enough for this spell.', 'The Source has only {n} cards left, which isn’t enough for this spell.'],
@@ -156,6 +190,7 @@ export const S = {
     bound: '{who} put {card} in the Reserve', begins: '{who} went first', turn: '{who} started round {round}', drew: '{who} drew from the Source', drewReleased: ['{who} drew from the Released Reserve', '{who} drew {n} from the Released Reserve'],
     school: '{who} picked {school}', delayed: '{who} will collect after casting', swapped: '{who} swapped {give} for {card}', refilled: '{who} refilled the Array with {card}', keptTop: '{who} drew 2, kept 1 and put the other on top', keptBottom: '{who} drew 2, kept 1 and put the other at the bottom',
     setAside: '{who} set a card aside', tookAside: '{who} collected the card set aside', songTook: '{who} took 1 of the top cards', rite: '{who} performed {rite}', ritePts: '{who} performed {rite} for {pts}', duskAdded: '{who} added a card to the Released Reserve', duskPassed: '{who} added nothing',
+    duel: '{who} challenged {other} with {form}', duelWon: '{who} won the duel, {card} against {give}', duelBluff: '{who} won the duel, because {give} didn’t match its form', duelYield: '{who} yielded to {card}', duelFizzle: '{who} yielded to {card}, which didn’t match its form', spoils: '{who} took {card} from the duel', imprinted: '{who} put an Imprint on a spell belonging to {other}', imprintPaid: '{who} drew 1 for their Imprint',
     severance: '{who} started with the Severance', rift: 'Round {round}: a Rift of {n} opened', severed: '{who} put {card} in the Reserve and split the rest {split}', severedOnly: '{who} split the Rift {split}', claimed: '{who} chose {cards}', given: '{who} got {cards}',
     took: '{who} took {card}', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',
     learn: '{who} learned {spell}', empower: '{who} grew a spell into {spell}', unlearn: '{who} took back {back} from a {was}, leaving {spell}', unlearnAll: '{who} took back a whole {was}', reshape: '{who} reshaped {broke} into {spell}',
@@ -163,5 +198,5 @@ export const S = {
   },
   spells: ['{n} spell', '{n} spells'],
 
-  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
+  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', duelsStarted: 'Duels started', duelsWon: 'Duels won', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
 };

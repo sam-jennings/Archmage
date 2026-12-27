@@ -1,9 +1,9 @@
 // SHARED CARD TABLE — the page. Draws the table that game.js replays, and turns taps into moves.
 // Nothing here decides a rule: game.js says what a move does and what the rules object to.
 import '../assets/js/app.js';
-import { h, put, clear, store, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
+import { h, put, clear, store, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
+import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, check, apply, replay, summary, winner } from './game.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
@@ -86,7 +86,7 @@ async function lay(move, list, size) {
 }
 
 function logLine(e) {
-  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
+  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), form: e.form && S.duels.forms[e.form].name, other: e.q != null && (e.q === seat() ? S.youObject : who(e.q)), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
   const list = (made) => made.map((x) => (x.kind ? RULES.spells[x.kind].name + ' (' + x.size + ')' : S.notSpellLog)).join(', ');
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
@@ -209,17 +209,62 @@ function performRite(key) {
   };
   draw();
 }
-/** The Menders: trade one card that just came back for one in the Array. */
-function showSwap() {
+/** Trade a card for one in the Array: the Menders, or Displace in a duel. */
+function showSwap(from, words, go) {
   const s = game.table;
-  let give = s.swap.length === 1 ? s.swap[0] : null; let take = null;
+  let give = from.length === 1 ? from[0] : null; let take = null;
   const body = h('div', { class: 'ct-stack' });
   const box = dialog(S.swap.title, body);
   const row = (ids, on, tap) => h('div', { class: 'ct-hand' }, ids.map((id) => face(id, { on: on === id, onclick: () => { tap(id); draw(); } })));
-  const draw = () => put(clear(body), h('p', { class: 'ax-label' }, S.swap.give), row(sorted(s.swap), give, (id) => { give = id; }), h('p', { class: 'ax-label' }, S.swap.take), row(s.array.filter(Boolean), take, (id) => { take = id; }),
-    h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(S.swap.go, () => { box.close(''); act({ t: 'swap', give, take }); }, 'primary', { disabled: !give || !take })));
+  const draw = () => put(clear(body), h('p', { class: 'ax-label' }, words), row(sorted(from), give, (id) => { give = id; }), h('p', { class: 'ax-label' }, S.swap.take), row(s.array.filter(Boolean), take, (id) => { take = id; }),
+    h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(S.swap.go, () => { box.close(''); go({ give, take }); }, 'primary', { disabled: !give || !take })));
   draw();
 }
+const formTitle = (f) => [h('img', { class: 'ct-symbol', src: symbolUrl(FORMS[f]), alt: '', width: 18, height: 18 }), ' ' + fill(S.duels.formOf, { form: S.duels.forms[f].name, energy: energy(FORMS[f]).name })];
+const formLines = (f) => h('dl', { class: 'ct-outcomes' }, S.duels.results.map((r, i) => [h('dt', null, r), h('dd', null, S.duels.forms[f].does[i])]));
+function showDuels() {
+  const D = S.duels;
+  const three = game.table.players.length > 2;
+  const box = dialog(S.setup.duels, [h('ul', null, [...D.rules, three ? D.spoilsThree : D.spoilsTwo, three ? D.wardedRule : null].filter(Boolean).map((x) => h('li', null, x))),
+    Object.keys(FORMS).map((f) => h('section', { class: 'ct-info' }, h('h3', null, formTitle(f)), formLines(f))),
+    h('h3', null, D.imprints), h('p', null, D.imprintRule), btn(S.close, () => box.close(''), 'primary')]);
+}
+/** Start a duel: who, which form, which card, and for Imprint which spell. */
+function showDuel() {
+  const s = game.table;
+  const p = seat();
+  const D = S.duels;
+  const targets = others(s, p);
+  const free = targets.filter((i) => !s.players[i].warded);
+  let target = free.length === 1 ? free[0] : null; let form = null; let one = null; let spell = null;
+  const body = h('div', { class: 'ct-stack' });
+  const box = dialog(D.title, body);
+  const draw = () => {
+    const spells = target == null ? [] : s.players[target].book.filter(canImprint);
+    const bluff = form && one && !fitsForm(one, form);
+    const ready = target != null && form && one && (form !== 'imprint' || spell);
+    put(clear(body),
+      targets.length > 1 ? [h('p', { class: 'ax-label' }, D.whom), h('div', { class: 'ct-buttons' }, targets.map((i) => btn(who(i) + (s.players[i].warded ? ' (' + D.warded + ')' : ''), () => { target = i; spell = null; draw(); }, '', { 'aria-pressed': String(target === i), disabled: s.players[i].warded })))] : null,
+      h('p', { class: 'ax-label' }, D.which), h('div', { class: 'ct-forms' }, Object.keys(FORMS).map((f) => btn(formTitle(f), () => { form = f; draw(); }, '', { 'aria-pressed': String(form === f) }))),
+      form ? formLines(form) : null,
+      form === 'imprint' && target != null ? [h('p', { class: 'ax-label' }, fill(D.whichSpell, { name: who(target) })), spells.length ? spells.map((sp) => h('button', { type: 'button', class: 'ct-pickspell', 'aria-pressed': String(spell === sp.id), onclick: () => { spell = sp.id; draw(); } }, spellView(sp))) : h('p', null, D.noSpell)] : null,
+      h('p', { class: 'ax-label' }, D.card), h('div', { class: 'ct-hand' }, sorted(s.players[p].hand).map((id) => face(id, { on: one === id, fits: form && fitsForm(id, form), onclick: () => { one = id; draw(); } }))),
+      h('p', { class: 'ax-note', role: 'status' }, bluff ? D.bluff : one && duelValue(one) !== card(one).v ? fill(D.wild, { n: duelValue(one) }) : D.cardNote),
+      h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(D.go, () => { box.close(''); act({ t: 'duel', target, form, card: one, spell }); }, 'primary', { disabled: !ready })));
+  };
+  draw();
+}
+/** The two cards of this turn's duel. A card stays face down for the others until both are in. */
+function duelView(s, p) {
+  const d = s.duel;
+  const D = S.duels;
+  const hidden = () => h('span', { class: 'ct-card ct-back', role: 'img', 'aria-label': S.faceDown }, h('img', { src: url('assets/art/table/back.webp'), alt: '', width: 240, height: 341 }));
+  const side = (i, id, won) => h('div', { class: 'ct-side', dataset: { won: won ? '' : null } }, h('span', { class: 'ct-pile-name' }, who(i)), id ? (d.result || i === p ? face(id) : hidden()) : h('span', { class: 'ct-card ct-none' }), h('span', { class: 'ct-pile-n' }, won ? D.won : d.result && !id ? D.yielded : ''));
+  return h('section', { class: 'ct-rift ct-duel', 'aria-label': D.title }, side(d.a, d.strike, d.result === 'strike'),
+    h('div', { class: 'ct-duel-form' }, h('b', null, formTitle(d.form)), h('p', null, d.result === 'fizzle' ? D.fizzle : d.result ? D.forms[d.form].does[{ yield: 0, strike: 1, parry: 2 }[d.result]] : d.spell ? fill(D.onSpell, { spell: spellNamed(s, d) }) : D.waiting)),
+    side(d.d, d.guard, d.result === 'parry'));
+}
+const spellNamed = (s, d) => { const sp = s.players[d.d].book.find((x) => x.id === d.spell); return sp ? spellName(sp, sp.cards.length) : ''; };
 async function showReshape(startWith) {
   const book = game.table.players[seat()].book;
   let broken = [startWith];
@@ -296,7 +341,7 @@ const schoolBadge = (s, p) => (s.players[p].school ? h('button', { type: 'button
 /** Cards someone has been shown and must choose from. Only that player sees them. */
 function peekView(s, p) {
   const k = s.peek;
-  if (k.p !== p || k.kind === 'dusk') return null;
+  if (k.p !== p || !k.cards.length) return null;
   return h('section', { class: 'ct-rift', 'aria-label': S.peek[k.kind].title }, h('div', { class: 'ct-pile-name' }, S.peek[k.kind].title),
     h('div', { class: 'ct-share-cards' }, (k.kind === 'aside' ? sorted(k.cards) : k.cards).map((id) => face(id, { fk: 'peek-' + id, on: sel.peek === id, onclick: () => { sel = { ...none(), peek: sel.peek === id ? null : id }; paint(); } }))));
 }
@@ -304,6 +349,17 @@ function peekBar(s, p, out) {
   const k = s.peek;
   const P = S.peek[k.kind];
   if (k.p !== p) return out(fill(P.theirs, { name: who(k.p) }));
+  const [held] = sel.hand;
+  if (k.kind === 'guard') {
+    const v = { name: who(s.duel.a), form: S.duels.forms[s.duel.form].name };
+    return out(fill(s.players[p].hand.length ? P.say : P.noCards, v), held ? btn(fill(P.go, { card: nameOf(held) }), () => act({ t: 'choose', card: held }), 'primary') : null, btn(P.pass, () => act({ t: 'choose', card: null })));
+  }
+  if (k.kind === 'toss') return out(k.imprint ? P.imprint : P.say, held ? btn(fill(P.go, { card: nameOf(held) }), () => act({ t: 'choose', card: held }), 'primary') : null);
+  if (k.kind === 'displace') return out(fill(P.say, { n: k.left }), btn(S.do.swap, () => showSwap(s.players[p].hand, P.give, (x) => act({ t: 'choose', ...x })), 'primary'), btn(P.pass, () => act({ t: 'choose', give: null })));
+  if (k.kind === 'mark') {
+    const sp = s.players[p].book.find((x) => x.id === sel.spell && canImprint(x));
+    return out(P.say, sp ? btn(fill(P.go, { spell: spellName(sp, sp.cards.length) }), () => act({ t: 'choose', spell: sp.id }), 'primary') : null, btn(P.pass, () => act({ t: 'choose', spell: null })));
+  }
   if (k.kind === 'dusk') {
     const [id] = sel.hand;
     return out(P.say, id ? btn(fill(P.go, { card: nameOf(id) }), () => act({ t: 'choose', card: id }), 'primary') : null, btn(P.pass, () => act({ t: 'choose', card: null })));
@@ -321,7 +377,9 @@ function market(s, p) {
   return h('div', { class: 'ct-stack' }, s.players.map((q, i) => (q.school ? h('p', null, fill(S.schoolPicked, { who: who(i), school: S.schools[q.school].name })) : null)),
     s.market.map((key) => schoolCard(key, mineToDo ? btn(fill(S.schoolPick, { school: S.schools[key].name }), () => act({ t: 'school', school: key })) : null)));
 }
-const badge = (s, p) => schoolBadge(s, p) || (s.severance === p ? h('span', { class: 'ct-badge' }, S.severance) : null);
+/** Whose Imprints are on this spell. */
+const marks = (s, q, sp) => s.imprints.filter((x) => x.q === q && x.spell === sp.id).map((x) => h('span', { class: 'ct-mark' }, x.p === seat() ? S.duels.yourMark : fill(S.duels.mark, { name: who(x.p) })));
+const badge = (s, p) => schoolBadge(s, p) || (s.players[p].warded && s.players.length > 2 ? h('span', { class: 'ct-badge' }, S.duels.warded) : null) || (s.severance === p ? h('span', { class: 'ct-badge' }, S.severance) : null);
 /** The Schism: the cards on offer. The splitter sets one aside, then moves cards between two shares. */
 function rift(s, p) {
   const r = s.rift;
@@ -349,7 +407,7 @@ function rival(s, p) {
   const on = s.turn === p ? s.casts : [];
   return h('section', { class: 'ct-rival', dataset: { on: s.players.length > 2 && inPlay(s) && actor(s) === p ? '' : null } },
     label(who(p), badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: score(s, p) }))),
-    h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true))) : h('p', { class: 'ct-empty' }, S.theirBook)));
+    h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true), marks(s, p, sp))) : h('p', { class: 'ct-empty' }, S.theirBook)));
 }
 /** Hand cards that would make a spell with what is picked now. Silent until something is picked. */
 function fitting(s, p) {
@@ -377,7 +435,7 @@ function mine(s, p) {
         type: live ? 'button' : null, class: 'ct-spell', 'data-ready': castable(sp) ? '' : null, 'aria-pressed': live ? String(sel.spell === sp.id) : null, dataset: { fk: sp.id },
         'aria-label': live ? spellName(sp, sp.cards.length) + ', ' + t('pts', { n: spellPoints(sp) }) + (does(sp) ? ', ' + does(sp) : '') + (on.includes(sp.id) ? ', ' + S.counterOn : '') : null,
         onclick: live ? () => { sel = { ...sel, pile: null, part: [], spell: sel.spell === sp.id ? null : sp.id }; paint(); } : null,
-      }, spellView(sp, on.includes(sp.id) ? token('on') : null, false, (castable(sp) ? S.canCast + ' ' : '') + does(sp)))) : h('p', { class: 'ct-empty' }, S.bookEmpty))),
+      }, spellView(sp, on.includes(sp.id) ? token('on') : null, false, (castable(sp) ? S.canCast + ' ' : '') + does(sp)), marks(s, p, sp))) : h('p', { class: 'ct-empty' }, S.bookEmpty))),
     h('section', { class: 'ct-seat' },
       label(S.hand,
         btn(S.sort[sortBy], () => { sortBy = sortBy === 'energy' ? 'value' : 'energy'; store.set('table:sort', sortBy); paint(); }, 'quiet ct-sort', { 'aria-label': S.sortLabel + ': ' + S.sort[sortBy], 'data-fk': 'sort' }),
@@ -464,8 +522,9 @@ function bar(s, p) {
   const canCast = m.book.some((sp) => sp.kind && sp.kind !== 'enchantment' && !s.casts.includes(sp.id)) && free > 0;
   const extra = [
     m.school === 'chronomancers' && now === 'collection' && s.phase === 'main' && !s.delayed ? btn(S.do.delay, () => act({ t: 'delay' })) : null,
-    s.swap ? btn(S.do.swap, showSwap, 'primary') : null,
+    s.swap ? btn(S.do.swap, () => showSwap(s.swap, S.swap.give, (x) => act({ t: 'swap', ...x })), 'primary') : null,
     s.rites && !riteBlock(s, p) ? btn(S.do.rite, showRites) : null,
+    canDuel(s, p) ? btn(S.do.duel, showDuel) : null,
   ];
   const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }) }) : S.say.tradeTake)
     : s.swap ? S.say.swap : s.delayed && !s.collected && s.phase === 'main' ? S.say.delayed
@@ -536,7 +595,7 @@ function setupForm(done = () => {}) {
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote]]),
+    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo]]),
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
       h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 ? ' ' + S.schismTwo : '')),
       btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary'));
@@ -547,15 +606,22 @@ function setupForm(done = () => {}) {
 function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
 const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : S.setup.plain);
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
-const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats), seed, first: seed % seats, ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen), seed, first: seed % seats, ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
 const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
+/** Which forms were used, and how those duels went. */
+const duelRows = (s) => (s.expansion !== 'duels' ? [] : Object.keys(FORMS).map((f) => {
+  const list = s.stats.duels.filter((x) => x.form === f);
+  const n = (...r) => list.filter((x) => r.includes(x.result)).length;
+  return [S.duels.forms[f].name, list.length ? fill(S.duels.tally, { n: list.length, a: n('strike'), d: n('parry'), y: n('yield', 'fizzle') }) : S.over.none];
+}));
 /** What this expansion adds to a player's result. */
 function extraRows(s, p) {
   const O = S.over;
   if (s.expansion === 'schism') return [[O.chose, p.chose], [O.tookMore, p.tookMore]];
   if (s.expansion === 'schools') return p.school ? [[O.lean + ' (' + S.schools[p.school].name + ')', '+' + p.lean]] : [];
+  if (s.expansion === 'duels') return [[O.duelsStarted, p.duelsStarted], [O.duelsWon, p.duelsWon]];
   if (s.expansion === 'rites') return [...p.rites.map((r) => [fill(O.rite, { rite: S.rites[r.rite].name }), '+' + r.pts]), [O.dryTurns, p.dryTurns]];
   return [];
 }
@@ -570,6 +636,7 @@ function resultText(s) {
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds,
     r.emptiedBy != null ? O.emptied + ': ' + emptier(r, (p) => names[p]) : null,
+    ...duelRows(s).map(([k, v]) => k + ': ' + v),
     ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards]),
     ...(game.notes.length ? ['', S.notes.heading, ...game.notes.map((x) => '- ' + names[x.p] + ', ' + noteWhen(x) + ': ' + x.text.replace(/\s*\n\s*/g, ' '))] : []),
   ].filter((x) => x != null).join('\n');
@@ -586,7 +653,7 @@ function results(s) {
       h('ul', null, p.spells.length ? p.spells.map((x) => h('li', null, h('span', null, spellName(x, x.size)), h('b', null, x.pts))) : h('li', null, O.none)),
       h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), extraRows(s, p).map(([k, v]) => row(k, v)))))),
     h('h2', null, O.facts),
-    h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null),
+    h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null, duelRows(s).map(([k, v]) => row(k, v))),
     h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
     h('div', { class: 'ct-buttons' }, copy, btn(S.notes.add, showNotes), btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
 }
@@ -605,9 +672,9 @@ function table(s) {
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
-      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
+      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
-    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i))), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
+    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i))), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
     bar(s, p));
 }
 
