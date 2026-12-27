@@ -30,9 +30,9 @@ The French six-player session has not been run, so there are no tier tallies yet
 
 ## Rejected
 
-- **Spell types at a glance.** Play › Check already is the interactive model: enter cards,
-  see every spell with its effect and points, with the 5-component Enchantment scoped to
-  5–6 players. A second copy would compete with it.
+- **Spell types at a glance.** Rejected because Play › Check already was the interactive
+  model. That hand checker was removed on 2026-12-27, so this reason no longer holds; the
+  example plays now show spells being made from real cards.
 - **The Array / the Opening / Collection choices.** No session records confusion here, the
   board prints it, and it is a single either/or. The Opening's purpose is covered inside
   the Drought explainer, where it pays off.
@@ -49,7 +49,7 @@ so a node test can walk it. A shared engine draws any of them: a stage of real c
 and counters, one plain caption per step (the text equivalent, announced to screen
 readers), the choices as buttons, Back and Start again. Legality comes from the shared
 hand checker and every number from the rules data. They mount behind a "Show me"
-disclosure next to the rule in Rules and in Play, and are listed in Learn.
+disclosure next to the rule in Rules, and are listed in Learn.
 
 Where modelling a rule exposed a gap or a contradiction, the explainer says so in a
 "Rulebook unclear" note at that step instead of choosing silently. Those are listed in

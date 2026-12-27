@@ -37,7 +37,7 @@ export const clear = (node) => { node.replaceChildren(); return node; };
 
 // ── Strings ─────────────────────────────────────────────────────────────────────────
 const lookup = (key) => key.split('.').reduce((node, part) => (node == null ? node : node[part]), STRINGS);
-/** t('play.check.title'), t('pts', { n: 3 }) — arrays are [one, other] chosen by vars.n. */
+/** t('play.score.title'), t('pts', { n: 3 }) — arrays are [one, other] chosen by vars.n. */
 export function t(key, vars = {}) {
   let value = lookup(key);
   if (value == null) return key;
@@ -116,7 +116,7 @@ export const cardName = (card) => (card.e === 'wild' ? RULES.wild.name : energy(
 export function chip(card, opts = {}) {
   const name = cardName(card);
   const declaredAs = card.as && card.as.v != null ? (card.as.e ? cardName(card.as) : String(card.as.v)) : null;
-  const label = opts.label || (declaredAs ? name + ' ' + t('play.check.wildAs', { card: declaredAs }) : name);
+  const label = opts.label || (declaredAs ? name + ' ' + t('wildAs', { card: declaredAs }) : name);
   const node = h(opts.onclick ? 'button' : 'span', {
     class: 'ax-chip', dataset: { e: card.e }, type: opts.onclick ? 'button' : null, onclick: opts.onclick,
     'aria-label': label, role: opts.onclick ? null : 'img',
@@ -124,7 +124,7 @@ export function chip(card, opts = {}) {
     h('img', { src: symbolUrl(card.e), alt: '', width: 24, height: 24 }),
     h('span', { class: 'ax-chip-name', 'aria-hidden': 'true' }, energy(card.e).name + ' '),
     h('span', { class: 'ax-chip-v', 'aria-hidden': 'true' }, card.e === 'wild' ? RULES.wild.glyph : String(card.v)),
-    declaredAs && h('span', { class: 'ax-chip-as', 'aria-hidden': 'true' }, t('play.check.wildAs', { card: declaredAs })),
+    declaredAs && h('span', { class: 'ax-chip-as', 'aria-hidden': 'true' }, t('wildAs', { card: declaredAs })),
   );
   return node;
 }
@@ -148,16 +148,6 @@ export function versionBadge(asLink = true) {
 }
 
 // ── Effects ─────────────────────────────────────────────────────────────────────────
-/** One-line effect for a spell of this type and size, e.g. for hand-checker results. */
-export function effectLine(kind, size) {
-  const tier = castTier(kind, size);
-  if (tier.kind === 'always-active') return t('effect.active', { n: tier.counters });
-  const cast = (text) => t('effect.castPrefix') + ' ' + text.charAt(0).toLowerCase() + text.slice(1);
-  if (tier.kind === 'draw') return cast(t('effect.draw', { n: tier.draw }));
-  if (tier.kind === 'trade') return cast(t('effect.trade', tier));
-  const [draw, trade] = tier.parts;
-  return cast(t('effect.both', { draw: draw.draw, discard: trade.discard, take: trade.take }));
-}
 const sizeLabel = (tier, maxSize) => (tier.min === tier.max ? t('effect.sizes.exact', tier) : tier.max >= maxSize ? t('effect.sizes.open', tier) : t('effect.sizes.range', tier)) + ' ' + t('effect.sizeUnit');
 
 /** The effect-by-size rows for one spell type, as a <dl>. */
@@ -200,9 +190,8 @@ export const cardFan = () => h('figure', { class: 'ax-fan' },
   h('figcaption', null, t('fan.caption')),
 );
 
-// Line icons for the Play tabs (decorative; the word is always beside them).
+// Line icons for the Table Companion tabs (decorative; the word is always beside them).
 const ICONS = {
-  check: '<rect x="3" y="6" width="10" height="14" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V16M5.8 13l1.7 1.8 3-3.6"/>',
   spells: '<path d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1z"/>',
   turn: '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3v4.2h-4.2"/>',
   score: '<path d="M5 20v-6M12 20V4M19 20v-9"/>',
@@ -214,7 +203,7 @@ export function icon(name) {
   return box.firstChild;
 }
 
-/** Compact spell tile for Play (a disclosure). */
+/** Compact spell tile for the Table Companion and Learn (a disclosure). */
 export function spellTile(kind, groupId) {
   const spell = RULES.spells[kind];
   const column = RULES.scoreTable[kind];
@@ -357,7 +346,7 @@ export function variantNotes(section) {
 }
 
 /** Explainers registered for a slot on this page. A slot is a section id, optionally
- *  scoped to one page: 'unlearn', 'play:normal-turn', 'rules:recall'. */
+ *  scoped to one page: 'unlearn', 'play:counters', 'rules:recall'. */
 function explainersFor(slot) {
   const page = document.documentElement.dataset.page;
   return SITE.mounts.explainers.filter((e) => (e.slots || []).some((s) => s === slot || s === page + ':' + slot));
@@ -392,7 +381,7 @@ export function explainerMount(slot) {
   return h('div', { dataset: { mount: 'explainer:' + slot } }, explainersFor(slot).map((e) => explainerDisclosure(e)));
 }
 
-// ── Score calculator (shared by Play › Score and Rules › Recognition Points) ────────
+// ── Score calculator (shared by Table Companion › Score and Rules › Recognition Points) ────────
 export function scoreCalculator(onPick) {
   const S = 'play.score.';
   let rows = store.get('calc', []);

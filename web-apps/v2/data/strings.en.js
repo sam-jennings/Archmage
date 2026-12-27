@@ -6,13 +6,13 @@
 export const STRINGS = {
   lang: 'en',
 
-  nav: { play: 'Play', learn: 'Learn', rules: 'Rules', home: 'Home', studio: 'Studio' },
+  nav: { play: 'Companion', learn: 'Learn', rules: 'Rules', home: 'Home', studio: 'Studio' },
   navLabel: 'Site',
   skip: 'Skip to content',
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
   badgeTitle: 'Rules version and the variants under test',
-  pageTitle: { home: '{title}', play: 'Play · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
+  pageTitle: { home: '{title}', play: 'Table Companion · {title}', learn: 'Learn · {title}', examples: 'Example plays · {title}', rules: 'Rules · {title}', studio: 'Studio · {title}', trials: 'Ascension Trials · {title}', table: 'Card table · {title}' },
 
   status: { 'under-test': 'Under test', variant: 'Variant', clarification: 'Rule clarification', reminder: 'Reminder', proposed: 'Proposed', reconciling: 'In revision' },
   players: { label: 'Players', '2-4': '2–4', '5-6': '5–6', suffix: 'players' },
@@ -26,6 +26,7 @@ export const STRINGS = {
   components: ['{n} component', '{n} components'],
   counters: ['{n} counter', '{n} counters'],
   cards: ['{n} card', '{n} cards'],
+  wildAs: '= {card}',
 
   fan: { caption: 'Five cards, one spell: a Transfiguration', alt: 'Five game cards fanned out: Aether 5, Radiance 6, Void 7, Flux 8 and a wild' },
 
@@ -34,7 +35,6 @@ export const STRINGS = {
     trade: 'Discard {discard} from hand, take {take} from the Array.',
     both: 'Draw {draw} from the Source, then discard {discard} and take {take} from the Array.',
     active: ['Always active: +{n} counter.', 'Always active: +{n} counters.'],
-    castPrefix: 'Cast:',
     whenCast: 'When cast',
     alwaysActive: 'Always active',
     sizes: { exact: '{min}', range: '{min}–{max}', open: '{min}+' },
@@ -45,7 +45,7 @@ export const STRINGS = {
     eyebrow: 'A card game for {min}–{max} wizards',
     lead: 'Draw components from a failing Source and arrange them into spells. When the Drought ends, the strongest Spellbook renews the world’s magic.',
     doors: {
-      play: { when: 'At the table · on your phone', title: 'Play', text: 'Check a hand, see what a spell does, find your place in the turn, add up the score.', go: 'Open the table companion' },
+      play: { when: 'At the table · on your phone', title: 'Table Companion', text: 'A quick reference for during the game: the turn, the four spells, the score and the set-up.', go: 'Open the Table Companion' },
       learn: { when: 'Before your first game', title: 'Learn', text: 'The whole game in five minutes, one screen at a time.', go: 'Start the first-game path' },
       rules: { when: 'First read · settling a dispute', title: 'Rules', text: 'Every rule in the board’s order. Searchable and printable.', go: 'Read the full rules' },
     },
@@ -56,29 +56,8 @@ export const STRINGS = {
   },
 
   play: {
-    tabs: { check: 'Check', spells: 'Spells', turn: 'Turn', score: 'Score', 'set-up': 'Set-up' },
-    tabsLabel: 'Table companion',
-    firstGame: 'First game? Take the five-minute path.',
-    firstGameDismiss: 'Hide this',
-    check: {
-      title: 'Check your hand',
-      hand: 'Your components',
-      empty: 'Tap an energy, then a value.',
-      clear: 'Clear',
-      pickEnergy: 'Energy',
-      pickValue: '{energy} values',
-      wildCount: 'Wild {n}/{max}',
-      remove: 'Remove {card}',
-      add: 'Add {card}',
-      tooFew: 'Add at least {n} components to see spells.',
-      none: 'No spell in these components yet.',
-      whole: ['All {n} component forms one spell: {spell} · {pts}', 'All {n} components form one spell: {spell} · {pts}'],
-      largest: 'Not one spell together. Largest: {spell}, {size} · {pts}',
-      alsoHeading: 'These components also make',
-      wildAs: '= {card}',
-      wildNote: 'In a run, a wild shows one number it can stand for. You choose the number when you Learn the spell; then it is fixed. In a Conjuration or an Enchantment a wild declares nothing.',
-      results: 'Every spell in these components',
-    },
+    tabs: { turn: 'Turn', spells: 'Spells', score: 'Score', 'set-up': 'Set-up' },
+    tabsLabel: 'Table Companion',
     spells: { title: 'The four spells', wilds: 'Wilds', wildsSub: 'Any energy and value in this deck', example: 'Example', points: 'Recognition Points: {min} at {minSize} components, up to {max} at {maxSize}.', notAtThisCount: 'A {size}-component Enchantment needs Echo: 5–6 players only.' },
     turn: {
       title: 'Your turn',
@@ -97,7 +76,6 @@ export const STRINGS = {
       ladderHead: { size: 'Enchantment size', counters: 'Capacity', pts: 'Points' },
       reminders: 'Key reminders',
       begun: 'The Drought has begun',
-      why: 'Why casting stops',
       ends: 'The contest ends',
       works: 'Still works',
       stops: 'Stops',
@@ -120,7 +98,7 @@ export const STRINGS = {
       row: '{size}-component {spell}',
       example: 'A Spellbook holding these four spells scores {total}.',
     },
-    setup: { title: 'Set-up', energies: 'The energies', deckFor: 'Deck for {group} players', firstGame: 'First game? The five-minute path' },
+    setup: { title: 'Set-up', deckFor: 'Deck for {group} players', firstGame: 'First game? The five-minute path' },
   },
 
   setupSteps: {
@@ -160,24 +138,24 @@ export const STRINGS = {
 
   learn: {
     title: 'Your first game',
-    intro: 'Six short steps. About five minutes. Then open Play and start.',
+    intro: 'Six short steps. About five minutes. Then open the Table Companion and start.',
     step: 'Step {n} of {total}',
     next: 'Next',
     back: 'Back',
-    done: 'Open the table companion',
+    done: 'Open the Table Companion',
     steps: {
       goal: { title: 'The goal', after: 'Everything you do builds your Spellbook: the spells laid out in front of you.' },
       cards: { title: 'The cards', before: 'Every card is a component: one energy and one value. Learn the symbols; the colours help but the symbol is what counts.', after: 'A wild can be any of them.' },
       spells: { title: 'Four spells', before: 'A spell is {min} or more components in one of four patterns. Tap one to see what it does.' },
       turn: { title: 'Your turn', before: 'Three phases, and one small step that links them.', after: 'The counters you cast with come back at the Recall and pay for your learning. They are capacity, not money.' },
       drought: { title: 'The Drought', before: 'When the Source runs dry, the game changes.', after: 'No more casting. A few last turns to shape your Spellbook.' },
-      score: { title: 'Scoring', before: 'Bigger spells score far more than several small ones.', after: 'That is the whole game. Keep Play open on your phone for the details.' },
+      score: { title: 'Scoring', before: 'Bigger spells score far more than several small ones.', after: 'That is the whole game. Keep the Table Companion open on your phone for the details.' },
     },
     examples: 'Example plays',
     examplesIntro: 'See real turns laid out with cards, the way they look on the table.',
     explainers: 'Explainers',
     explainersEmpty: 'Interactive explainers for the trickier rules will appear here.',
-    explainersIntro: 'The rules that trip people up, to try for yourself. Each one also sits next to its rule in Rules and in Play.',
+    explainersIntro: 'The rules that trip people up, to try for yourself. Each one also sits next to its rule in Rules.',
   },
 
   studio: {

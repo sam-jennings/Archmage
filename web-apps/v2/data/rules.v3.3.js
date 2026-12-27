@@ -400,7 +400,6 @@ export const RULES = {
         { t: 'ref', name: 'spell:transfiguration' },
         { t: 'ref', name: 'spell:enchantment' },
         { t: 'ref', name: 'spell:perfect' },
-        { t: 'p', x: 'Not sure what your cards make? [Check your hand](play:check).' },
         { t: 'h', id: 'wilds', x: 'Wilds' },
         { t: 'p', x: '{wildSummary}' },
         { t: 'ref', name: 'wildLines' },

@@ -7,6 +7,12 @@ rules: v3.1 (under test)
 
 # Arcane Drought — player site v2: design brief
 
+> **Changed 2026-12-27 (Sam):** the **Play** door is now the **Table Companion** (menu label
+> "Companion"), without the hand checker. It is a quick reference with four tabs, **Turn ·
+> Spells · Score · Set-up**, and opens on Turn. The address is still `play/`. This replaces what
+> is said below about Play, its Check tab and its "First game?" strip. See
+> `meta/decisions/2026-12-27-table-companion.md`.
+
 Written before building. One page. The title on every v2 surface is **Arcane Drought**
 (set once in `data/site.js`); the winner is the **Renewer**.
 

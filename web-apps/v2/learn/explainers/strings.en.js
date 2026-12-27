@@ -14,7 +14,7 @@ export const X = {
     loading: 'Loading…',
     failed: 'This explainer could not load. The rule text is still correct.',
     scrub: 'Move through the steps',
-    players: 'Shown for {group} players. Change the player count in Play.',
+    players: 'Shown for {group} players. Change the player count in the Table Companion.',
     example: 'Example numbers',
   },
   counters: ['{n} counter', '{n} counters'],

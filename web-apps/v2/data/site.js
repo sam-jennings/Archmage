@@ -38,12 +38,12 @@ export const SITE = {
   // Prompt 2 fills `explainers`; Prompt 3 sets `trials`; Prompt 4 fills `expansions`.
   mounts: {
     explainers: [
-      { id: 'turn-counters', title: 'Counters through a turn', blurb: 'Cast, Recall, Learn: where your counters go and why they all come back.', href: 'learn/index.html#explainer-turn-counters', slots: ['play:normal-turn', 'rules:recall'] },
+      { id: 'turn-counters', title: 'Counters through a turn', blurb: 'Cast, Recall, Learn: where your counters go and why they all come back.', href: 'learn/index.html#explainer-turn-counters', slots: ['rules:recall'] },
       { id: 'capacity-timing', title: 'When capacity changes', blurb: 'Gains arrive next turn. Losses apply now, and you need room for them.', href: 'learn/index.html#explainer-capacity-timing', slots: ['play:counters', 'rules:enchantment-timing'] },
       { id: 'unlearn', title: 'Taking components back', blurb: 'Unlearn: one counter, one spell, any number of components.', href: 'learn/index.html#explainer-unlearn', slots: ['unlearn'] },
       { id: 'reshape', title: 'Reshape, a worked example', blurb: 'One counter per spell broken down; every component must land in a valid spell.', href: 'learn/index.html#explainer-reshape', slots: ['reshape'] },
-      { id: 'wild-declaration', title: 'Declaring a wild', blurb: 'A wild is what you say it is, until the spell is rebuilt.', href: 'learn/index.html#explainer-wild-declaration', slots: ['play:spells', 'rules:wilds'] },
-      { id: 'drought', title: 'The Drought', blurb: 'What happens when the Source runs dry, step by step.', href: 'learn/index.html#explainer-drought', slots: ['drought-turn'] },
+      { id: 'wild-declaration', title: 'Declaring a wild', blurb: 'A wild is what you say it is, until the spell is rebuilt.', href: 'learn/index.html#explainer-wild-declaration', slots: ['rules:wilds'] },
+      { id: 'drought', title: 'The Drought', blurb: 'What happens when the Source runs dry, step by step.', href: 'learn/index.html#explainer-drought', slots: ['rules:drought-turn'] },
     ],
     // Sections where an explainer link may appear once it exists (rules/play section ids).
     explainerSlots: ['counters', 'recall', 'enchantment-timing', 'wilds', 'reshape', 'unlearn', 'drought-turn'],

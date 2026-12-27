@@ -1,7 +1,7 @@
 {
   "name": "Arcane Drought",
   "short_name": "Drought",
-  "description": "Table companion and rules for the card game.",
+  "description": "Table Companion and rules for the card game.",
   "start_url": "play/index.html",
   "scope": "./",
   "display": "standalone",
