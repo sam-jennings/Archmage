@@ -1,7 +1,8 @@
 // The shared card table: rules readings, the turn, the Drought, undo, and whole random games.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, history, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { readFileSync } from 'node:fs';
+import { SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -706,7 +707,7 @@ test('Inner Flame, Held Note and Magnitude', () => {
 });
 
 const seen = new Set();
-const powers = new Set(); // Schools whose power the history saw used
+const powers = new Set(); // Schools whose power the story saw used
 const GAMES = 100;
 for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', { game: 'schism', ending: 'rift' }], ['Schism, draw 2 ending', { game: 'schism', ending: 'draw' }], ['The Schools', { game: 'schools' }], ['The Last Rites', { game: 'rites' }], ['plain, three players', {}, 3], ['The Schools, three players', { game: 'schools' }, 3], ['The Last Rites, three players', { game: 'rites' }, 3], ['Spell Duels', { game: 'duels' }], ['Spell Duels, three players', { game: 'duels' }, 3], ['Rituals and Seals', { game: 'seals' }], ['Rituals and Seals, three players', { game: 'seals' }, 3]]) test(GAMES + ' random games finish, never lose a card, and replay the same: ' + name, () => {
   let x = 42;
@@ -773,7 +774,7 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
     assert.equal(s.phase, 'over', 'game ' + g + ' ended');
     const done = replay(moves);
     assert.deepEqual(done.table, s);
-    const H = history(done.steps);
+    const H = story(done.steps);
     assert.deepEqual(H.rounds.at(-1), s.players.map((_, p) => score(s, p)));
     assert.equal(H.rounds.length, s.round);
     assert.deepEqual(H.players.map((q) => Object.values(q.casts).reduce((a, b) => a + b, 0)), s.stats.spellsCast);
@@ -800,7 +801,7 @@ test('the story of a game: scores by round, what each player did, and moves take
   go({ t: 'undo', n: r.undo.n, p });
   go({ t: 'learn', p, cards });
   go({ t: 'finish', p });
-  const H = history(r.steps);
+  const H = story(r.steps);
   assert.deepEqual([H.players[p].learn, H.players[p].source, H.players[1 - p].array, H.players[1 - p].learn], [1, 2, 1, 0]);
   assert.equal(H.rounds.length, 2);
   assert.deepEqual(H.rounds.at(-1), summary(r.table).players.map((x) => x.total));
@@ -823,6 +824,16 @@ test('answers after a game: only to our questions, the latest set counts, gone w
 test('the Depthseekers’ power counts only when they draw 3', () => {
   const s = rig({ book: [['void-01', 'void-03', 'void-05', 'void-07', 'void-09', 'void-12']] });
   s.players[0].school = 'depthseekers';
-  const used = (extra) => history([{ s }, { s: apply(s, { t: 'cast', p: 0, spell: s.players[0].book[0].id, extra }, 1), p: 0, t: 'cast' }]).players[0].school;
+  const used = (extra) => story([{ s }, { s: apply(s, { t: 'cast', p: 0, spell: s.players[0].book[0].id, extra }, 1), p: 0, t: 'cast' }]).players[0].school;
   assert.deepEqual([used(true), used(false)], [1, 0]);
+});
+
+test('the page’s own names never hide the browser’s', () => {
+  // Importing something called `history` once made "Open a new table" fail on the live site.
+  const text = readFileSync(new URL('../table/app.js', import.meta.url), 'utf8');
+  const imported = [...text.matchAll(/^import \{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((x) => x.trim().split(' as ').at(-1)));
+  const declared = [...text.matchAll(/^(?:const|let|var|(?:async )?function) (\w+)/gm)].map((m) => m[1]);
+  const browser = ['history', 'location', 'navigator', 'document', 'window', 'fetch', 'scrollTo', 'addEventListener', 'setTimeout', 'clearTimeout', 'CSS', 'performance', 'screen', 'name', 'event', 'open', 'close', 'print', 'stop', 'focus', 'blur', 'confirm', 'alert', 'prompt', 'status', 'origin', 'top', 'parent', 'self'];
+  const used = (name) => new RegExp('(?<![\\w.])' + name + '\\.').test(text);
+  assert.deepEqual([...imported, ...declared].filter((x) => browser.includes(x) && used(x)), []);
 });

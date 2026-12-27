@@ -931,7 +931,7 @@ function usedSchool(before, { s, p, t }, fresh) {
  * How the game went, read back from its steps (replay().steps). Nothing here is kept in the
  * table itself, so games already played have it too, and moves taken back don't count.
  */
-export function history(steps) {
+export function story(steps) {
   const end = steps.at(-1).s;
   const seats = end.players.map((x, p) => ({
     learn: 0, empower: 0, reshape: 0, unlearn: 0, casts: {}, drawn: 0, source: 0, array: 0, school: 0,

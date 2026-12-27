@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, history, QUESTIONS, winner } from './game.js';
+import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
@@ -778,7 +778,7 @@ function showQuestions(s) {
 }
 function resultText(s) {
   const r = summary(s);
-  const H = history(game.steps);
+  const H = story(game.steps);
   const answers = answerRows(s);
   const names = game.seats.slice(0, s.players.length).map((x) => x.name);
   const O = S.over;
@@ -804,7 +804,7 @@ function trialsLink(s) {
 /** Round by round, folded away under the scores. */
 function detailPart(s) {
   const D = S.detail;
-  const H = history(game.steps);
+  const H = story(game.steps);
   const row = (name, value) => [h('dt', null, name), h('dd', null, value)];
   const box = h('details', { class: 'ax-disc', open: detail ? true : null },
     h('summary', null, h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, D.title))),
