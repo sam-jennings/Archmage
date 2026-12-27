@@ -109,3 +109,9 @@ Sam chose to merge the repo's front page into this site's home. The home now has
 Rules, Play online, Expansions and Ascension Trials. Expansions is a menu item with its own page, sorted by
 what can be tried now. Design files are listed only in the Studio. Both link lists live in `data/library.js`.
 On phones the menu sits on its own row.
+
+## Rules at a glance (2026-12-27)
+
+From the site evaluation: the classic rules page was easier to scan. The Rules page now opens Spells with the four
+side by side (two by two on a phone, each linking to its full entry), and lays the existing Normal Turn steps in a
+row on wide screens. Both are drawn from the rules data; no rule text changed.

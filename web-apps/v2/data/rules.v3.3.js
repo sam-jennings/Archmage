@@ -396,6 +396,7 @@ export const RULES = {
         { t: 'flavour', x: 'Four ways to arrange what you hold. Your Spellbook is the proof.' },
         { t: 'p', x: 'A spell is {minSpellSize} or more components in one of four patterns. No spell may hold more than {maxSpellSize}.' },
         { t: 'p', x: 'A spell’s type is set by its components, not chosen. If they fit more than one type, it is the most specific: a same-energy run is always a Perfect Transmutation. Only a spell holding two or more wilds can still be read two ways: say which spell it is when you learn it, and it stays that spell until you rebuild it.' },
+        { t: 'ref', name: 'spellCompare' },
         { t: 'ref', name: 'spell:conjuration' },
         { t: 'ref', name: 'spell:transfiguration' },
         { t: 'ref', name: 'spell:enchantment' },
@@ -411,7 +412,7 @@ export const RULES = {
       title: 'Normal Turn',
       play: 'turn',
       blocks: [
-        { t: 'ref', name: 'turnSteps:normal' },
+        { t: 'ref', name: 'turnStrip:normal' },
         { t: 'h', id: 'collection', x: '1 · Collection' },
         { t: 'p', x: 'Choose one:' },
         { t: 'ul', items: ['Draw 1 component from the Source, **or**', 'Take 1 component from the Array and replace it from the Source at once.'] },

@@ -2,7 +2,7 @@
 // (sticky contents + search), fully usable on a phone, printable.
 import './app.js';
 import {
-  h, t, clear, rich, plain, store, url, playUrl, callout, versionBadge, energyLegend, spellFull, turnSteps, scoreTable, ladderTable,
+  h, t, clear, rich, plain, store, url, playUrl, callout, versionBadge, energyLegend, spellFull, spellCompare, turnSteps, scoreTable, ladderTable,
   deckTable, reminders, learningActions, whyNoCasting, variantNotes, scoreCalculator, effectRows, explainerMount,
   RULES, SITE, points, fill,
 } from './ui.js';
@@ -22,6 +22,8 @@ const REFS = {
   spell: (kind) => spellFull(kind),
   wildLines: () => ul(RULES.wildRule.lines),
   turnSteps: (mode) => turnSteps(mode, false),
+  turnStrip: (mode) => h('div', { class: 'ax-wide ax-turn-strip' }, turnSteps(mode, false)),
+  spellCompare: () => spellCompare(),
   variantNotes: (section) => h('div', { class: 'ax-stack-sm' }, variantNotes(section)),
   castingLines: () => ul(RULES.casting.lines),
   castEffects: () => h('div', { class: 'ax-panel ax-stack' }, h('span', { class: 'ax-label' }, t(R + 'castHead')),

@@ -41,6 +41,8 @@ export const STRINGS = {
     sizeUnit: 'components',
   },
 
+  compare: { draw: 'draw {n}', trade: 'discard {discard}, take {take}', both: '{a} effect, then {b} effect', foot: 'Bold numbers are how many components are in the spell.' },
+
   home: {
     eyebrow: 'A card game for {min}–{max} wizards',
     lead: 'Draw components from a failing Source and arrange them into spells. When the Drought ends, the strongest Spellbook renews the world’s magic.',

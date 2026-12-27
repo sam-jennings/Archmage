@@ -237,6 +237,30 @@ export function spellFull(kind) {
   );
 }
 
+/** The four spells side by side, for the Rules page. Each links to its full entry below.
+ *  Spans, not list items, so the page's search does not find every spell twice. */
+export function spellCompare() {
+  const lines = (spell) => {
+    if (spell.cast.kind === 'always-active') return RULES.enchantmentLadder.map((r) => [String(r.size), '+' + t('counters', { n: r.counters }) + (r.decks ? '*' : '')]);
+    if (spell.cast.kind === 'both') return [['', t('compare.both', { a: RULES.spells[spell.cast.order[0]].name, b: RULES.spells[spell.cast.order[1]].name })]];
+    return spell.cast.tiers.map((tier) => [sizeLabel(tier, spell.maxSize).replace(' ' + t('effect.sizeUnit'), ''), t('compare.' + spell.cast.kind, { n: tier.draw, ...tier })]);
+  };
+  return h('div', { class: 'ax-wide ax-stack-sm' },
+    h('div', { class: 'ax-compare' }, RULES.spellOrder.map((kind) => {
+      const spell = RULES.spells[kind];
+      return h('a', { class: 'ax-compare-card', href: '#' + kind },
+        h('span', { class: 'ax-compare-name' }, spell.name),
+        miniCards(spell.example),
+        h('span', { class: 'ax-compare-pattern' }, spell.pattern),
+        h('span', { class: 'ax-compare-effect' },
+          h('span', { class: 'ax-label' }, t(spell.cast.kind === 'always-active' ? 'effect.alwaysActive' : 'effect.whenCast')),
+          lines(spell).map(([size, text]) => h('span', { class: 'ax-compare-line' }, size ? h('b', null, size) : null, h('span', null, text)))),
+      );
+    })),
+    h('span', { class: 'ax-note ax-compare-foot' }, t('compare.foot') + (RULES.enchantmentLadder.some((r) => r.decks) ? ' * ' + t('energyOnly') + '.' : '')),
+  );
+}
+
 // ── Turn steps ──────────────────────────────────────────────────────────────────────
 /** Turn steps. With `track`, steps are buttons and the tapped one stays marked. */
 export function turnSteps(mode, track) {
