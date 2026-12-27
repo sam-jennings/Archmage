@@ -47,7 +47,7 @@ else if (query.get('ruleset') && findRuleset(query.get('ruleset')) && session.ph
 // Screen state that is never stored: who is holding the phone, open editors, messages.
 const ui = {
   mode: query.get('room') ? 'net' : 'pass', arriving: !!(table && table.me),
-  holder: null, gate: null, confirmLock: false, confirmBack: false,
+  holder: null, gate: null, confirmLock: false, confirmBack: false, powerOpen: false,
   bookFor: null, entry: 'cards', cards: [], energy: null, quick: { type: 'conjuration', size: 3, energy: null },
   revealed: 0, display: false, seals: null, error: null, nameDraft: '', codeDraft: (query.get('room') || '').toUpperCase(), busy: false, copied: false,
 };

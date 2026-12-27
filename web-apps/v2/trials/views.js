@@ -267,6 +267,7 @@ function viewBooks(c) {
     packPanel(c, { compact: true }),
     c.record ? guessPanel(c) : null,
     panels,
+    c.ruleset ? null : h('p', { class: 'ax-note' }, T('book.choosePack')),
     issues.map((i) => h('p', { class: 'tr-error', role: 'alert' }, i.code === 'duplicate-card' ? T('book.issue.duplicate-card', { card: cardName(i.card), who: list([...new Set(i.where.map(who))]) }) : i.code === 'too-many-wilds' ? T('book.issue.too-many-wilds', i) : T('book.issue.spell', { who: c.playerName(i.playerId) }))),
     !c.counts.includes(c.n) && c.ruleset ? h('p', { class: 'tr-error', role: 'alert' }, T('setup.need.count-not-supported', { n: c.n, counts: countsText(c) })) : null,
     empty.length && !waiting.length ? h('p', { class: 'ax-note' }, T('book.noSpells', { names: list(empty.map((p) => p.name)), verb: empty.length > 1 ? 'have' : 'has' })) : null,
@@ -302,6 +303,17 @@ function statusList(c) {
     h('span', { class: 'ax-note' }, session.locked[p.id] ? '✓ ' + T('alloc.lockedIn') : T('alloc.todo')))));
 }
 
+/** Every player's power totals. Public: only allocations are secret, so nothing here says what is left. */
+function everyonesPower(c) {
+  const { T, session, ui } = c;
+  // The screen is redrawn on every tap, so remember whether this was open.
+  return h('details', { class: 'ax-disc tr-everyone', open: ui.powerOpen ? true : null, ontoggle: (e) => { ui.powerOpen = e.target.open; } },
+    h('summary', { dataset: { fk: 'everyone' } }, h('span', { class: 'ax-disc-head' }, h('span', { class: 'ax-disc-title' }, T('alloc.everyone')))),
+    h('div', { class: 'ax-disc-body ax-stack-sm' },
+      h('p', { class: 'ax-note' }, T('alloc.everyoneNote')),
+      session.players.map((p) => h('div', null, h('b', null, p.name), powerLine(c, p.id)))));
+}
+
 function viewHandOff(c) {
   const { T, session, ui } = c;
   if (ui.gate) {
@@ -321,6 +333,7 @@ function viewHandOff(c) {
       ? [h('span', { class: 'tr-done' }, '✓ ' + p.name, h('span', { class: 'ax-note' }, ' · ' + T('alloc.lockedIn'))), h('button', { type: 'button', class: 'ax-btn ax-btn-quiet', onclick: () => c.set({ gate: p.id }) }, T('alloc.reopen'))]
       : h('button', { type: 'button', class: 'ax-btn tr-wide' + (waitingFor(session)[0].id === p.id ? ' ax-btn-primary' : ''), dataset: { fk: 'hand-' + p.id }, onclick: () => c.set({ gate: p.id }) }, T('alloc.handTo', { name: p.name }))))),
     everyone ? h('button', { type: 'button', class: 'ax-btn ax-btn-primary tr-wide tr-reveal', dataset: { fk: 'reveal' }, onclick: () => c.act({ type: 'reveal' }) }, T('alloc.reveal')) : null,
+    everyonesPower(c),
     backToBooks(c),
     packPanel(c, { warn: true, compact: true }),
   ];
@@ -403,6 +416,7 @@ function viewAllocate(c, pid) {
     h('div', { class: 'tr-private' }, h('span', null, '🔒 ' + T('alloc.private', { name: c.playerName(pid) })), netMode ? roomBadge(c) : h('button', { type: 'button', class: 'ax-btn', dataset: { fk: 'hide' }, onclick: () => c.set({ holder: null, confirmLock: false }) }, T('alloc.hide'))),
     pools.length ? h('section', { class: 'tr-pools', 'aria-label': T('alloc.pools') }, pools.map((p) => h('div', { class: 'tr-pool', dataset: { d: p.key, spent: p.left === 0 ? '' : null } }, h('b', null, p.left), h('span', null, p.name), h('small', null, T('alloc.left', { left: p.left, total: p.total }))))) : h('p', { class: 'ax-note' }, T('alloc.noPower')),
     eitherNote(c, state),
+    everyonesPower(c),
     mark && mark.player_counts.includes(c.n) ? h('p', { class: 'ax-note' }, '☆ ' + T('alloc.markNote', { n: mark.bonus })) : null,
     open.map((tr) => trialCard(c, tr, pid, a, rem)),
     shut.length ? h('section', { class: 'ax-panel ax-stack-sm tr-shut' }, h('span', { class: 'ax-label' }, T('alloc.cannot')), h('ul', null, shut.map((tr) => h('li', null, h('b', null, c.trialName(tr.id)), ' ' + requirementText(T, config, tr, c.domainName))))) : null,
@@ -432,6 +446,7 @@ function viewNetWaiting(c) {
     h('div', { class: 'ax-view-head' }, h('h1', null, T('alloc.heading')), roomBadge(c)),
     h('p', { class: 'ax-lead' }, session.net.revealing ? T('net.revealing') : everyone ? T('alloc.allLocked') : T('alloc.waiting', { names: list(waitingFor(session).map((p) => p.name)) })),
     statusList(c),
+    everyonesPower(c),
     session.locked[c.me] && !session.net.revealing ? h('button', { type: 'button', class: 'ax-btn', onclick: () => c.act({ type: 'unlock', playerId: c.me }) }, T('alloc.reopen')) : null,
     everyone && c.isHost && !session.net.revealing ? h('button', { type: 'button', class: 'ax-btn ax-btn-primary tr-wide tr-reveal', onclick: () => c.act({ type: 'reveal' }) }, T('alloc.reveal')) : null,
     everyone && !c.isHost && !session.net.revealing ? h('p', { class: 'ax-note' }, T('net.waitReveal')) : null,

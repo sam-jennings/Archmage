@@ -3,7 +3,7 @@ title: Ascension Trials
 aliases:
   - The Ascension Trial
   - Ascension Trial Advanced Variant
-version: 2.9
+version: 2.9.1
 type: variant-rules
 status: working-draft
 tags:
@@ -44,6 +44,8 @@ The Ascension Trials are the advanced endgame variant for experienced players. I
 ## Overview
 
 Your final Spellbook generates magical power across different domains. You secretly allocate this power to trials. The wizard with the highest legal power on each trial wins its Recognition Points. Most Recognition Points wins.
+
+Everyone's power is open: any player may see any other player's power totals at any time. Only the allocations are secret, until all players reveal them together.
 
 ### Strategy Primer: Building Toward the Trials
 

@@ -136,6 +136,7 @@ export const TRIALS_STRINGS = {
     removeSpell: 'Remove {spell}',
     either: 'Counted once: {list} from Perfect Transmutations also shows as Transformation. Spend each point as one or the other.',
     powerNone: 'No power yet.',
+    choosePack: 'Choose a rules package to see each player\'s power totals.',
     unplaced: {
       'no-such-domain': 'This package has no {domain} power, so the {domain} part of that spell counts for nothing here.',
       'size-not-valued': 'This package gives no power for an Enchantment of {size} components.',
@@ -165,6 +166,8 @@ export const TRIALS_STRINGS = {
     private: '{name} · private',
     hide: 'Hide',
     pools: 'Your power',
+    everyone: 'Everyone\'s power',
+    everyoneNote: 'Power is open for all to see. Only allocations are secret.',
     left: '{left} of {total} left',
     noPower: 'You have no power to allocate. Lock in to pass.',
     entryTotal: 'On this trial',

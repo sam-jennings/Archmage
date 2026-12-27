@@ -9,6 +9,12 @@ hypothesis: The hybrid rebuild (secret allocation retained, 2n-3 power formula, 
 
 # Ascension Trials
 
+## Power is open - 2026-12-27
+
+Sam confirmed that power totals are open to everyone and only allocations are secret, in every
+package (`meta/decisions/2026-12-27-trials-open-power.md`; Trials text 2.9 → 2.9.1). The companion
+shows an "Everyone's power" panel while allocating.
+
 ## Package review - 2026-12-27
 
 Sam asked to cut the six packages to the current text plus two, with an optional extra for
@@ -46,7 +52,7 @@ endgame variant, far enough into development that it warrants its own thread
 rather than living under the parked `expansions` thread.
 
 Three locations, three distinct jobs:
-- **Rules (canon):** `rulebook/Ascension Trials.md` (v2.9, working-draft, under
+- **Rules (canon):** `rulebook/Ascension Trials.md` (v2.9.1, working-draft, under
   reconciliation; 2–5p historical text per ruling 5A).
 - **Design history / proposals:** `ascension-trials/design-history/` — the numbered
   ASCENSION_TRIALS_01–08 docs: entry-cap rebuild (superseded), hybrid rebuild
