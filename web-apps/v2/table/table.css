@@ -143,6 +143,8 @@ button.ct-badge::after { content: ''; position: absolute; inset: -7px 0; }
 .ct-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ax-sp-2); }
 .ct-stepper { display: flex; align-items: center; gap: var(--ax-sp-4); font-size: 1.375rem; }
 
+.ct-note { overflow-wrap: anywhere; white-space: pre-line; }
+
 /* Result */
 .ct-scores { display: grid; gap: var(--ax-sp-4); }
 .ct-over h2 { font-size: 1.1875rem; display: flex; justify-content: space-between; border-bottom: 1px solid var(--ax-gold-line); padding-bottom: 4px; }

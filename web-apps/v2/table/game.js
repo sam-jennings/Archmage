@@ -575,22 +575,26 @@ export function apply(before, m, n) {
   return s;
 }
 
+export const NOTE_MAX = 500;
 /** Replay a room's moves: seats (who sits where), the current table, and what Undo would undo. */
 export function replay(moves) {
   const seats = [];
+  let notes = []; // thoughts typed during this game; Undo leaves them alone
   let stack = [];
   let version = TABLE_VERSION;
   moves.forEach((m, n) => {
     if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (seats.length < 2) seats.push({ id: m.id, name: m.name }); return; }
-    if (m.t === 'start') { if (seats.length < 2) return; version = m.v; stack = [{ n, s: deal(m, seats.length) }]; return; }
+    if (m.t === 'start') { if (seats.length < 2) return; version = m.v; notes = []; stack = [{ n, s: deal(m, seats.length) }]; return; }
     if (!stack.length) return;
     const top = stack.at(-1);
+    if (m.t === 'note') { if (seats[m.p] && typeof m.text === 'string' && m.text.trim()) notes.push({ n, p: m.p, text: m.text.trim().slice(0, NOTE_MAX), round: top.s.round, phase: top.s.phase }); return; }
+    if (m.t === 'unnote') { notes = notes.filter((x) => x.n !== m.n || x.p !== m.p); return; }
     if (m.t === 'undo') { if (stack.length > 1 && top.n === m.n) stack.pop(); return; }
     const s = apply(top.s, m, n);
     if (s !== top.s) stack.push({ n, s, p: m.p });
   });
   const top = stack.at(-1) || null;
-  return { seats, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
+  return { seats, notes, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
 }
 
 /** The numbers worth keeping after a game. */

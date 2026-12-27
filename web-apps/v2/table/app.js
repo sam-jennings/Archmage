@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { TABLE_VERSION, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
+import { TABLE_VERSION, NOTE_MAX, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
@@ -16,7 +16,7 @@ const me = store.get('table:me', null) || newId();
 store.set('table:me', me);
 let code = cleanCode(location.hash);
 let room = null;
-let game = { seats: [], table: null, undo: null };
+let game = { seats: [], notes: [], table: null, undo: null };
 let loaded = false;
 let online = false;
 let busy = false;
@@ -123,11 +123,30 @@ function showSpells() {
     h('h3', null, S.points), scoreTable('2-4'), btn(S.close, () => box.close(''), 'primary')]);
 }
 const howList = () => h('ul', null, S.how.map((x) => h('li', null, x)));
+const noteWhen = (x) => (x.phase === 'over' ? S.notes.after : x.phase === 'main' || x.phase === 'drought' ? fill(S.round, { n: x.round }) + (x.phase === 'drought' ? ', ' + S.drought : '') : S.notes.before);
+let noteDraft = ''; // kept if the box is closed before saving
+/** Your own notes. The other player's stay out of sight until the scores. */
+function showNotes() {
+  const input = h('textarea', { class: 'ct-input', id: 'ct-note', rows: 4, maxlength: NOTE_MAX });
+  input.value = noteDraft;
+  input.addEventListener('input', () => { noteDraft = input.value; });
+  const status = h('p', { class: 'ax-note', role: 'status' });
+  const list = h('div', { class: 'ct-stack' });
+  const change = async (move) => { save.disabled = true; const ok = await send({ ...move, p: seat() }); save.disabled = false; status.textContent = ok ? '' : S.failed; if (ok) draw(); return ok; };
+  const save = btn(S.notes.save, async () => {
+    if (!input.value.trim()) { input.focus(); return; }
+    if (await change({ t: 'note', text: input.value.trim() })) { noteDraft = ''; input.value = ''; status.textContent = S.notes.saved; }
+  }, 'primary');
+  const draw = () => put(clear(list), game.notes.filter((x) => x.p === seat()).reverse().map((x) => h('div', { class: 'ct-info' }, h('p', { class: 'ax-note' }, noteWhen(x)), h('p', { class: 'ct-note' }, x.text), btn(S.notes.remove, () => change({ t: 'unnote', n: x.n }), 'quiet'))));
+  draw();
+  const box = dialog(S.notes.title, [h('label', { class: 'ax-note', for: 'ct-note' }, S.notes.say), input, save, status, list, btn(S.close, () => box.close(''))]);
+}
 function showMore() {
   const s = game.table;
   const p = seat();
   const cap = (d) => { box.close(''); act({ t: 'cap', d }); };
   const box = dialog(S.more.title, [
+    btn(S.do.log, () => { box.close(''); showLog(); }),
     h('details', { class: 'ct-help' }, h('summary', null, S.howTitle), howList()),
     h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons()),
     s.expansion === 'schism' ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
@@ -535,6 +554,7 @@ function resultText(s) {
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds,
     r.emptiedBy != null ? O.emptied + ': ' + emptier(r, (p) => names[p]) : null,
     ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards]),
+    ...(game.notes.length ? ['', S.notes.heading, ...game.notes.map((x) => '- ' + names[x.p] + ', ' + noteWhen(x) + ': ' + x.text.replace(/\s*\n\s*/g, ' '))] : []),
   ].filter((x) => x != null).join('\n');
 }
 function results(s) {
@@ -550,7 +570,8 @@ function results(s) {
       h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), extraRows(s, p).map(([k, v]) => row(k, v)))))),
     h('h2', null, O.facts),
     h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null),
-    h('div', { class: 'ct-buttons' }, copy, btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
+    h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
+    h('div', { class: 'ct-buttons' }, copy, btn(S.notes.add, showNotes), btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
 }
 
 function table(s) {
@@ -567,7 +588,7 @@ function table(s) {
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
-      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.log, showLog, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
+      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
     h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [rival(s, 1 - p), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
     bar(s, p));
@@ -614,7 +635,7 @@ function paint() {
 /** Connect to the room in `code`. */
 async function enter() {
   if (room) room.close();
-  loaded = false; game = { seats: [], table: null, undo: null };
+  loaded = false; game = { seats: [], notes: [], table: null, undo: null };
   room = await openRoom(code, {
     onMoves(moves) {
       const old = game.table;

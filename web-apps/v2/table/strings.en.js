@@ -101,7 +101,7 @@ export const S = {
   do: {
     draw: ['Draw {n} card', 'Draw {n} cards'], take: 'Take {card}', discard: ['Discard {n} card', 'Discard {n} cards'], learn: 'Learn {spell}', layAnyway: 'Lay these down anyway',
     empower: 'Add to make {spell}', empowerAnyway: 'Add these anyway', cast: 'Cast: {effect}', unlearnSome: ['Take back {n} card', 'Take back {n} cards'], unlearn: 'Take back the whole spell',
-    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'Moves', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', swap: 'Swap a card', delay: 'Cast first, collect later',
+    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'All moves so far', notes: 'Notes', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', swap: 'Swap a card', delay: 'Cast first, collect later',
   },
   effect: { draw: 'draw {n}', trade: 'discard {d}, take 1', both: 'draw {n}, then discard {d} and take 1' },
   effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for 1', both: 'Draw {n}, trade {d} for 1', always: ['+{n} counter', '+{n} counters'] },
@@ -148,6 +148,7 @@ export const S = {
   reshape: { title: 'Reshape', pick: 'Choose the spells to break down. Each one costs 1 counter.', next: 'Break them down', sort: 'Pick cards for each new spell. Every card must be used.', make: 'Make {spell}', makeNone: 'Pick 3 or more cards', drop: 'Undo this one', left: ['{n} card left to place', '{n} cards left to place'], done: 'Finish reshape' },
 
   more: { title: 'Table', code: 'Table code: {code}', counters: 'Your counters', countersNote: 'The table keeps count for you. Change it only if a rule you’re testing needs it.', finish: 'End the game now', discard: ['Discard the card you picked', 'Discard the {n} cards you picked'], leave: 'Leave (the game is kept)', finishAsk: 'End the game and add up the scores?', rules: 'Spells and points', less: 'One counter fewer', plus: 'One counter more' },
+  notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then you both do, and they’re copied into the playtest log.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
   logTitle: 'Moves', logEmpty: 'Nothing yet.', close: 'Close',
   log: {
     bound: '{who} put {card} in the Reserve', begins: '{who} went first', turn: '{who} started round {round}', drew: '{who} drew from the Source', drewReleased: ['{who} drew from the Released Reserve', '{who} drew {n} from the Released Reserve'],

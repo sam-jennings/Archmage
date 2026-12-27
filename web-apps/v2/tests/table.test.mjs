@@ -191,6 +191,26 @@ test('undo takes back exactly the move it names, never the deal', () => {
   assert.deepEqual(replay([...moves, { t: 'undo', n: 4 }, { t: 'undo', n: 4 }]).table, base.table);
 });
 
+test('notes: Undo and the other player leave them alone; a new game starts afresh', () => {
+  const moves = opening(9);
+  const note = (p, text) => { moves.push({ t: 'note', p, text }); return moves.length - 1; };
+  const first = note(0, ' <b>Too slow?</b> ');
+  const card0 = replay(moves).table.players[0].hand[0];
+  moves.push({ t: 'bind', p: 0, card: card0 });
+  const second = note(1, 'x'.repeat(900));
+  note(1, '   ');
+  assert.equal(replay(moves).undo.n, second - 1, 'Undo still points at the last move');
+  moves.push({ t: 'undo', n: second - 1 }, { t: 'unnote', p: 1, n: first });
+  const { notes, table } = replay(moves);
+  assert.equal(table.players[0].bound, null);
+  assert.deepEqual(notes.map((x) => [x.p, x.text.length, x.phase]), [[0, 16, 'binding'], [1, 500, 'binding']]);
+  assert.equal(notes[0].text, '<b>Too slow?</b>');
+  moves.push({ t: 'unnote', p: 0, n: first });
+  assert.equal(replay(moves).notes.length, 1);
+  moves.push({ ...opening(10).at(-1) });
+  assert.deepEqual(replay(moves).notes, []);
+});
+
 /** A Schism table with the binding done, so the first Rift is open. */
 function schism(ending, seed = 5, first = 0) {
   let s = deal({ seed, first, at: T0, game: 'schism', ending });
