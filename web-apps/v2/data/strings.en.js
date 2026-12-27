@@ -39,7 +39,6 @@ export const STRINGS = {
     alwaysActive: 'Always active',
     sizes: { exact: '{min}', range: '{min}–{max}', open: '{min}+' },
     sizeUnit: 'components',
-    bothLine: 'Both effects, in order: the Conjuration draw, then the Transfiguration trade.',
   },
 
   home: {

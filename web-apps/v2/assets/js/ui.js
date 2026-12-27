@@ -169,10 +169,16 @@ export function effectRows(kind, groupId) {
     const max = groupId ? enchantmentMax(groupById(groupId).deck) : Infinity;
     for (const rung of RULES.enchantmentLadder) {
       const off = rung.size > max;
-      row(t('effect.sizes.exact', { min: rung.size }) + ' ' + t('effect.sizeUnit'), off ? t('energyOnly') : '+' + t('counters', { n: rung.counters }), off);
+      row(t('effect.sizes.exact', { min: rung.size }) + ' ' + t('effect.sizeUnit'), off ? t('energyOnly') : '+' + t('counters', { n: rung.counters }) + (!groupId && rung.decks ? ' (' + t('energyOnly') + ')' : ''), off);
     }
   } else if (spell.cast.kind === 'both') {
-    row(t('effect.whenCast'), t('effect.bothLine'));
+    // Two effects with different size steps: one row for every size at which either of them changes.
+    const [draws, trades] = spell.cast.order.map((k) => RULES.spells[k].cast.tiers);
+    const starts = [...new Set([...draws, ...trades].map((tier) => tier.min))].sort((a, b) => a - b);
+    starts.forEach((min, i) => {
+      const [draw, trade] = castTier(kind, min).parts;
+      row(sizeLabel({ min, max: i + 1 < starts.length ? starts[i + 1] - 1 : spell.maxSize }, spell.maxSize), t('effect.both', { draw: draw.draw, discard: trade.discard, take: trade.take }));
+    });
   } else {
     for (const tier of spell.cast.tiers) {
       row(sizeLabel(tier, spell.maxSize), spell.cast.kind === 'draw' ? t('effect.draw', { n: tier.draw }) : t('effect.trade', tier));
@@ -273,17 +279,18 @@ export function turnSteps(mode, track) {
 // ── Tables ──────────────────────────────────────────────────────────────────────────
 export function scoreTable(groupId, hit) {
   const T = RULES.scoreTable;
+  const top = RULES.enchantmentLadder.at(-1);
   const maxEnch = groupId ? enchantmentMax(groupById(groupId).deck) : Infinity;
   const head = h('tr', null, h('th', { scope: 'col' }, t('play.score.size')), T.columns.map((k) => h('th', { scope: 'col' }, h('abbr', { title: RULES.spells[k].name, style: 'text-decoration:none' }, RULES.spells[k].short))));
   const rows = T.sizes.map((size) => h('tr', null, h('th', { scope: 'row' }, size), T.columns.map((k) => {
     const value = points(k, size);
     if (value == null) return h('td', { class: 'ax-na' }, '—');
     if (k === 'enchantment' && size > maxEnch) return h('td', { class: 'ax-na', title: t('energyOnly') }, value + '*');
+    if (k === 'enchantment' && !groupId && top.decks && size === top.size) return h('td', { title: t('energyOnly') }, value + '*');
     return h('td', { dataset: { hit: hit && hit.kind === k && hit.size === size ? '' : null } }, value);
   })));
   const wrap = h('div', { class: 'ax-table-wrap' }, h('table', { class: 'ax-table' }, h('caption', { class: 'ax-vh' }, t('play.score.title')), h('thead', null, head), h('tbody', null, rows)));
-  const top = RULES.enchantmentLadder.at(-1);
-  const footnote = Number.isFinite(maxEnch) && top.size > maxEnch ? h('p', { class: 'ax-note' }, '* ' + t('play.spells.notAtThisCount', { size: top.size })) : null;
+  const footnote = (groupId ? top.size > maxEnch : top.decks) ? h('p', { class: 'ax-note' }, '* ' + t('play.spells.notAtThisCount', { size: top.size })) : null;
   return h('div', { class: 'ax-stack-sm' }, wrap, footnote);
 }
 
@@ -295,7 +302,7 @@ export function ladderTable(groupId) {
     h('tbody', null, RULES.enchantmentLadder.map((rung) => {
       const off = rung.size > max;
       return h('tr', null,
-        h('th', { scope: 'row' }, rung.size),
+        h('th', { scope: 'row' }, rung.size, !groupId && rung.decks ? h('span', { class: 'ax-note' }, ' (' + t('energyOnly') + ')') : null),
         off ? h('td', { class: 'ax-na', colspan: 2 }, t('energyOnly')) : [h('td', null, '+' + rung.counters), h('td', null, points('enchantment', rung.size))],
       );
     })),

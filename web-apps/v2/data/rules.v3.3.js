@@ -124,9 +124,10 @@ export const RULES = {
       maxSize: 15,
       cast: { kind: 'both', order: ['conjuration', 'transfiguration'] },
       castNotes: [
-        'Both effects are mandatory, in that order, for a single counter.',
-        'If you cannot complete the trade, you cannot cast this spell.',
-        'You can cast it only if the Source holds enough cards for both the draw and the Array refill. It never half-resolves.',
+        'One counter pays for both effects. Both are mandatory: the draw first, then the trade.',
+        'The draw comes first, so you may discard components you have just drawn. If you still cannot discard enough, you cannot cast this spell.',
+        'Discarded components go to the Arcane Reserve. Refill the Array from the Source straight away.',
+        'The Source must hold enough cards for both the draw and the Array refill: at least 2 for a spell of 3–5 components, at least 3 for 6 or more. It never half-resolves.',
       ],
     },
   },
@@ -200,6 +201,7 @@ export const RULES = {
       cost: { counters: 1 },
       short: 'Add components from your hand to a spell you already have.',
       details: [
+        'One counter however many components you add, but only to one spell. A second spell is a second Empower.',
         'The spell may grow and keep its type, grow an Enchantment to the next size, or change to another spell type.',
         'Growing an Enchantment raises your capacity from the start of your next turn.',
         'Wilds already in the spell keep their declared number.',
@@ -239,7 +241,7 @@ export const RULES = {
       'Counters are your capacity, not a resource you spend away.',
       'They work twice each turn: once to cast, then, after the Recall, once to learn.',
       'Casting fewer spells does not give you more learning actions. You always get every counter back.',
-      'You gain capacity by learning Enchantments. An Enchantment’s capacity always matches its current size.',
+      'You gain capacity by learning Enchantments. An Enchantment’s capacity always matches its current size, and every Enchantment you have adds its own.',
     ],
     timing: [
       'Whenever a learning action (Learn, Empower, Reshape or Unlearn) changes your Enchantments, compare the capacity they gave before it with what they give after. **More** arrives at the start of your **next turn**; until then you keep what you had.',
