@@ -3,12 +3,12 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { TABLE_VERSION, DECK, card, readings, castEffect, spellPoints, bookPoints, countersLeft, step, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
+import { TABLE_VERSION, DECK, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, check, apply, replay, summary, winner } from './game.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
 const main = document.getElementById('main');
 const fill = (text, vars = {}) => (Array.isArray(text) ? text[vars.n === 1 ? 0 : 1] : text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-const art = (id) => url('assets/art/table/' + (id.startsWith('wild') ? 'wild' : id) + '.webp');
+const art = (id) => url('assets/art/table/' + (id.startsWith('wild') ? 'wild' : id.split('~')[0]) + '.webp');
 const nameOf = (id) => cardName(card(id));
 const btn = (text, onclick, kind = '', extra = {}) => h('button', { type: 'button', class: 'ax-btn' + (kind ? ' ax-btn-' + kind : ''), onclick, ...extra }, text);
 
@@ -22,7 +22,7 @@ let online = false;
 let busy = false;
 let error = null;
 let lookBack = false; // after the game: look at the table instead of the scores
-const none = () => ({ hand: [], pile: null, spell: null, part: [], tithe: null, moved: [], share: null });
+const none = () => ({ hand: [], pile: null, spell: null, part: [], tithe: null, moved: [], share: null, peek: null });
 let sel = none();
 let setup = store.get('table:setup', { game: null, ending: SCHISM.endings[0] });
 const seat = () => game.seats.findIndex((x) => x.id === me);
@@ -83,7 +83,7 @@ async function lay(move, list, size) {
 }
 
 function logLine(e) {
-  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
+  const v = { ...e, who: who(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
   const list = (made) => made.map((x) => (x.kind ? RULES.spells[x.kind].name + ' (' + x.size + ')' : S.notSpellLog)).join(', ');
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
@@ -107,10 +107,10 @@ function showLog() {
   const box = dialog(S.logTitle, [lines.length ? h('ol', { class: 'ct-log' }, lines.map((e) => h('li', { dataset: { k: e.k } }, logLine(e)))) : h('p', null, S.logEmpty), btn(S.close, () => box.close(''))]);
 }
 /** What a spell does, in a few words: "Draw 1", "Trade 2 for 1", "+1 counter". */
-function effectOf(sp, words = S.effectShort) {
+function effectOf(sp, school, words = S.effectShort) {
   if (!sp.kind) return '';
   if (sp.kind === 'enchantment') return fill(words.always, { n: castTier('enchantment', sp.cards.length).counters });
-  const fx = castEffect(sp);
+  const fx = castEffect(sp, school);
   return fill(fx.draw && fx.take ? words.both : fx.draw ? words.draw : words.trade, { n: fx.draw, d: fx.discard });
 }
 function showSpells() {
@@ -130,7 +130,7 @@ function showMore() {
   const box = dialog(S.more.title, [
     h('details', { class: 'ct-help' }, h('summary', null, S.howTitle), howList()),
     h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons()),
-    s.expansion ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
+    s.expansion === 'schism' ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
     s.phase !== 'over' ? [
       h('h3', null, S.more.counters), h('p', { class: 'ax-note' }, S.more.countersNote),
       h('div', { class: 'ct-stepper' }, btn('−', () => cap(-1), '', { 'aria-label': S.more.less }), h('b', null, s.players[p].counters), btn('+', () => cap(1), '', { 'aria-label': S.more.plus })),
@@ -140,6 +140,63 @@ function showMore() {
     h('a', { class: 'ax-btn', href: url('index.html') }, S.more.leave),
     btn(S.close, () => box.close(''), 'primary'),
   ]);
+}
+const schoolCard = (key, ...extra) => h('section', { class: 'ct-info' }, h('h3', null, S.schools[key].name), h('p', null, S.schools[key].talent), S.schools[key].note ? h('p', { class: 'ax-note' }, S.schools[key].note) : null, h('p', null, h('b', null, S.lean + ' '), S.schools[key].lean), extra);
+function showSchools() {
+  const s = game.table;
+  const box = dialog(S.schoolsTitle, [s.players.map((q, i) => (q.school ? h('div', null, h('p', { class: 'ax-label' }, who(i)), schoolCard(q.school, h('p', { class: 'ax-note' }, fill(S.leanNow, { n: t('pts', { n: lean(s, i) }) })))) : null)), h('p', { class: 'ax-note' }, S.schoolsNote), btn(S.close, () => box.close(''), 'primary')]);
+}
+/** The eight Rites: what each does, whether it's still there, and Perform when you can. */
+function showRites() {
+  const s = game.table;
+  const p = seat();
+  const block = s.phase === 'over' ? 'riteEarly' : riteBlock(s, p);
+  const box = dialog(S.ritesTitle, [
+    h('p', { class: 'ax-note' }, block ? fill(S.riteWhy[block] || S.warn[block], {}) : fill(S.riteLeft, { n: RITE_LIMIT - s.players[p].rites.length })),
+    Object.keys(RITES).map((key) => {
+      const done = s.rites[key];
+      const R = S.rites[key];
+      return h('section', { class: 'ct-info', dataset: { done: done ? '' : null } }, h('h3', null, R.name), h('p', null, h('b', null, S.riteCost + ' '), R.cost), h('p', null, R.effect),
+        done ? h('p', { class: 'ax-note' }, fill(done.silenced ? S.riteSilenced : S.riteDone, { who: who(done.p) })) : !block ? btn(fill(S.ritePerform, { rite: R.name }), () => { box.close(''); performRite(key); }) : null);
+    }),
+    btn(S.close, () => box.close(''), 'primary')]);
+}
+function performRite(key) {
+  const s = game.table;
+  const me = s.players[seat()];
+  const R = RITES[key];
+  const W = S.rites[key];
+  let paid = R.all ? me.hand.slice() : [];
+  let spell = null; let target = null; let one = null; let by = null;
+  const body = h('div', { class: 'ct-stack' });
+  const box = dialog(W.name, body);
+  const tapCards = (ids, on, tap) => h('div', { class: 'ct-hand' }, sorted(ids).map((id) => face(id, { on: on(id), onclick: () => { tap(id); draw(); } })));
+  const draw = () => {
+    clear(body);
+    const books = R.spell ? me.book.filter((sp) => riteSpell(key, sp)) : [];
+    const targets = Object.keys(RITES).filter((k) => k !== 'silence' && !s.rites[k]);
+    const move = { t: 'rite', rite: key, cards: paid, spell, target, card: one, by };
+    const ready = paysFor(key, paid, me.hand) && (!R.spell || spell) && (key !== 'silence' || target) && (key !== 'transposition' || (one && by));
+    put(body, h('p', null, h('b', null, S.riteCost + ' '), W.cost), h('p', null, W.effect),
+      R.all ? h('p', { class: 'ax-note' }, fill(S.riteAll, { n: me.hand.length })) : R.cost ? [h('p', { class: 'ax-label' }, fill(S.ritePay, { n: paid.length, of: R.cost })), me.hand.length ? tapCards(me.hand, (id) => paid.includes(id), (id) => { paid = toggle(paid, id); if (one === id) { one = null; by = null; } }) : h('p', null, S.handEmpty)] : null,
+      R.spell ? [h('p', { class: 'ax-label' }, S.riteSpell), books.length ? books.map((sp) => h('button', { type: 'button', class: 'ct-pickspell', 'aria-pressed': String(spell === sp.id), onclick: () => { spell = sp.id; draw(); } }, spellView(sp))) : h('p', null, S.riteNoSpell)] : null,
+      key === 'silence' ? [h('p', { class: 'ax-label' }, S.riteTarget), h('div', { class: 'ct-buttons' }, targets.map((k) => btn(S.rites[k].name, () => { target = k; draw(); }, '', { 'aria-pressed': String(target === k) })))] : null,
+      key === 'transposition' ? [h('p', { class: 'ax-label' }, S.riteShift), tapCards(me.hand.filter((id) => !paid.includes(id) && (canShift(id, 1) || canShift(id, -1))), (id) => one === id, (id) => { one = id; by = null; }),
+        one ? h('div', { class: 'ct-buttons' }, [-1, 1].filter((d) => canShift(one, d)).map((d) => btn(fill(S.riteBecome, { n: card(one).v + d }), () => { by = d; draw(); }, '', { 'aria-pressed': String(by === d) }))) : null] : null,
+      h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(S.riteGo, () => { box.close(''); act(move); }, 'primary', { disabled: !ready })));
+  };
+  draw();
+}
+/** The Menders: trade one card that just came back for one in the Array. */
+function showSwap() {
+  const s = game.table;
+  let give = s.swap.length === 1 ? s.swap[0] : null; let take = null;
+  const body = h('div', { class: 'ct-stack' });
+  const box = dialog(S.swap.title, body);
+  const row = (ids, on, tap) => h('div', { class: 'ct-hand' }, ids.map((id) => face(id, { on: on === id, onclick: () => { tap(id); draw(); } })));
+  const draw = () => put(clear(body), h('p', { class: 'ax-label' }, S.swap.give), row(sorted(s.swap), give, (id) => { give = id; }), h('p', { class: 'ax-label' }, S.swap.take), row(s.array.filter(Boolean), take, (id) => { take = id; }),
+    h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => box.close('')), btn(S.swap.go, () => { box.close(''); act({ t: 'swap', give, take }); }, 'primary', { disabled: !give || !take })));
+  draw();
 }
 async function showReshape(startWith) {
   const book = game.table.players[seat()].book;
@@ -172,14 +229,14 @@ async function showReshape(startWith) {
 /** A card. Covered cards show number + symbol; fully visible ones show number + emblem. Never both. */
 function face(id, { covered, on, fresh, fits, onclick, as, fk } = {}) {
   const c = card(id);
-  const label = nameOf(id) + (as != null ? ' ' + fill(S.wildAs, { v: as }) : '') + (fits ? ', ' + S.fits : '');
-  return h(onclick ? 'button' : 'span', { type: onclick ? 'button' : null, class: 'ct-card', role: onclick ? null : 'img', 'aria-label': label, 'aria-pressed': onclick ? String(!!on) : null, onclick, dataset: { e: c.e, fresh: fresh ? '' : null, fits: fits ? '' : null, fk: onclick ? fk || id : null } },
+  const label = nameOf(id) + (as != null ? ' ' + fill(S.wildAs, { v: as }) : '') + (fits ? ', ' + S.fits : '') + (id !== printed(id) ? ', ' + fill(S.shifted, { v: card(printed(id)).v }) : '');
+  return h(onclick ? 'button' : 'span', { type: onclick ? 'button' : null, class: 'ct-card', role: onclick ? null : 'img', 'aria-label': label, 'aria-pressed': onclick ? String(!!on) : null, onclick, dataset: { e: c.e, fresh: fresh ? '' : null, fits: fits ? '' : null, shift: id !== printed(id) ? '' : null, fk: onclick ? fk || id : null } },
     covered ? null : h('img', { class: 'ct-emblem', src: art(id), alt: '', width: 240, height: 341, decoding: 'async' }),
     h('span', { class: 'ct-corner' }, h('b', null, as != null ? as : c.v), covered ? h('img', { src: symbolUrl(c.e), alt: '', width: 16, height: 16 }) : null));
 }
 const spellView = (sp, extra, brief, effect) => [
   h('span', { class: 'ct-fan', dataset: { long: sp.cards.length > 10 ? '' : null } }, sp.cards.map((id, i) => face(id, { covered: i < sp.cards.length - 1, as: sp.as[id] })), extra),
-  h('span', { class: 'ct-spell-name' }, sp.kind ? RULES.spells[sp.kind][brief ? 'short' : 'name'] : S.notSpell),
+  h('span', { class: 'ct-spell-name' }, sp.kind ? RULES.spells[sp.kind][brief ? 'short' : 'name'] : S.notSpell, sp.sealed ? ' (' + S.sealed + ')' : ''),
   h('span', { class: 'ct-spell-does' }, h('b', null, t('pts', { n: spellPoints(sp) })), effect ? h('span', null, effect) : null),
 ];
 const token = (kind) => h('img', { class: 'ct-token', src: url('assets/art/table/counter.webp'), alt: '', width: 96, height: 96, dataset: { kind } });
@@ -213,7 +270,36 @@ function shared(s, mine) {
     h('div', { class: 'ct-array' }, h('span', { class: 'ct-pile-name' }, S.array), h('div', { class: 'ct-array-cards' }, s.array.map(slot))),
     pile('reserve', S.reserve, s.reserve.length, s.reserve[0], false));
 }
-const badge = (s, p) => (s.severance === p ? h('span', { class: 'ct-badge' }, S.severance) : null);
+const schoolBadge = (s, p) => (s.players[p].school ? h('button', { type: 'button', class: 'ct-badge', onclick: showSchools }, S.schools[s.players[p].school].short) : null);
+/** Cards someone has been shown and must choose from. Only that player sees them. */
+function peekView(s, p) {
+  const k = s.peek;
+  if (k.p !== p || k.kind === 'dusk') return null;
+  return h('section', { class: 'ct-rift', 'aria-label': S.peek[k.kind].title }, h('div', { class: 'ct-pile-name' }, S.peek[k.kind].title),
+    h('div', { class: 'ct-share-cards' }, (k.kind === 'aside' ? sorted(k.cards) : k.cards).map((id) => face(id, { fk: 'peek-' + id, on: sel.peek === id, onclick: () => { sel = { ...none(), peek: sel.peek === id ? null : id }; paint(); } }))));
+}
+function peekBar(s, p, out) {
+  const k = s.peek;
+  const P = S.peek[k.kind];
+  if (k.p !== p) return out(fill(P.theirs, { name: who(k.p) }));
+  if (k.kind === 'dusk') {
+    const [id] = sel.hand;
+    return out(P.say, id ? btn(fill(P.go, { card: nameOf(id) }), () => act({ t: 'choose', card: id }), 'primary') : null, btn(P.pass, () => act({ t: 'choose', card: null })));
+  }
+  const id = sel.peek;
+  if (!id) return out(P.say);
+  const rest = k.cards.filter((x) => x !== id);
+  const v = { card: nameOf(id), other: rest[0] && nameOf(rest[0]) };
+  if (k.kind === 'archive') return out(fill(P.then, v), btn(P.top, () => act({ t: 'choose', card: id }), 'primary'), btn(P.bottom, () => act({ t: 'choose', card: id, bottom: true }), 'primary'));
+  if (k.kind === 'song' && rest.length > 1) return out(fill(P.then, v), rest.map((x) => btn(nameOf(x), () => act({ t: 'choose', card: id, rest: [x, ...rest.filter((y) => y !== x)] }), 'primary')));
+  return out(P.say, btn(fill(P.go, v), () => act({ t: 'choose', card: id }), 'primary'));
+}
+function market(s, p) {
+  const mineToDo = s.turn === p;
+  return h('div', { class: 'ct-stack' }, s.players.map((q, i) => (q.school ? h('p', null, fill(S.schoolPicked, { who: who(i), school: S.schools[q.school].name })) : null)),
+    s.market.map((key) => schoolCard(key, mineToDo ? btn(fill(S.schoolPick, { school: S.schools[key].name }), () => act({ t: 'school', school: key })) : null)));
+}
+const badge = (s, p) => schoolBadge(s, p) || (s.severance === p ? h('span', { class: 'ct-badge' }, S.severance) : null);
 /** The Schism: the cards on offer. The splitter sets one aside, then moves cards between two shares. */
 function rift(s, p) {
   const r = s.rift;
@@ -240,7 +326,7 @@ function rival(s, p) {
   const r = s.players[p];
   const on = s.turn === p ? s.casts : [];
   return h('section', { class: 'ct-rival' },
-    label(who(p), badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: bookPoints(r.book) }))),
+    label(who(p), badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: score(s, p) }))),
     h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true))) : h('p', { class: 'ct-empty' }, S.theirBook)));
 }
 /** Hand cards that would make a spell with what is picked now. Silent until something is picked. */
@@ -249,22 +335,22 @@ function fitting(s, p) {
   const sp = m.book.find((x) => x.id === sel.spell);
   if (sel.part.length || (!sp && sel.hand.length < RULES.limits.minSpellSize - 1)) return [];
   const base = [...(sp ? sp.cards : []), ...sel.hand];
-  return m.hand.filter((id) => !sel.hand.includes(id) && readings([...base, id], sp || null).length);
+  return m.hand.filter((id) => !sel.hand.includes(id) && readings([...base, id], sp ? asGrown(sp, m.school) : null).length);
 }
 function mine(s, p) {
   const m = s.players[p];
   const live = inPlay(s);
   const on = s.turn === p ? s.casts : [];
   const free = countersLeft(s, p);
-  const tapHand = (id) => { sel = s.phase === 'binding' ? { ...none(), hand: sel.hand.includes(id) ? [] : [id] } : { ...sel, pile: null, part: [], hand: toggle(sel.hand, id) }; paint(); };
+  const tapHand = (id) => { sel = s.phase === 'binding' || (s.peek && s.peek.p === p) ? { ...none(), hand: sel.hand.includes(id) ? [] : [id] } : { ...sel, pile: null, part: [], hand: toggle(sel.hand, id) }; paint(); };
   const fits = live ? fitting(s, p) : [];
   // Nothing is cast in the Drought, so only Enchantments still do anything there.
-  const does = (sp) => (s.phase === 'main' || sp.kind === 'enchantment' ? effectOf(sp) : '');
-  const castable = (sp) => s.turn === p && step(s) === 'casting' && !s.trade && sp.kind && sp.kind !== 'enchantment' && !check(s, { t: 'cast', p, spell: sp.id }).length;
+  const does = (sp) => (s.phase === 'main' || sp.kind === 'enchantment' ? effectOf(sp, m.school) : '');
+  const castable = (sp) => s.turn === p && step(s) === 'casting' && !s.trade && !s.peek && sp.kind && sp.kind !== 'enchantment' && !check(s, { t: 'cast', p, spell: sp.id }).length;
   const canTap = live || (s.phase === 'binding' && !m.bound);
   return [
     h('section', { class: 'ct-mine' },
-      label(S.book, badge(s, p), h('b', null, t('pts', { n: bookPoints(m.book) }))),
+      label(S.book, badge(s, p), h('b', null, t('pts', { n: score(s, p) }))),
       h('div', { class: 'ct-book' }, m.book.length ? m.book.map((sp) => h(live ? 'button' : 'div', {
         type: live ? 'button' : null, class: 'ct-spell', 'data-ready': castable(sp) ? '' : null, 'aria-pressed': live ? String(sel.spell === sp.id) : null, dataset: { fk: sp.id },
         'aria-label': live ? spellName(sp, sp.cards.length) + ', ' + t('pts', { n: spellPoints(sp) }) + (does(sp) ? ', ' + does(sp) : '') + (on.includes(sp.id) ? ', ' + S.counterOn : '') : null,
@@ -291,6 +377,8 @@ function bar(s, p) {
     const [id] = sel.hand;
     return out((s.players[1 - p].bound ? fill(S.bind.theirs, { name: other }) + ' ' : '') + S.bind.say, id ? btn(fill(S.bind.go, { card: nameOf(id) }), () => act({ t: 'bind', card: id }), 'primary') : null);
   }
+  if (s.phase === 'schools') return out(s.turn === p ? S.schoolSay : fill(S.schoolWait, { name: other }));
+  if (s.peek) return peekBar(s, p, out);
   const myTurn = s.turn === p;
   const n = sel.hand.length;
   const spell = m.book.find((x) => x.id === sel.spell) || null;
@@ -299,7 +387,7 @@ function bar(s, p) {
 
   if (n || spell) {
     const all = spell ? [...spell.cards, ...sel.hand] : sel.hand;
-    const list = n ? readings(all, spell) : [];
+    const list = n ? readings(all, spell && asGrown(spell, m.school)) : [];
     const about = (r) => spellShort(r, all.length) + '. ' + RULES.spells[r.kind].pattern + '.';
     const fits = fitting(s, p).length;
     const few = !spell && n < RULES.limits.minSpellSize;
@@ -321,8 +409,10 @@ function bar(s, p) {
         if (stay.length && !left.length && !(await confirmBox(S.ask.titleSoft, [S.warn.allBack], S.ask.yes))) return;
         if (left.length) lay({ t: 'unlearn', spell: spell.id, cards }, left, stay.length); else act({ t: 'unlearn', spell: spell.id, cards });
       };
-      const fx = castEffect(spell);
-      if (s.phase === 'main' && spell.kind && spell.kind !== 'enchantment' && !s.used && !sel.part.length) buttons.push(btn(fill(S.do.cast, { effect: fill(fx.draw && fx.take ? S.effect.both : fx.draw ? S.effect.draw : S.effect.trade, { n: fx.draw, d: fx.discard }) }), () => act({ t: 'cast', spell: spell.id }), 'primary'));
+      const canCastNow = s.phase === 'main' && spell.kind && spell.kind !== 'enchantment' && !s.used && !s.recalled && !sel.part.length;
+      const fx = castEffect(spell, m.school);
+      if (canCastNow && canDrawThree(spell, m.school)) buttons.push(btn(fill(S.do.cast, { effect: fill(S.effect.draw, { n: 3 }) }), () => act({ t: 'cast', spell: spell.id, extra: true }), 'primary'));
+      if (canCastNow) buttons.push(btn(fill(S.do.cast, { effect: fill(fx.draw && fx.take ? S.effect.both : fx.draw ? S.effect.draw : S.effect.trade, { n: fx.draw, d: fx.discard }) }), () => act({ t: 'cast', spell: spell.id }), 'primary'));
       buttons.push(btn(sel.part.length ? fill(S.do.unlearnSome, { n: sel.part.length }) : S.do.unlearn, back, sel.part.length ? 'primary' : ''));
       buttons.push(btn(S.do.reshape, () => showReshape(spell.id)));
       const tray = h('div', { class: 'ct-tray' }, h('p', { class: 'ct-say' }, S.tray), h('div', { class: 'ct-tray-cards' }, spell.cards.map((id) => face(id, { fk: 'tray-' + id, as: spell.as[id], on: sel.part.includes(id), onclick: () => { sel = { ...sel, part: toggle(sel.part, id) }; paint(); } }))));
@@ -349,11 +439,17 @@ function bar(s, p) {
   const now = step(s);
   const free = countersLeft(s, p);
   const canCast = m.book.some((sp) => sp.kind && sp.kind !== 'enchantment' && !s.casts.includes(sp.id)) && free > 0;
+  const extra = [
+    m.school === 'chronomancers' && now === 'collection' && s.phase === 'main' && !s.delayed ? btn(S.do.delay, () => act({ t: 'delay' })) : null,
+    s.swap ? btn(S.do.swap, showSwap, 'primary') : null,
+    s.rites && !riteBlock(s, p) ? btn(S.do.rite, showRites) : null,
+  ];
   const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }) }) : S.say.tradeTake)
-    : now === 'collection' ? (s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
+    : s.swap ? S.say.swap : s.delayed && !s.collected && s.phase === 'main' ? S.say.delayed
+    : now === 'collection' ? (s.released && m.aside ? S.say.aside : s.released && m.song === 'now' ? S.say.song : s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
       : s.lastTurn ? (s.expansion && s.ending === 'rift' ? S.say.lastRift : S.say.lastTurn)
         : now === 'casting' ? (canCast ? S.say.casting : S.say.castingNone) : free > 0 ? S.say.learning : S.say.spent;
-  return out(say, btn(S.do.end, () => act({ t: 'end' }), now !== 'collection' && !s.trade ? 'primary' : ''));
+  return out(say, extra, btn(S.do.end, () => act({ t: 'end' }), s.collected && !s.trade && !s.swap ? 'primary' : ''));
 }
 
 // ── Screens ─────────────────────────────────────────────────────────────────────────
@@ -405,7 +501,7 @@ function setupForm(done = () => {}) {
       h('input', { type: 'radio', name: 'ct-' + key, checked: setup[key] === value, onchange: () => { setup = { ...setup, [key]: value }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ['schism', O.schism, O.schismNote]]),
+    put(clear(box), pick(O.game, 'game', [[null, O.plain, O.plainNote], ['schism', O.schism, O.schismNote], ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote]]),
       setup.game === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
       h('p', { class: 'ax-note' }, setup.game === 'schism' ? S.startSchism : S.startNote),
       btn(S.start, () => { done(); start(); }, 'primary'));
@@ -414,11 +510,19 @@ function setupForm(done = () => {}) {
   return box;
 }
 function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
-const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : S.setup.plain);
-const start = () => { const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: TABLE_VERSION, seed, first: seed % 2, ...(setup.game ? { game: setup.game, ending: setup.ending } : {}) }, () => (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : S.setup.plain);
+const start = () => { const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: TABLE_VERSION, seed, first: seed % 2, ...(setup.game ? { game: setup.game, ending: setup.game === 'schism' ? setup.ending : null } : {}) }, () => (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
-const firstLabel = (s) => (s.expansion ? S.over.firstSchism : S.over.first);
+const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
+/** What this expansion adds to a player's result. */
+function extraRows(s, p) {
+  const O = S.over;
+  if (s.expansion === 'schism') return [[O.chose, p.chose], [O.tookMore, p.tookMore]];
+  if (s.expansion === 'schools') return p.school ? [[O.lean + ' (' + S.schools[p.school].name + ')', '+' + p.lean]] : [];
+  if (s.expansion === 'rites') return [...p.rites.map((r) => [fill(O.rite, { rite: S.rites[r.rite].name }), '+' + r.pts]), [O.dryTurns, p.dryTurns]];
+  return [];
+}
 function resultText(s) {
   const r = summary(s);
   const names = game.seats.map((x) => x.name);
@@ -430,7 +534,7 @@ function resultText(s) {
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds,
     r.emptiedBy != null ? O.emptied + ': ' + emptier(r, (p) => names[p]) : null,
-    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...(s.expansion ? [O.chose + ': ' + p.chose, O.tookMore + ': ' + p.tookMore] : []), O.cards + ': ' + p.cards]),
+    ...r.players.flatMap((p, i) => ['', names[i] + ': ' + p.total, ...p.spells.map((x) => '- ' + (x.kind ? RULES.spells[x.kind].name : S.notSpell) + ', ' + t('cards', { n: x.size }) + ': ' + x.pts), O.cast + ': ' + p.cast, O.discards + ': ' + p.discards, ...extraRows(s, p).map(([k, v]) => k + ': ' + v), O.cards + ': ' + p.cards]),
   ].filter((x) => x != null).join('\n');
 }
 function results(s) {
@@ -443,7 +547,7 @@ function results(s) {
     h('h1', null, w == null ? O.tie : w === seat() ? O.youWin : fill(O.win, { name: who(w) })),
     h('div', { class: 'ct-scores' }, r.players.map((p, i) => h('section', null, h('h2', null, who(i), ' ', h('b', null, p.total)),
       h('ul', null, p.spells.length ? p.spells.map((x) => h('li', null, h('span', null, spellName(x, x.size)), h('b', null, x.pts))) : h('li', null, O.none)),
-      h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), s.expansion ? [row(O.chose, p.chose), row(O.tookMore, p.tookMore)] : null)))),
+      h('dl', null, row(O.cards, p.cards), row(O.cast, p.cast), row(O.discards, p.discards), extraRows(s, p).map(([k, v]) => row(k, v)))))),
     h('h2', null, O.facts),
     h('dl', null, row(O.game, gameName(s)), r.minutes ? row(O.time, fill(O.minutes, { n: r.minutes })) : null, row(firstLabel(s), who(r.first)), row(O.rounds, r.rounds), row(O.droughtRounds, r.droughtRounds), r.emptiedBy != null ? row(O.emptied, emptier(r, who)) : null),
     h('div', { class: 'ct-buttons' }, copy, btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
@@ -453,19 +557,19 @@ function table(s) {
   const p = seat();
   const now = step(s);
   const live = inPlay(s);
-  const get = s.expansion && !drawsInstead(s) ? 'rift' : 'collection';
+  const get = s.expansion === 'schism' && !drawsInstead(s) ? 'rift' : 'collection';
   const track = s.phase === 'drought' ? [get, 'learning'] : [get, 'casting', 'learning'];
-  return h('div', { class: 'ct-page', dataset: { turn: live && s.turn === p ? 'mine' : null } },
+  return h('div', { class: 'ct-page', dataset: { turn: (live || s.phase === 'schools') && actor(s) === p ? 'mine' : null } },
     h('header', { class: 'ct-status' },
       h('div', { class: 'ct-turn' },
-        h('h1', null, !live ? (s.expansion ? S.setup.schism : S.title) : s.turn === p ? S.yourTurn : fill(S.theirTurn, { name: who(s.turn) })),
-        !live && s.expansion ? h('span', null, S.setup.short[s.ending]) : null,
+        h('h1', null, !live ? (s.expansion ? S.setup[s.expansion] : S.title) : s.peek && s.peek.p !== s.turn ? (s.peek.p === p ? S.yourChoice : fill(S.theirChoice, { name: who(s.peek.p) })) : s.turn === p ? S.yourTurn : fill(S.theirTurn, { name: who(s.turn) })),
+        !live && s.expansion === 'schism' ? h('span', null, S.setup.short[s.ending]) : null,
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
-      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.log, showLog, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), btn(S.do.more, showMore, 'quiet'))),
+      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.log, showLog, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
-    h('div', { class: 'ct-table' }, rival(s, 1 - p), s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift) : null, mine(s, p)),
+    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [rival(s, 1 - p), s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p)]),
     bar(s, p));
 }
 
@@ -490,10 +594,11 @@ function paint() {
     if (!sp) sel.spell = null;
     sel.part = sp ? sel.part.filter((id) => sp.cards.includes(id)) : [];
     if (!s.rift || !s.rift.cards.includes(sel.tithe)) { sel.tithe = null; sel.moved = []; }
+    if (!s.peek || !s.peek.cards.includes(sel.peek)) sel.peek = null;
     if (!s.rift || !s.rift.shares) sel.share = null;
     if (sel.pile && sel.pile !== 'source' && !s.array.includes(sel.pile)) sel.pile = null;
   }
-  const mineNow = playing && inPlay(s) && s.turn === seat();
+  const mineNow = playing && inPlay(s) && actor(s) === seat();
   if (mineNow && !wasMine && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(80);
   wasMine = mineNow;
   if (playing) keepAwake();

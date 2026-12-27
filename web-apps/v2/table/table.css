@@ -74,12 +74,20 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-shared-dry .ct-pile { width: auto; }
 
 /* The Schism: the Rift */
-.ct-rift { --w: 46px; display: grid; gap: 6px; padding: 10px; border: 1px solid var(--ax-gold); border-radius: var(--ax-r-md); background: var(--ax-gold-wash); }
+.ct-rift { --w: 46px; display: grid; gap: 10px; padding: 10px; border: 1px solid var(--ax-gold); border-radius: var(--ax-r-md); background: var(--ax-gold-wash); }
 .ct-shares { display: flex; flex-wrap: wrap; gap: var(--ax-sp-2); }
 .ct-share { display: grid; align-content: start; gap: 6px; padding: 8px; color: inherit; background: var(--ax-surface); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); text-align: left; }
 .ct-share[aria-pressed='true'] { outline: 2px solid var(--ax-gold-bright); background: var(--ax-gold-wash); }
 .ct-share-cards { display: flex; gap: 6px; }
 .ct-badge { padding: 0 8px; border: 1px solid var(--ax-gold); border-radius: 999px; color: var(--ax-gold); }
+
+button.ct-badge { min-height: 30px; font: inherit; background: none; cursor: pointer; position: relative; }
+button.ct-badge::after { content: ''; position: absolute; inset: -7px 0; }
+.ct-share-cards { flex-wrap: wrap; }
+.ct-info { display: grid; gap: 6px; padding: var(--ax-sp-3); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); background: var(--ax-surface); }
+.ct-info[data-done] > :not(.ax-note) { opacity: 0.55; }
+.ct-dialog [aria-pressed='true'].ax-btn { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); }
+.ct-card[data-shift]::after { content: '±'; position: absolute; right: 4px; bottom: 2px; font-weight: 700; color: var(--ax-gold-bright); }
 
 /* Choosing the game */
 .ct-options { display: grid; gap: var(--ax-sp-2); min-width: 0; margin: 0; padding: 0 0 var(--ax-sp-2); border: 0; }

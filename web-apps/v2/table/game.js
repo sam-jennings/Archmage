@@ -15,17 +15,34 @@ export const TABLE_VERSION = '2/' + RULES.id;
 // the `start` move says which version this game tries: 'rift' keeps splitting, 'draw' drops it.
 export const SCHISM = { reveal: 4, droughtReveal: 3, droughtDraw: 2, endings: ['rift', 'draw'] };
 
+// The Schools v0.2 and The Last Rites v0.2 (expansion/schools-and-last-rites/).
+export const SCHOOLS = ['ashbinders', 'depthseekers', 'archivists', 'chronomancers', 'menders', 'harmonists', 'lucent', 'gravewrights'];
+/** Rites. `cost`: how many cards to banish from hand, and what they must share. */
+export const RITES = {
+  binding: { cost: 2, same: 'energy', pts: 2, spell: true },
+  pattern: { cost: 3, same: 'energy', pts: 5, needs: 6 },
+  ash: { cost: 3, all: true, max: 4 },
+  grave: { cost: 1 },
+  transposition: { cost: 2, same: 'number' },
+  sundering: { cost: 0, pts: 4, spell: true, size: 3 },
+  silence: { cost: 3, same: 'energy' },
+  dusk: { cost: 2 },
+};
+export const RITE_LIMIT = 2;
+
 const GROUP = groupById('2-4');
 export const DECK = RULES.decks[GROUP.deck];
 const MIN = RULES.limits.minSpellSize;
 const MAX = RULES.limits.maxSpellSize;
 const ENCH_MAX = enchantmentMax(GROUP.deck);
 
-// ── Cards: 'void-07', 'wild-1' ──────────────────────────────────────────────────────
+// ── Cards: 'void-07', 'wild-1'; 'void-08~07' is Void 7 made into an 8 by Transposition ──────────────────────────────────────────────────────
 export function card(id) {
   const [e, n] = id.split('-');
-  return e === 'wild' ? { id, e, v: null } : { id, e, v: Number(n) };
+  return e === 'wild' ? { id, e, v: null } : { id, e, v: parseInt(n, 10) };
 }
+/** The card as printed. */
+export const printed = (id) => (id.includes('~') ? id.split('-')[0] + '-' + id.split('~')[1] : id);
 const isWild = (id) => id.startsWith('wild');
 export const fullDeck = () => [
   ...DECK.energies.flatMap((e) => Array.from({ length: DECK.maxValue - DECK.minValue + 1 }, (_, i) => e + '-' + String(DECK.minValue + i).padStart(2, '0'))),
@@ -92,34 +109,68 @@ export const bookPoints = (book) => book.reduce((n, sp) => n + spellPoints(sp), 
 const grant = (sp) => (sp.kind === 'enchantment' ? castTier('enchantment', sp.cards.length).counters : 0);
 const grants = (book) => book.reduce((n, sp) => n + grant(sp), 0);
 
-/** What casting this spell does: { draw, discard, take }. */
-export function castEffect(sp) {
+/** What casting this spell does: { draw, discard, take }. A School can change it; `extra` is the Depthseekers' choice to draw 3. */
+export function castEffect(sp, school = null, extra = false) {
   const out = { draw: 0, discard: 0, take: 0 };
   if (!sp.kind) return out;
   const tier = castTier(sp.kind, sp.cards.length);
   for (const part of tier.parts || [tier]) { out.draw += part.draw || 0; out.discard += part.discard || 0; out.take += part.take || 0; }
+  if (school === 'ashbinders' && sp.kind === 'transfiguration') out.discard = Math.min(out.discard, 1);
+  if (extra && canDrawThree(sp, school)) out.draw = 3;
   return out;
 }
+
+export const canDrawThree = (sp, school) => school === 'depthseekers' && sp.kind === 'conjuration' && sp.cards.length >= 6;
+/** The spell as Empower sees it: the Lucent Order may number the wilds again. */
+export const asGrown = (sp, school) => (school === 'lucent' ? { ...sp, as: {} } : sp);
+
+/** Points for a School's Lean, on the Spellbook as it stands. */
+export function lean(s, p) {
+  const { school, book } = s.players[p];
+  const spells = book.filter((sp) => sp.kind);
+  const size = (sp) => sp.cards.length;
+  const largest = (q) => Math.max(0, ...q.book.filter((sp) => sp.kind).map(size));
+  const cards = spells.flatMap((sp) => sp.cards);
+  switch (school) {
+    case 'ashbinders': return spells.filter((sp) => sp.kind === 'transfiguration').length;
+    case 'depthseekers': return 2 * spells.filter((sp) => sp.kind === 'conjuration' && size(sp) >= 6).length;
+    case 'archivists': return spells.length >= 4 ? 2 : 0;
+    case 'chronomancers': return spells.some((sp) => size(sp) >= 5) ? 2 : 0;
+    case 'menders': return Math.min(4, new Set(spells.map((sp) => sp.kind)).size);
+    case 'harmonists': return new Set(cards.filter((id) => !isWild(id)).map((id) => card(id).e)).size;
+    case 'lucent': return Math.min(4, 2 * cards.filter(isWild).length);
+    case 'gravewrights': return s.players.every((q, i) => i === p || largest(q) < largest(s.players[p])) ? 2 : 0;
+    default: return 0;
+  }
+}
+/** Everything a player has scored so far. */
+export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.players[p].ritePts;
 
 // ── The table ───────────────────────────────────────────────────────────────────────
 export function deal({ seed, first, at, game = null, ending = null }, seats = 2) {
   const deck = shuffle(fullDeck(), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: GROUP.startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [] }));
   return {
     seed, first, startedAt: at, endedAt: null,
-    phase: 'binding', // 'binding' | 'main' | 'drought' | 'over'
+    phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
     players, array: deck.splice(0, S.arraySize), source: deck, reserve: [], released: null,
     expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
+    market: game === 'schools' ? shuffle(SCHOOLS, seed + 101).slice(0, seats + 2) : null,
+    rites: game === 'rites' ? {} : null, banished: [], riteDone: false, dryTurn: false,
+    peek: null, // someone must choose a card before anything else happens: { kind, p, cards, held }
+    swap: null, delayed: false, recalled: false, // the Menders' offer; the Chronomancers' late Collection
     rift: null, severance: game === 'schism' ? first : null, lead: first,
-    turn: first, round: 1, collected: false, casts: [], used: 0, trade: null, lastTurn: false,
-    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0) },
+    turn: game === 'schools' ? (first + seats - 1) % seats : first, round: 1, collected: false, casts: [], used: 0, trade: null, lastTurn: false,
+    stats: { droughtRound: null, emptiedBy: null, spellDiscards: seats > 0 ? Array(seats).fill(0) : [], spellsCast: Array(seats).fill(0), chose: Array(seats).fill(0), tookMore: Array(seats).fill(0), dryTurns: Array(seats).fill(0) },
     fresh: [], log: [],
   };
 }
 export const inPlay = (s) => s.phase === 'main' || s.phase === 'drought';
 /** Where the player is in their turn. */
-export const step = (s) => (s.rift ? 'rift' : !s.collected ? 'collection' : s.phase === 'drought' || s.used ? 'learning' : 'casting');
+export const step = (s) => (s.rift ? 'rift' : !s.collected && !(s.delayed && s.phase === 'main') ? 'collection' : s.phase === 'drought' || s.used || s.recalled ? 'learning' : 'casting');
+/** Whose tap the table is waiting for. */
+export const actor = (s) => (s.peek ? s.peek.p : s.turn);
 /** Counters still free: during Casting those not on a spell, after Recall those not spent. */
 export const countersLeft = (s, p) => s.players[p].counters - (s.turn === p && inPlay(s) ? (step(s) === 'learning' ? s.used : s.casts.length) : 0);
 const clone = ({ log, ...rest }) => ({ ...JSON.parse(JSON.stringify(rest)), log: log.slice() }); // log entries never change
@@ -152,13 +203,14 @@ function rebuilt(s, m, n) {
   const swap = (next) => me.book.flatMap((x) => (x === sp ? (next ? [next] : []) : [x]));
   if (m.t === 'empower') {
     if (!holdsAll(me.hand, m.cards)) return null;
-    return { cost: 1, hand: without(me.hand, m.cards), book: swap(makeSpell(sp.id, [...sp.cards, ...m.cards], m.pick, sp)) };
+    return { cost: 1, hand: without(me.hand, m.cards), book: swap(makeSpell(sp.id, [...sp.cards, ...m.cards], m.pick, asGrown(sp, me.school))) };
   }
   if (m.t === 'unlearn') {
     if (!holdsAll(sp.cards, m.cards)) return null;
     const stay = without(sp.cards, m.cards);
     const all = !readings(stay, sp).length; // what would stay is not a spell, so all of it returns
-    return { cost: 1, all, back: all ? sp.cards : m.cards, hand: [...me.hand, ...(all ? sp.cards : m.cards)], book: swap(all ? null : makeSpell(sp.id, stay, m.pick, sp)) };
+    const back = (all ? sp.cards : m.cards).map(printed); // a transposed card gets its own number back
+    return { cost: 1, all, back, hand: [...me.hand, ...back], book: swap(all ? null : makeSpell(sp.id, stay, m.pick, sp)) };
   }
   return null;
 }
@@ -170,7 +222,7 @@ const LEARNING = ['learn', 'empower', 'reshape', 'unlearn'];
  */
 export function check(s, m) {
   const out = [];
-  if (!inPlay(s)) return out;
+  if (!inPlay(s) || s.peek) return out;
   const me = s.players[m.p];
   if (s.trade && !['discard', 'take', 'cap'].includes(m.t)) out.push({ k: 'tradeOpen', n: s.trade.discard });
   if (s.rift) { if (m.t === 'sever' && s.rift.tithe && !m.tithe) out.push({ k: 'noTithe' }); return out; }
@@ -183,9 +235,9 @@ export function check(s, m) {
   if (m.t === 'cast') {
     const sp = me.book.find((x) => x.id === m.spell);
     if (!sp) return out;
-    const fx = castEffect(sp);
-    if (!s.collected) out.push({ k: 'collectFirst' });
-    if (s.used) out.push({ k: 'castAfterLearning' });
+    const fx = castEffect(sp, me.school, m.extra);
+    if (!s.collected && !s.delayed) out.push({ k: 'collectFirst' });
+    if (s.used || s.recalled) out.push({ k: 'castAfterLearning' });
     if (s.casts.includes(sp.id)) out.push({ k: 'castTwice' });
     if (s.casts.length >= me.counters) out.push({ k: 'noCounters', n: me.counters });
     if (fx.draw + fx.take > s.source.length && !(fx.take && !fx.draw)) out.push({ k: 'sourceShort', n: s.source.length });
@@ -199,10 +251,122 @@ export function check(s, m) {
     const free = me.counters - s.used;
     if (free < r.cost) out.push({ k: 'noCounters', n: me.counters });
     else if (loss && free < r.cost + loss) out.push({ k: 'lossTooBig', cost: r.cost, loss, free });
+    if ([m.spell, ...(m.spells || [])].some((id) => me.book.some((sp) => sp.id === id && sp.sealed))) out.push({ k: 'sealed' });
     if (r.book.some((sp) => !sp.kind && !me.book.some((old) => old.id === sp.id && !old.kind))) out.push({ k: 'notASpell' });
   }
   if (m.t === 'end' && !s.collected) out.push({ k: 'noCollection' });
+  if (m.t === 'end' && me.hand.some((id) => id.includes('~'))) out.push({ k: 'shiftUnused' });
+  if (m.t === 'rite') out.push(...riteProblems(s, m));
   return out;
+}
+
+// ── The Last Rites ──────────────────────────────────────────────────────────────────
+/** Do these cards pay for this Rite? A wild stands for any one card. */
+export function paysFor(rite, cards, hand) {
+  const R = RITES[rite];
+  if (R.all) return cards.length === hand.length && cards.length >= R.cost;
+  if (cards.length !== R.cost) return false;
+  const reals = cards.filter((id) => !isWild(id)).map(card);
+  return !R.same || new Set(reals.map((c) => (R.same === 'energy' ? c.e : c.v))).size <= 1;
+}
+/** Why this player can't perform any Rite now: a warning key, or null. */
+export function riteBlock(s, p) {
+  if (!s.dryTurn || s.turn !== p) return 'riteEarly';
+  if (!s.collected) return 'collectFirst';
+  if (s.riteDone) return 'riteTurn';
+  return s.players[p].rites.length >= RITE_LIMIT ? 'riteLimit' : null;
+}
+/** Can this spell be the one a Rite asks for? */
+export const riteSpell = (rite, sp) => !sp.sealed && !!sp.kind && (!RITES[rite].size || sp.cards.length === RITES[rite].size);
+function riteProblems(s, m) {
+  const out = [];
+  const me = s.players[m.p];
+  const R = RITES[m.rite];
+  const block = riteBlock(s, m.p);
+  if (block) out.push({ k: block });
+  if (!paysFor(m.rite, m.cards, me.hand)) out.push({ k: 'riteCost' });
+  if (R.needs && !me.book.some((sp) => sp.kind && sp.cards.length >= R.needs)) out.push({ k: 'riteNeeds', n: R.needs });
+  const sp = me.book.find((x) => x.id === m.spell);
+  if (R.spell && sp && !riteSpell(m.rite, sp)) out.push({ k: 'riteSpell' });
+  if (m.rite === 'sundering' && sp) {
+    const { loss } = change(me, grants(me.book), grants(me.book.filter((x) => x !== sp)));
+    if (loss > me.counters - s.used) out.push({ k: 'riteLoss', loss, free: Math.max(0, me.counters - s.used) });
+  }
+  if (m.rite === 'dusk' && s.lastTurn) out.push({ k: 'duskLast' });
+  return out;
+}
+export const canShift = (id, by) => !isWild(id) && !id.includes('~') && card(id).v + by >= DECK.minValue && card(id).v + by <= DECK.maxValue;
+const shifted = (id, by) => { const c = card(id); return c.e + '-' + String(c.v + by).padStart(2, '0') + '~' + id.split('-')[1]; };
+
+function perform(s, m, n) {
+  const me = s.players[m.p];
+  const R = Object.hasOwn(RITES, m.rite) ? RITES[m.rite] : null;
+  if (!R || !s.rites || s.phase !== 'drought' || s.rites[m.rite] || !Array.isArray(m.cards)) return false;
+  if (m.cards.length && !holdsAll(me.hand, m.cards)) return false;
+  const sp = me.book.find((x) => x.id === m.spell);
+  if (R.spell && !sp) return false;
+  if (m.rite === 'silence' && (!Object.hasOwn(RITES, m.target) || m.target === 'silence' || s.rites[m.target])) return false;
+  if (m.rite === 'transposition' && (!me.hand.includes(m.card) || m.cards.includes(m.card) || Math.abs(m.by) !== 1 || !canShift(m.card, m.by))) return false;
+  me.hand = without(me.hand, m.cards);
+  s.banished.push(...m.cards.map(printed));
+  let pts = R.pts || 0;
+  if (m.rite === 'ash') pts = Math.min(R.max, Math.floor(m.cards.length / 2));
+  if (m.rite === 'binding') sp.sealed = true;
+  if (m.rite === 'grave') me.song = 'soon';
+  if (m.rite === 'transposition') me.hand = me.hand.map((id) => (id === m.card ? shifted(id, m.by) : id));
+  if (m.rite === 'silence') s.rites[m.target] = { p: m.p, silenced: true };
+  if (m.rite === 'sundering') {
+    pts += spellPoints(sp);
+    const book = me.book.filter((x) => x !== sp);
+    const c = change(me, grants(me.book), grants(book));
+    me.book = book; me.counters = Math.max(0, me.counters - c.loss); me.soon += c.soon;
+    s.banished.push(...sp.cards.map(printed));
+  }
+  s.rites[m.rite] = { p: m.p };
+  s.riteDone = true; me.ritePts += pts; me.rites.push({ rite: m.rite, pts });
+  s.log.push({ p: m.p, k: pts ? 'ritePts' : 'rite', rite: m.rite, target: m.target, pts });
+  if (m.rite === 'dusk') {
+    const order = s.players.map((_, i) => (m.p + i) % s.players.length);
+    s.peek = { kind: 'dusk', p: order[0], left: order, cards: [], held: [] };
+  }
+  return true;
+}
+
+/** Someone was shown cards, or asked for one. This is their answer. */
+function choose(s, m, n) {
+  const k = s.peek;
+  if (m.t !== 'choose' || m.p !== k.p) return false;
+  const me = s.players[m.p];
+  const log = (key, vars) => s.log.push({ p: m.p, k: key, ...vars });
+  if (k.kind === 'dusk') {
+    if (m.card) {
+      if (!me.hand.includes(m.card)) return false;
+      me.hand = without(me.hand, [m.card]); k.held.push(printed(m.card));
+    }
+    log(m.card ? 'duskAdded' : 'duskPassed');
+    k.left.shift();
+    if (k.left.length) { k.p = k.left[0]; return true; }
+    s.released = shuffle([...s.released, ...k.held], s.seed + n * 7919);
+    s.peek = null;
+    return true;
+  }
+  if (!k.cards.includes(m.card)) return false;
+  let rest = without(k.cards, [m.card]);
+  s.peek = null;
+  if (k.kind === 'refill') { s.array[k.slot] = m.card; s.source.unshift(...rest); log('refilled', { card: m.card }); }
+  if (k.kind === 'archive' || k.kind === 'song') { me.hand.push(m.card); s.fresh.push(m.card); }
+  if (k.kind === 'archive') { if (m.bottom) s.source.push(...rest); else s.source.unshift(...rest); log(m.bottom ? 'keptBottom' : 'keptTop'); }
+  if (k.kind === 'song') {
+    if (Array.isArray(m.rest) && m.rest.length === rest.length && (!rest.length || holdsAll(rest, m.rest))) rest = m.rest;
+    s.released.unshift(...rest); log('songTook');
+  }
+  if (k.kind === 'aside') {
+    me.aside = m.card; s.reserve = without(s.reserve, [m.card]); log('setAside');
+    beginDrought(s, k.by, n);
+  }
+  settle(s, k.by ?? m.p, n);
+  if (k.end) endTurn(s, k.by, k.end);
+  return true;
 }
 
 function toHand(s, p, pile, n) {
@@ -212,27 +376,45 @@ function toHand(s, p, pile, n) {
   return got.length;
 }
 function settle(s, p, n) {
-  if (s.phase === 'main' && !s.source.length && !s.trade && !s.rift) {
-    s.released = shuffle([...s.array.filter(Boolean), ...s.reserve], s.seed + n * 7919);
-    s.array = []; s.reserve = []; s.casts = []; s.phase = 'drought'; s.collected = true;
-    s.stats.droughtRound = s.round; s.stats.emptiedBy = p; // a seat, or 'rift'
-    s.log.push({ p: s.turn, k: 'drought', n: s.released.length });
+  if (s.phase === 'main' && !s.source.length && !s.trade && !s.rift && !s.peek) {
+    // The Gravewrights take a card out of the Arcane Reserve before it is shuffled.
+    const digger = s.players.findIndex((x) => x.school === 'gravewrights');
+    if (digger >= 0 && s.reserve.length) { s.peek = { kind: 'aside', p: digger, by: p, cards: s.reserve.slice(), held: [] }; return; }
+    beginDrought(s, p, n);
   }
-  if (s.phase === 'drought' && !s.released.length) s.lastTurn = true;
+  if (s.phase === 'drought' && !s.released.length && !s.peek) s.lastTurn = true;
+}
+function beginDrought(s, p, n) {
+  s.released = shuffle([...s.array.filter(Boolean), ...s.reserve], s.seed + n * 7919);
+  s.array = []; s.reserve = []; s.casts = []; s.phase = 'drought';
+  s.collected = s.collected || !s.delayed; // a delayed Collection is now taken from the Released Reserve
+  s.stats.droughtRound = s.round; s.stats.emptiedBy = p; // a seat, or 'rift'
+  s.log.push({ p: s.turn, k: 'drought', n: s.released.length });
+}
+function endTurn(s, p, at) {
+  const schism = s.expansion === 'schism';
+  const roundOver = schism ? s.turn !== s.lead : (s.turn + 1) % s.players.length === s.first;
+  // A Rift hands both players the last cards, so both get their Learning phase.
+  if (s.lastTurn && (roundOver || !schism || s.ending === 'draw')) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended' }); return; }
+  if (roundOver) s.round += 1;
+  if (schism && roundOver) openRound(s); else startTurn(s, (s.turn + 1) % s.players.length);
 }
 
 /** The Schism, in the Drought, when this game draws cards there instead of opening Rifts. */
 export const drawsInstead = (s) => s.expansion === 'schism' && s.phase === 'drought' && s.ending === 'draw';
 /** How many cards one Collection draws. */
-export const drawSize = (s) => Math.min(drawsInstead(s) ? SCHISM.droughtDraw : 1, (s.released || s.source).length);
+export const drawSize = (s) => (s.released && s.players[s.turn].aside) ? 1 : Math.min(drawsInstead(s) ? SCHISM.droughtDraw : 1, (s.released || s.source).length);
 
 function startTurn(s, p) {
   s.turn = p; s.casts = []; s.used = 0;
+  s.delayed = false; s.recalled = false; s.riteDone = false; s.dryTurn = s.phase === 'drought';
+  if (s.dryTurn) s.stats.dryTurns[p] += 1;
   // The Rift stands in for Collection. Drawing in the Drought starts the round after it begins,
   // because both players already had a share in the round that emptied the Source.
   s.collected = s.expansion === 'schism' && !(drawsInstead(s) && s.round > s.stats.droughtRound);
   const me = s.players[p];
   me.counters += me.soon; me.soon = 0;
+  if (me.song) me.song = 'now';
   s.log.push({ p, k: 'turn', round: s.round });
 }
 /** The Schism: the player without the Severance splits a new Rift. */
@@ -286,6 +468,13 @@ export function apply(before, m, n) {
     return s;
   }
   if (m.t === 'cap') { if (me.counters + m.d < 0) return before; me.counters += m.d; log('cap', { n: me.counters }); return s; }
+  if (m.t === 'school') {
+    if (s.phase !== 'schools' || s.turn !== m.p || me.school || !s.market.includes(m.school)) return before;
+    me.school = m.school; s.market = without(s.market, [m.school]); log('school', { school: m.school });
+    s.turn = (s.turn + s.players.length - 1) % s.players.length; // reverse turn order
+    if (s.players.every((p) => p.school)) { s.phase = 'binding'; s.turn = s.first; }
+    return s;
+  }
   if (m.t === 'bind') {
     if (s.phase !== 'binding' || me.bound || !me.hand.includes(m.card)) return before;
     me.bound = m.card; me.hand = without(me.hand, [m.card]);
@@ -298,26 +487,48 @@ export function apply(before, m, n) {
     }
     return s;
   }
-  if (!inPlay(s) || s.turn !== m.p) return before;
+  if (!inPlay(s)) return before;
+  if (s.peek) return choose(s, m, n) ? s : before;
+  if (s.turn !== m.p) return before;
   if (s.rift) return riftMove(s, m, n) ? s : before;
   s.fresh = without(s.fresh, me.hand); // the other player's new cards stay marked until they move
   const pile = s.phase === 'drought' ? s.released : s.source;
+  const offer = s.swap;
+  s.swap = null;
 
   if (m.t === 'draw') {
+    if (s.released && me.aside) {
+      me.hand.push(me.aside); s.fresh.push(me.aside); me.aside = null; s.collected = true;
+      log('tookAside');
+      settle(s, m.p, n);
+      return s;
+    }
     if (!pile.length) return before;
+    const filter = !s.released && me.school === 'archivists' && !s.collected ? 2 : s.released && me.song === 'now' ? 3 : 0;
+    if (filter && pile.length > 1) {
+      const cards = pile.splice(0, filter);
+      s.peek = { kind: s.released ? 'song' : 'archive', p: m.p, cards, held: cards };
+      s.collected = true; s.recalled = s.delayed;
+      return s;
+    }
+    s.recalled = s.delayed;
     const got = toHand(s, m.p, pile, drawSize(s)); s.collected = true;
     log(s.phase === 'drought' ? 'drewReleased' : 'drew', { n: got });
   } else if (m.t === 'take') {
     const i = s.array.indexOf(m.card);
     if (i < 0) return before;
     me.hand.push(m.card); s.fresh.push(m.card);
-    s.array[i] = s.source.shift() || null;
+    if (me.school === 'harmonists' && s.source.length > 1) {
+      const cards = s.source.splice(0, 2);
+      s.array[i] = null; s.peek = { kind: 'refill', slot: i, p: m.p, cards, held: cards };
+    } else s.array[i] = s.source.shift() || null;
+    if (!s.trade) s.recalled = s.delayed;
     if (s.trade) { s.trade.take -= 1; if (s.trade.take <= 0 && s.trade.discard <= 0) s.trade = null; } else s.collected = true;
     log('took', { card: m.card });
   } else if (m.t === 'discard') {
     if (!holdsAll(me.hand, m.cards)) return before;
     me.hand = without(me.hand, m.cards);
-    if (s.phase === 'drought') s.released.push(...m.cards); else s.reserve.unshift(...m.cards);
+    if (s.phase === 'drought') s.released.push(...m.cards.map(printed)); else s.reserve.unshift(...m.cards.map(printed));
     if (s.trade) {
       s.stats.spellDiscards[m.p] += Math.min(m.cards.length, s.trade.discard);
       s.trade.discard = Math.max(0, s.trade.discard - m.cards.length);
@@ -327,7 +538,7 @@ export function apply(before, m, n) {
   } else if (m.t === 'cast') {
     const sp = me.book.find((x) => x.id === m.spell);
     if (!sp || s.phase !== 'main' || !sp.kind || sp.kind === 'enchantment') return before;
-    const fx = castEffect(sp);
+    const fx = castEffect(sp, me.school, m.extra);
     s.casts.push(sp.id); s.stats.spellsCast[m.p] += 1;
     log('cast', { kind: sp.kind, size: sp.cards.length, drew: Math.min(fx.draw, s.source.length) });
     toHand(s, m.p, s.source, fx.draw);
@@ -342,16 +553,22 @@ export function apply(before, m, n) {
     if (r.back) s.fresh = r.back.slice();
     s.used += r.cost; me.counters = Math.max(0, me.counters - c.loss); me.soon += c.soon;
     s.trade = null;
+    if (r.back && me.school === 'menders' && s.phase === 'main') s.swap = r.back.slice();
     log(m.t, { made: made.map((sp) => ({ kind: sp.kind, size: sp.cards.length })), was, back: r.back && r.back.length, broke: m.spells && m.spells.length, soon: c.soon, loss: c.loss });
+  } else if (m.t === 'swap') {
+    const i = s.array.indexOf(m.take);
+    if (!offer || !offer.includes(m.give) || !me.hand.includes(m.give) || i < 0) return before;
+    me.hand = [...without(me.hand, [m.give]), m.take]; s.fresh = [m.take]; s.array[i] = m.give;
+    log('swapped', { give: m.give, card: m.take });
+  } else if (m.t === 'delay') {
+    if (me.school !== 'chronomancers' || s.collected || s.delayed || s.phase !== 'main') return before;
+    s.delayed = true; log('delayed');
+  } else if (m.t === 'rite') {
+    if (!perform(s, m, n)) return before;
   } else if (m.t === 'end') {
-    s.trade = null;
+    s.trade = null; me.hand = me.hand.map(printed);
     settle(s, m.p, n);
-    const schism = s.expansion === 'schism';
-    const roundOver = schism ? s.turn !== s.lead : (s.turn + 1) % s.players.length === s.first;
-    // A Rift hands both players the last cards, so both get their Learning phase.
-    if (s.lastTurn && (roundOver || !schism || s.ending === 'draw')) { s.phase = 'over'; s.endedAt = m.at; log('ended'); return s; }
-    if (roundOver) s.round += 1;
-    if (schism && roundOver) openRound(s); else startTurn(s, (s.turn + 1) % s.players.length);
+    if (s.peek) s.peek.end = m.at || 1; else endTurn(s, m.p, m.at);
     return s;
   } else return before;
   settle(s, m.p, n);
@@ -383,7 +600,7 @@ export function summary(s) {
     minutes: s.endedAt ? Math.max(1, Math.round((s.endedAt - s.startedAt) / 60000)) : null,
     first: s.first, rounds: drought || s.round, droughtRounds: drought ? s.round - drought : 0, emptiedBy: s.stats.emptiedBy,
     players: s.players.map((p, i) => ({
-      total: bookPoints(p.book), cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
+      total: score(s, i), school: p.school, lean: lean(s, i), ritePts: p.ritePts, rites: p.rites, dryTurns: s.stats.dryTurns[i], cards: p.book.reduce((n, sp) => n + sp.cards.length, 0),
       spells: p.book.map((sp) => ({ kind: sp.kind, size: sp.cards.length, pts: spellPoints(sp) })).sort((a, b) => b.pts - a.pts),
       cast: s.stats.spellsCast[i], discards: s.stats.spellDiscards[i],
       chose: s.stats.chose[i], tookMore: s.stats.tookMore[i],
@@ -396,5 +613,5 @@ export function winner(s) {
   rank.sort((a, b) => b.by[0] - a.by[0] || b.by[1] - a.by[1] || b.by[2] - a.by[2]);
   return rank[0].by.every((x, i) => x === rank[1].by[i]) ? null : rank[0].i;
 }
-export const totalCards = (s) => s.players.reduce((n, p) => n + p.hand.length + (s.phase === 'binding' && p.bound ? 1 : 0) + p.book.reduce((k, sp) => k + sp.cards.length, 0), 0) + s.source.length + s.array.filter(Boolean).length + s.reserve.length + (s.released || []).length + (s.rift ? s.rift.cards.length : 0);
+export const totalCards = (s) => s.players.reduce((n, p) => n + p.hand.length + (s.phase === 'binding' && p.bound ? 1 : 0) + p.book.reduce((k, sp) => k + sp.cards.length, 0), 0) + s.source.length + s.array.filter(Boolean).length + s.reserve.length + (s.released || []).length + (s.rift ? s.rift.cards.length : 0) + (s.peek ? s.peek.held.length : 0) + s.players.filter((p) => p.aside).length + s.banished.length;
 export const DECK_SIZE = deckSize(DECK);

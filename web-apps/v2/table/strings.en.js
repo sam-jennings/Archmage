@@ -13,7 +13,7 @@ export const S = {
   connecting: 'Connecting…', offline: 'No connection. Trying again…', failed: 'That didn’t go through. Check your connection and try again.',
   update: 'This table was opened with a different version of the page. Reload on both devices.', reload: 'Reload',
 
-  you: 'You', yourTurn: 'Your turn', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
+  you: 'You', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
   hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',
   countersLabel: 'Counters', counters: '{free} of {all} counters', soon: '+{n} next turn', sort: { energy: '⇅ by energy', value: '⇅ by number' }, sortLabel: 'Sort your hand',
@@ -29,6 +29,7 @@ export const S = {
   },
   setup: {
     game: 'Which game?', plain: 'Plain game', plainNote: 'The base rules.', schism: 'The Schism', schismNote: 'Each round, one of you splits the cards and the other chooses.',
+    schools: 'The Schools', schoolsNote: 'You each pick a wizard identity with its own power.', rites: 'The Last Rites', ritesNote: 'Eight powerful endings you can only use in the Drought.',
     drought: 'In the Drought', endings: { rift: ['Keep the Rift', 'Split 3 cards each round, as in the draft.'], draw: ['Draw 2 each', 'No Rift. You each draw 2 cards on your turn.'] },
     short: { rift: 'Rift in the Drought', draw: 'draw 2 in the Drought' },
   },
@@ -41,6 +42,47 @@ export const S = {
   ]],
   rulesEnding: { rift: 'In the Drought, each Rift has 3 cards from the Released Reserve and nothing is set aside. When the last cards go, you both finish your turn.', draw: 'In the Drought there are no more Rifts. You each draw 2 cards on your turn, and whoever has the Severance keeps playing first. Whoever draws the last card finishes their turn, then the game ends.' },
 
+  // The Schools (wording from the phone playtest pack)
+  schoolsTitle: 'Your Schools', schoolsNote: 'A power changes only what it says. “Conjuration” and “Transfiguration” don’t include Perfect Transmutations.',
+  schoolSay: 'Pick your School. It lasts all game, and you can both see it.', schoolWait: '{name} is picking a School.', schoolPick: 'Pick {school}', schoolPicked: '{who}: {school}',
+  lean: 'At the end:', leanNow: 'Worth {n} right now.',
+  schools: {
+    ashbinders: { name: 'The Ashbinders', short: 'Ashbinders', talent: 'When you cast a 3-card Transfiguration, discard 1 card instead of 2.', note: 'This doesn’t help a Perfect Transmutation.', lean: '+1 for each Transfiguration.' },
+    depthseekers: { name: 'The Depthseekers', short: 'Depthseekers', talent: 'When you cast a Conjuration of 6 or more cards, you may draw 3 instead of 2.', note: 'You can draw 3 only if the Source has 3 cards left.', lean: '+2 for each Conjuration of 6 or more cards.' },
+    archivists: { name: 'The Archivists', short: 'Archivists', talent: 'When you collect from the Source, draw 2 and keep 1. Put the other on the top or bottom of the Source.', note: 'With 1 card left in the Source, draw as normal.', lean: '+2 if you have 4 or more spells.' },
+    chronomancers: { name: 'The Chronomancers', short: 'Chronomancers', talent: 'At the start of your turn, you may leave your Collection until after all your casting.', note: 'If the Source runs out while you’re casting, collect from the Released Reserve instead.', lean: '+2 if you have a spell of 5 or more cards.' },
+    menders: { name: 'The Menders', short: 'Menders', talent: 'When you take cards back from a spell, you may swap one of them for a card in the Array.', note: 'One swap each time.', lean: '+1 for each different type of spell, up to +4.' },
+    harmonists: { name: 'The Harmonists', short: 'Harmonists', talent: 'When you take a card from the Array, look at the top 2 cards of the Source. Choose which one fills the gap. The other goes back on top.', note: 'With 1 card left in the Source, refill as normal.', lean: '+1 for each different energy in your Spellbook. Wilds don’t count.' },
+    lucent: { name: 'The Lucent Order', short: 'Lucent Order', talent: 'When you add cards to a spell and it’s a sequence afterwards, you may choose its wilds’ numbers again.', note: '', lean: '+2 for each wild in your Spellbook, up to +4.' },
+    gravewrights: { name: 'The Gravewrights', short: 'Gravewrights', talent: 'When the Drought begins, before the shuffle, look through the Arcane Reserve and set one card aside. Take it as your next Collection.', note: 'You see only the Arcane Reserve, not the Array.', lean: '+2 if your largest spell is bigger than everyone else’s.' },
+  },
+  swap: { title: 'Swap with the Array', give: 'Give one card that came back', take: 'Take one card from the Array', go: 'Swap' },
+  peek: {
+    archive: { title: 'From the Source', say: 'Tap the card you want to keep.', then: 'Keep {card}. Where does {other} go?', top: 'Top of the Source', bottom: 'Bottom of the Source', theirs: '{name} is choosing which card to keep.' },
+    refill: { title: 'Next from the Source', say: 'Tap the card that should fill the gap in the Array. The other goes back on top of the Source.', go: 'Put {card} in the Array', theirs: '{name} is choosing which card refills the Array.' },
+    aside: { title: 'The Arcane Reserve', say: 'The Source is empty. Before the Drought begins, tap one card to set aside for your next Collection.', go: 'Set {card} aside', theirs: 'The Source is empty. {name} is setting a card aside before the Drought begins.' },
+    song: { title: 'Top of the Released Reserve', say: 'Tap the card you want to take.', then: 'Take {card}. Which card goes back on top, to be drawn next?', go: 'Take {card}', theirs: '{name} is choosing from the top of the Released Reserve.' },
+    dusk: { title: 'Long Dusk', say: 'You may add 1 card from your hand, face down, to the Released Reserve.', go: 'Add {card}', pass: 'Add nothing', theirs: '{name} is deciding whether to add a card to the Released Reserve.' },
+  },
+
+  // The Last Rites
+  ritesTitle: 'The Last Rites', riteCost: 'Pay:', ritePerform: 'Perform {rite}', riteDone: 'Performed. {who} got there first.', riteSilenced: 'Silenced. Nobody can perform it.',
+  riteLeft: ['You can perform 1 Rite now. It’s your last one this game.', 'You can perform 1 Rite now, and {n} this game. It costs no counters.'],
+  riteWhy: { riteEarly: 'You can perform Rites on turns that start after the Drought begins: 1 a turn and 2 a game each, once you’ve collected. Each Rite can only be performed once. Cards you pay leave the game.' },
+  riteAll: ['This takes your whole hand: {n} card.', 'This takes your whole hand: {n} cards.'], ritePay: 'Tap the cards to pay: {n} of {of}', riteSpell: 'Choose one of your spells', riteNoSpell: 'You have no spell this can use.',
+  riteTarget: 'Which Rite do you silence?', riteShift: 'Choose another card in your hand to change', riteBecome: 'Make it {n}', riteGo: 'Perform it',
+  sealed: 'bound', shifted: 'changed from {v}',
+  rites: {
+    binding: { name: 'Binding', cost: '2 cards of one energy.', effect: 'Bind one of your spells and score +2. That spell can’t be changed again.' },
+    pattern: { name: 'Final Pattern', cost: '3 cards of one energy.', effect: 'Only if you have a spell of 6 or more cards. Score +5. The spell doesn’t change.' },
+    ash: { name: 'Ash', cost: 'your whole hand, at least 3 cards.', effect: 'Score +1 for every 2 cards, up to +4.' },
+    grave: { name: 'Grave-Song', cost: '1 card.', effect: 'From your next turn, when you collect, look at the top 3 cards of the Released Reserve. Take 1 and put the rest back on top in any order.' },
+    transposition: { name: 'Transposition', cost: '2 cards with the same number.', effect: 'Make another card in your hand 1 higher or 1 lower. Learn it, or add it to a spell, this turn. It keeps the new number while it stays in your Spellbook.' },
+    sundering: { name: 'Sundering', cost: 'one of your spells with exactly 3 cards. It can’t be a bound spell.', effect: 'Score that spell’s points, plus 4. If it’s an Enchantment, you lose its counter at once.' },
+    silence: { name: 'Silence', cost: '3 cards of one energy.', effect: 'Choose another Rite that’s still available. Nobody can perform it this game.' },
+    dusk: { name: 'Long Dusk', cost: '2 cards.', effect: 'Each player, starting with you, may add 1 card from hand to the Released Reserve, face down. Then it’s shuffled.' },
+  },
+
   bind: { say: 'Choose 1 card from your hand for the Arcane Reserve.', done: 'Waiting for {name} to choose a card.', go: 'Put {card} in the Reserve', theirs: '{name} has chosen.' },
   say: {
     collection: 'Collect 1 card: tap the Source or a card in the Array.',
@@ -50,6 +92,8 @@ export const S = {
     learning: 'Pick cards to learn, or tap a spell to change it.',
     spent: 'Your counters are used. End your turn when you’re ready.',
     trade: 'Discard {d}, then take 1 card from the Array.', tradeTake: 'Now take 1 card from the Array.',
+    swap: 'You may swap one of the cards that came back for a card in the Array.', delayed: 'Cast your spells first, then collect 1 card. After you collect, you can’t cast.',
+    aside: 'Collect the card you set aside: tap the Released Reserve.', song: 'Grave-Song: tap the Released Reserve to look at the top 3 cards and take 1.',
     waiting: 'Plan ahead: pick cards to see what they would make.',
     lastRift: 'Those were the last cards. You each finish your turn, then the scores are added up.',
     lastTurn: 'That was the last card. Finish your turn, then the scores are added up.',
@@ -57,7 +101,7 @@ export const S = {
   do: {
     draw: ['Draw {n} card', 'Draw {n} cards'], take: 'Take {card}', discard: ['Discard {n} card', 'Discard {n} cards'], learn: 'Learn {spell}', layAnyway: 'Lay these down anyway',
     empower: 'Add to make {spell}', empowerAnyway: 'Add these anyway', cast: 'Cast: {effect}', unlearnSome: ['Take back {n} card', 'Take back {n} cards'], unlearn: 'Take back the whole spell',
-    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'Moves', more: 'More', clear: 'Clear', spells: 'Spells',
+    reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'Moves', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', swap: 'Swap a card', delay: 'Cast first, collect later',
   },
   effect: { draw: 'draw {n}', trade: 'discard {d}, take 1', both: 'draw {n}, then discard {d} and take 1' },
   effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for 1', both: 'Draw {n}, trade {d} for 1', always: ['+{n} counter', '+{n} counters'] },
@@ -93,6 +137,9 @@ export const S = {
     notASpell: 'Those cards don’t make a valid spell. They will score 0.',
     riftOnly: 'In The Schism, your cards come from the Rift instead.',
     noTithe: 'You need to put 1 card in the Arcane Reserve first.',
+    sealed: 'That spell is bound, so it can’t be changed.', shiftUnused: 'You haven’t used the card you changed. It will go back to its own number.',
+    riteEarly: 'You can perform Rites only on turns that start after the Drought begins.', riteTurn: 'You have already performed a Rite this turn.', riteLimit: 'You have already performed 2 Rites this game.',
+    riteCost: 'Those cards don’t pay for this Rite.', riteNeeds: 'You need a spell of {n} or more cards for this Rite.', riteSpell: 'That spell can’t be used for this Rite.', riteLoss: 'This loses you {loss} capacity, and you have {free} free.', duskLast: 'The last card has gone, so Long Dusk can’t restart the Drought.',
     noCollection: 'You haven’t collected a card this turn.',
     allBack: 'What stays would not be a spell, so the whole spell comes back to your hand.',
   },
@@ -104,6 +151,8 @@ export const S = {
   logTitle: 'Moves', logEmpty: 'Nothing yet.', close: 'Close',
   log: {
     bound: '{who} put {card} in the Reserve', begins: '{who} went first', turn: '{who} started round {round}', drew: '{who} drew from the Source', drewReleased: ['{who} drew from the Released Reserve', '{who} drew {n} from the Released Reserve'],
+    school: '{who} picked {school}', delayed: '{who} will collect after casting', swapped: '{who} swapped {give} for {card}', refilled: '{who} refilled the Array with {card}', keptTop: '{who} drew 2, kept 1 and put the other on top', keptBottom: '{who} drew 2, kept 1 and put the other at the bottom',
+    setAside: '{who} set a card aside', tookAside: '{who} collected the card set aside', songTook: '{who} took 1 of the top cards', rite: '{who} performed {rite}', ritePts: '{who} performed {rite} for {pts}', duskAdded: '{who} added a card to the Released Reserve', duskPassed: '{who} added nothing',
     severance: '{who} started with the Severance', rift: 'Round {round}: a Rift of {n} opened', severed: '{who} put {card} in the Reserve and split the rest {split}', severedOnly: '{who} split the Rift {split}', claimed: '{who} chose {cards}', given: '{who} got {cards}',
     took: '{who} took {card}', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',
     learn: '{who} learned {spell}', empower: '{who} grew a spell into {spell}', unlearn: '{who} took back {back} from a {was}, leaving {spell}', unlearnAll: '{who} took back a whole {was}', reshape: '{who} reshaped {broke} into {spell}',
@@ -111,5 +160,5 @@ export const S = {
   },
   spells: ['{n} spell', '{n} spells'],
 
-  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
+  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
 };

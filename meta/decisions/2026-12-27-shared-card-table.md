@@ -21,7 +21,9 @@ version so they can playtest remotely).
 - Not chosen: the existing Screentop table (everything tracked by hand) and an online mode for
   `web-apps/archmage-ascension/` (every expansion rule programmed first). Both are left as they are.
 - Order: plain game, then The Schism (with a switch: keep the Rift in the Drought, or draw 2
-  each), then Schools + Last Rites with a third seat, then Spell Duels + blank cards.
+  each), then The Schools and The Last Rites, then a third seat, then Spell Duels + blank cards.
+- Sam waited to publish until The Schism was in, then asked for an easier table and the next two
+  expansions (2026-12-27). All three are built, one per game.
 
 ## How it works
 
@@ -31,6 +33,16 @@ version so they can playtest remotely).
 - Hidden hands rely on trust: the page hides them, but the room's data can be read by anyone
   technical who has the code. Fine for family, not for strangers.
 
+## Working rules the table uses (not canon, not changes to the drafts)
+
+From the phone playtest pack's "agree for today" boxes, plus what the table had to settle:
+
+- **The Schism:** 5 cards in the Array. When a Rift takes the last cards, both players finish a
+  Learning phase. In the draw-2 version, draws start the round after the Drought begins, the
+  Severance holder keeps playing first, and whoever draws the last card ends the game.
+- **The Last Rites:** whoever draws the last card may still perform a Rite that turn (the v0.2
+  draft predates rulebook v3.3 here), except Long Dusk.
+
 ## Canon delta
 
 None. No rule, term or version changes.
@@ -39,4 +51,5 @@ None. No rule, term or version changes.
 
 - [x] `web-apps/v2/table/`, `web-apps/v2/tests/table.test.mjs`, the 8 missing card pictures in
   `web-apps/v2/assets/art/table/`
+- [x] The Schism, The Schools and The Last Rites on the table
 - [x] `web-apps/v2/tools/check-rules-data.mjs`, `web-apps/v2/sw.js`: the table is online-only
