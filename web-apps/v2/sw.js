@@ -7,11 +7,11 @@
 //
 // tools/check-rules-data.mjs verifies that every file here exists and that every page,
 // script, style and the ACTIVE rules file is listed. The Studio expansion pages
-// (studio/expansions/, studio.css, studio.js) are left out on purpose: they are designer
+// (studio/expansions/, studio.css, studio.js, optimizer*.js) are left out on purpose: they are designer
 // notes and need a connection. So is the shared card table (table/): it needs a connection to
 // play, and both devices must run the same version of it.
 
-const VERSION = '2026-12-27.5';
+const VERSION = '2026-12-27.6';
 const CACHE = 'arcane-drought-v2-' + VERSION;
 
 const PRECACHE = [

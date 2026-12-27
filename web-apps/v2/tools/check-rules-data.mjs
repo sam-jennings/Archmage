@@ -205,7 +205,7 @@ check(SR, 'front-matter status ↔ data status', frontMatter(scoring).status ===
   // They are online-only on purpose: players should not download designer notes. Instead of
   // the player-page checks, each one must be marked as a draft and hidden from search.
   const isDesignDoc = (f) => rel(f).startsWith('studio/expansions/');
-  const ONLINE_ONLY = ['studio/studio.css', 'studio/studio.js']; // used only by those pages
+  const ONLINE_ONLY = ['studio/studio.css', 'studio/studio.js', 'studio/optimizer.js', 'studio/optimizer-page.js', 'studio/optimizer-worker.js']; // used only by those pages and the Spellbook Optimizer
   // The shared card table needs a connection to play, and both devices must run the same
   // version of it, so it is never served from a cache.
   const isTable = (entry) => entry.startsWith('table/');

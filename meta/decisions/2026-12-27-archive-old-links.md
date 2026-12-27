@@ -31,7 +31,7 @@ own address (under `https://sam-jennings.github.io/Archmage/`, or in the reposit
 - The three classic pages carry a notice linking to their replacement, for anyone with an old link.
 - The Rules page's link to the older Trials text now opens the rulebook's own Trials rules.
 - Kept: the French six-player session files, because that test is still a P1 in `meta/QUEUE.md`.
-- Kept, with its warning: the Spellbook Optimizer (v2.8 scores). Updating it is Sam's open choice.
+- Kept: the Spellbook Optimizer. Since updated, see `2026-12-27-spellbook-optimizer.md`.
 
 ## Canon delta
 
