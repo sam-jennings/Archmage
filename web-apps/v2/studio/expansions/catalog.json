@@ -32,19 +32,19 @@
     },
     {
       "title": "Rituals & Mastery Seals",
-      "href": "rituals-and-seals-expansion-rituals-mastery-seals-v0-1.html",
+      "href": "rituals-and-seals-expansion-rituals-mastery-seals-v0-2.html",
       "pitch": "Earn Seals from public Rituals; keep their abilities while the qualifying structures stand.",
       "metadata": {
-        "status": "v0.1 ruleset",
+        "status": "v0.2 ruleset",
         "originalStatus": "shelf-ready-untested",
-        "version": "0.1",
-        "updated": "2026-07-16",
-        "updatedBasis": "latest date recorded in document/index (not filesystem time)",
+        "version": "0.2",
+        "updated": "2026-12-27",
+        "updatedBasis": "front matter; later dated notes included",
         "base": "Not declared",
         "current": "v3.3"
       },
       "players": "2–4 / 5–6 with Echo (index compatibility rule)",
-      "source": "expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.1).md"
+      "source": "expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.2).md"
     },
     {
       "title": "The Attuned Rival (v0.1)",
@@ -264,13 +264,13 @@
       "current": "v3.3"
     },
     {
-      "source": "expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.1).md",
-      "href": "rituals-and-seals-expansion-rituals-mastery-seals-v0-1.html",
-      "status": "v0.1 ruleset",
+      "source": "expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.2).md",
+      "href": "rituals-and-seals-expansion-rituals-mastery-seals-v0-2.html",
+      "status": "v0.2 ruleset",
       "originalStatus": "shelf-ready-untested",
-      "version": "0.1",
-      "updated": "2026-07-16",
-      "updatedBasis": "latest date recorded in document/index (not filesystem time)",
+      "version": "0.2",
+      "updated": "2026-12-27",
+      "updatedBasis": "front matter; later dated notes included",
       "base": "Not declared",
       "current": "v3.3"
     },
@@ -394,8 +394,8 @@
     }
   ],
   "lint": {
-    "lines": 34,
-    "occurrences": 40
+    "lines": 33,
+    "occurrences": 39
   },
   "unresolvedLinks": []
 }

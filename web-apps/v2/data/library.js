@@ -12,7 +12,7 @@ export const EXPANSIONS = [
       { title: 'The Schools', players: '2–6 players', text: 'Draft a School for an always-on Talent and an endgame scoring Lean.', href: DRAFT + 'schools-and-last-rites-expansion-the-schools-v0-2.html' },
       { title: 'The Last Rites', players: '2–6 players', text: 'Sacrifice components for once-only Rites during the Drought.', href: DRAFT + 'schools-and-last-rites-expansion-the-last-rites-v0-2.html' },
       { title: 'The Schism', players: '2 players', text: 'One of you splits the cards, the other chooses, every round.', href: DRAFT + 'the-schism-expansion-the-schism-v0-1.html' },
-      { title: 'Rituals & Mastery Seals', players: '2–6 players', text: 'Earn Seals from public Rituals and keep their abilities while the spells behind them stand. This page has draft v0.1; the card table plays the newer v0.2.', href: DRAFT + 'rituals-and-seals-expansion-rituals-mastery-seals-v0-1.html' },
+      { title: 'Rituals & Mastery Seals', players: '2–6 players', text: 'Earn Seals from public Rituals and keep their abilities while the spells behind them stand. Draft v0.2, the version on the card table.', href: DRAFT + 'rituals-and-seals-expansion-rituals-mastery-seals-v0-2.html' },
       { title: 'Spell Duels', players: '2–6 players', text: 'Stake components in clashes. The card table plays Tier 2 of the five tiers.', href: DRAFT + 'spell-duels-expansion-b-spell-duels-reconciled-tiered.html' },
     ],
   },

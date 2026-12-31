@@ -9,6 +9,12 @@ hypothesis: The base loop stays light; strategic depth and audience breadth are 
 
 # Expansions
 
+## Session 8 — 2026-12-27 (The Schools, solo on the online card table)
+
+Depthseekers 76, Harmonists 55, both seats played by Sam. Harmonists' Lean paid +4 without being
+played for, Depthseekers' paid 0. Evidence for Schools open questions 3, 4 and 6.
+`playtests/2026-12-27-session-08.md`
+
 ## Session 6 — 2026-12-27 (The Schism, first live game)
 
 Sam 104, Player 2 85, 35 minutes. Playing first after taking the smaller share felt natural (the
@@ -120,8 +126,16 @@ expansion docs or decisions):
   session log shows any live expansion play, Trials included. Recommends (doesn't decide)
   reclassifying Living Array as a free base variant / test tool.
 
+Work done 2026-12-27 (Rituals & Mastery Seals v0.2):
+- Sam asked for the draft to be checked, fixed, then built on the online card table. Eleven fixes,
+  untested live: `expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.2).md`.
+  Main ones: Perfect Transmutations never earn a Seal (v0.1 gave everyone two Seals from one early
+  Enchantment and rewarded long runs); Magnitude and Held Note did nothing under v3.3 and have new
+  effects; Continuity stretched the game and now swaps a card.
+- 2-player desk check: `simulation/rituals_2p_sim.py`. Next for this module: first live 2p test.
+
 Concept inventory: Trials (locked), Spell Duels (reconciled + tiered), Schools (v0.1),
-Last Rites (v0.1), Rituals & Seals (v0.1), Null Cabal (v0.1), Foci & Conduits (v0.1),
+Last Rites (v0.1), Rituals & Seals (v0.2), Null Cabal (v0.1), Foci & Conduits (v0.1),
 The Schism (v0.1, 2p-only), Overtones / Convergence (sketches), player-interaction
 concepts A/C (sketches).
 
