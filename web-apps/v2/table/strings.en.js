@@ -12,7 +12,7 @@ export const S = {
   sitTitle: 'Join {name}’s table', sit: 'Sit down',
   who: 'Which player are you?', whoPlaying: 'A game is under way. If you’re playing and changed phone or browser, pick your name to carry on. If you’re new, you can join when it ends.', whoNote: 'All the seats are taken. If you changed phone or browser, pick your name to carry on.', am: 'I’m {name}',
   start: 'Deal for {n}', schismTwo: 'The Schism is for two players only.', startNote: 'The first player is chosen at random.', startSchism: 'The first Severance goes to one of you at random.',
-  connecting: 'Connecting…', offline: 'No connection. Trying again…', failed: 'That didn’t go through. Check your connection and try again.',
+  connecting: 'Connecting…', offline: 'No connection. Trying again…', sending: 'Sending…', retry: 'Try again', away: ['{name} has lost connection or left the page. Their place is kept.', '{name} have lost connection or left the page. Their places are kept.'], failed: 'That didn’t go through. Check your connection and try again.',
   update: 'This table was opened with a different version of the page. Reload on every device.', reload: 'Reload',
 
   // One person playing every seat
@@ -222,6 +222,7 @@ export const S = {
 
   more: { title: 'Table', code: 'Table code: {code}', counters: 'Your counters', countersNote: 'The table keeps count for you. Change it only if a rule you’re testing needs it.', finish: 'End the game now', discard: ['Discard the card you picked', 'Discard the {n} cards you picked'], leave: 'Leave (the game is kept)', finishAsk: 'End the game and add up the scores?', rules: 'Spells and points', less: 'One counter fewer', plus: 'One counter more' },
   notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then everyone does, and they’re copied into the playtest log.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
+  past: { old: 'An earlier game at this table', title: 'Earlier games at this table', last: 'See the last game’s scores', kept: 'The last game is kept. You can still copy its log, or add notes and answers.', line: 'Game {n}: {scores}', back: 'Back to the table', backTurn: 'Back to the table: your turn' },
   logTitle: 'Moves', logEmpty: 'Nothing yet.', close: 'Close',
   log: {
     bound: '{who} put {card} in the Reserve', begins: '{who} went first', turn: '{who} started round {round}', drew: '{who} drew from the Source', drewReleased: ['{who} drew from the Released Reserve', '{who} drew {n} from the Released Reserve'],

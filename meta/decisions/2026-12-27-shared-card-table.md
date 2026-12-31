@@ -109,3 +109,11 @@ Sam asked whether the log includes how power was allocated. It now has a line pe
 ## Four, five and six seats (2026-12-27)
 
 Sam asked for up to six players. Set-up follows rulebook v3.3 for each count: at 5 and 6 the deck adds Echo and two more Wilds (79 cards), Capacity starts at 2 counters, and Enchantments go to five cards. The Schools market is players + 2, only neighbours can be challenged in Spell Duels, and the Spanning Arc needs four energies at 5 and 6. The Schism stays two-player. Games of four or more carry their own version number, so an older open page asks to be reloaded; games of two and three replay exactly as before. The current rulebook text of the Ascension Trials covers 2 to 5, so at six the companion says so and the other packages have to be used. On a phone, three or more opponents fold to one line each.
+
+## Kept games, the hand on a phone, and dropped connections (2026-12-31)
+
+Sam asked for the first three of four suggested improvements.
+
+- **Earlier games are kept.** Dealing again used to leave no way back to the last game's scores, notes and log. They were always in the room's moves, so `pastGames()` replays them: games finished before this change have them too. A note, an answer or a Trials result now names its game (`g`), so it can still be added after the next deal.
+- **On a phone, the hand sits just above the buttons,** showing the tops of the cards (number and energy). The shared cards and your own Spellbook come first, and the other players' Spellbooks follow. Wide screens are unchanged.
+- **Connection.** Each device writes "still here" to `p/<player>` in the room every 15 seconds. After 40 seconds without one (100 if the page was in the background), the others are told that the player has lost connection or left. A move that takes more than half a second shows "Sending…", and one that fails can be tried again.

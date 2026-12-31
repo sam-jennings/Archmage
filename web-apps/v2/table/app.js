@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
+import { pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 
@@ -18,10 +18,22 @@ store.set('table:me', me);
 let code = cleanCode(location.hash);
 let room = null;
 let game = { seats: [], notes: [], table: null, undo: null };
+let moves = [];
+let live = game; // the game on the table…
+let viewing = null; // …while `game` may be an earlier one whose scores are open: when it started
+let past = null; // the earlier games, worked out when first needed
+const earlier = () => (past ||= live.deals?.length > 1 ? pastGames(moves) : []).filter((x) => mySeats().some((p) => p < x.table.players.length));
+const gameAt = (g) => (live.table && live.table.startedAt === g ? live : earlier().find((x) => x.table.startedAt === g) || live);
+/** Open the scores of an earlier game, or go back to the table. */
+function look(g) { viewing = g; game = g == null ? live : gameAt(g); detail = false; turnsOpen = false; paint(); scrollTo(0, 0); }
+const narrow = matchMedia('(max-width: 719px)'); // a phone: the hand sits just above the buttons
+narrow.addEventListener('change', () => paint());
 let loaded = false;
 let online = false;
 let busy = false;
 let error = null;
+let slow = false; // a move has been on its way for a moment: say so
+let retry = null; // sends the move that failed again
 let detail = false; // after the game: the round-by-round part is open…
 let turnsOpen = false; // …and the turn-by-turn part
 let draft = null; // answers being filled in, kept if the dialog is closed
@@ -53,7 +65,11 @@ const who = (p) => (isYou(p) ? S.you : (game.seats[p] || { name: '?' }).name);
 async function send(move, still) {
   if (busy) return false;
   busy = true; error = null;
-  try { return await room.push({ ...move, at: Date.now() }, still); } catch { error = S.failed; return false; } finally { busy = false; paint(); }
+  const wait = setTimeout(() => { slow = true; paint(); }, 500);
+  try { return await room.push({ ...move, at: Date.now() }, still); } catch {
+    error = S.failed; retry = async () => { if (await send(move, still)) { sel = none(); paint(); } };
+    return false;
+  } finally { clearTimeout(wait); slow = false; busy = false; paint(); }
 }
 /** Make a move: ask first if the rules object, then send it. */
 async function act(move) {
@@ -152,20 +168,24 @@ const noteWhen = (x) => (x.phase === 'over' ? S.notes.after : x.phase === 'main'
 let noteDraft = ''; // kept if the box is closed before saving
 /** Your own notes. The other player's stay out of sight until the scores. */
 function showNotes() {
+  const g = game.table.startedAt; // these notes belong to this game, even if the next is dealt meanwhile
   const input = h('textarea', { class: 'ct-input', id: 'ct-note', rows: 4, maxlength: NOTE_MAX });
   input.value = noteDraft;
   input.addEventListener('input', () => { noteDraft = input.value; });
   const status = h('p', { class: 'ax-note', role: 'status' });
   const list = h('div', { class: 'ct-stack' });
-  const change = async (move) => { save.disabled = true; const ok = await send({ p: seat(), ...move }); save.disabled = false; status.textContent = ok ? '' : S.failed; if (ok) draw(); return ok; };
+  const change = async (move) => { save.disabled = true; const ok = await send({ p: seat(), g, ...move }); save.disabled = false; status.textContent = ok ? '' : S.failed; if (ok) draw(); return ok; };
   const save = btn(S.notes.save, async () => {
     if (!input.value.trim()) { input.focus(); return; }
     if (await change({ t: 'note', text: input.value.trim() })) { noteDraft = ''; input.value = ''; status.textContent = S.notes.saved; }
   }, 'primary');
-  const draw = () => put(clear(list), game.notes.filter((x) => mySeats().includes(x.p)).reverse().map((x) => h('div', { class: 'ct-info' }, h('p', { class: 'ax-note' }, noteWhen(x)), h('p', { class: 'ct-note' }, x.text), btn(S.notes.remove, () => change({ t: 'unnote', n: x.n, p: x.p }), 'quiet'))));
+  const draw = () => put(clear(list), gameAt(g).notes.filter((x) => mySeats().includes(x.p)).reverse().map((x) => h('div', { class: 'ct-info' }, h('p', { class: 'ax-note' }, noteWhen(x)), h('p', { class: 'ct-note' }, x.text), btn(S.notes.remove, () => change({ t: 'unnote', n: x.n, p: x.p }), 'quiet'))));
   draw();
   const box = dialog(S.notes.title, [h('label', { class: 'ax-note', for: 'ct-note' }, S.notes.say), input, save, status, list, btn(S.close, () => box.close(''))]);
 }
+/** One button for each earlier game: "Game 1: Ana 75, Ben 65". */
+const pastButtons = (done = () => {}) => earlier().map((x, i) => ({ x, i })).filter(({ x }) => x.table.startedAt !== viewing).reverse()
+  .map(({ x, i }) => btn(fill(S.past.line, { n: i + 1, scores: summary(x.table).players.map((q, j) => x.seats[j].name + ' ' + q.total).join(', ') }), () => { done(); look(x.table.startedAt); }));
 function showMore() {
   const s = game.table;
   const p = seat();
@@ -181,6 +201,7 @@ function showMore() {
       s.turn === p && !s.rift && sel.hand.length && !(s.trade && s.trade.discard) ? btn(fill(S.more.discard, { n: sel.hand.length }), () => { box.close(''); act({ t: 'discard', cards: sel.hand }); }) : null,
       btn(S.more.finish, async () => { box.close(''); if (await confirmBox(S.ask.titleSoft, [S.more.finishAsk], S.ask.yes)) act({ t: 'finish' }); }),
     ] : null,
+    earlier().length ? [h('h3', null, S.past.title), pastButtons(() => box.close(''))] : null,
     h('a', { class: 'ax-btn', href: url('index.html') }, S.more.leave),
     btn(S.close, () => box.close(''), 'primary'),
   ]);
@@ -528,12 +549,12 @@ function mine(s, p) {
         btn(S.sort[sortBy], () => { sortBy = sortBy === 'energy' ? 'value' : 'energy'; store.set('table:sort', sortBy); paint(); }, 'quiet ct-sort', { 'aria-label': S.sortLabel + ': ' + S.sort[sortBy], 'data-fk': 'sort' }),
         h('span', { class: 'ct-pool', role: 'img', 'aria-label': fill(S.counters, { free, all: m.counters }) + (m.soon ? ', ' + fill(S.soon, { n: m.soon }) : '') }, h('span', null, S.countersLabel),
           Array.from({ length: Math.max(0, free) }, () => token('free')), Array.from({ length: Math.max(0, m.counters - Math.max(0, free)) }, () => token('used')), m.soon ? h('span', { class: 'ct-soon' }, fill(S.soon, { n: m.soon })) : null)),
-      m.hand.length ? h('div', { class: 'ct-hand' }, sorted(m.hand).map((id) => face(id, { on: sel.hand.includes(id), fits: fits.includes(id), fresh: s.fresh.includes(id), onclick: canTap ? () => tapHand(id) : null }))) : h('p', { class: 'ct-empty' }, S.handEmpty)),
+      m.hand.length ? h('div', { class: 'ct-hand' }, sorted(m.hand).map((id) => face(id, { covered: narrow.matches, on: sel.hand.includes(id), fits: fits.includes(id), fresh: s.fresh.includes(id), onclick: canTap ? () => tapHand(id) : null }))) : h('p', { class: 'ct-empty' }, S.handEmpty)),
   ];
 }
 
 // ── The bar at the bottom: what you can do with what you have picked ─────────────────
-const tray = (spell, words, tap) => h('div', { class: 'ct-tray' }, h('p', { class: 'ct-say' }, words), h('div', { class: 'ct-tray-cards' }, spell.cards.map((id) => face(id, { fk: 'tray-' + id, as: spell.as[id], on: sel.part.includes(id), onclick: () => { tap(id); paint(); } }))));
+const tray = (spell, words, tap) => h('div', { class: 'ct-tray' }, h('p', { class: 'ct-say' }, words), h('div', { class: 'ct-tray-cards' }, spell.cards.map((id) => face(id, { fk: 'tray-' + id, covered: narrow.matches, as: spell.as[id], on: sel.part.includes(id), onclick: () => { tap(id); paint(); } }))));
 /** Says which Seals this move would stop. */
 function stopNote(s, move) { const gone = sealsLost(s, move); return gone.length ? ' ' + fill(S.seals.stops, { seals: joined(gone.map(sealName)) }) : ''; }
 function bar(s, p) {
@@ -541,7 +562,8 @@ function bar(s, p) {
   const other = who(s.turn); // only used while it's someone else's turn, or in The Schism
   const waitingFor = others(s, p).filter((i) => !s.players[i].bound);
   const out = (say, ...buttons) => h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, say), buttons.flat(Infinity).filter(Boolean).length ? h('div', { class: 'ct-buttons' }, buttons) : null);
-  if (error) return out(error, btn(S.do.clear, () => { error = null; paint(); }));
+  if (slow) return out(S.sending);
+  if (error) return out(error, retry ? btn(S.retry, () => retry(), 'primary') : null, btn(S.do.clear, () => { error = null; paint(); }));
   if (s.phase === 'over') return out('', btn(S.over.result, () => { lookBack = false; paint(); }, 'primary'));
   if (s.phase === 'binding') {
     if (m.bound) return out(fill(S.bind.done, { name: names(waitingFor) }));
@@ -819,16 +841,18 @@ const answerRows = (s) => s.players.flatMap((_, p) => (game.answers[p] ? asked(s
 function showQuestions(s) {
   const Q = S.survey;
   const p = mySeats()[0];
+  const g = s.startedAt;
   draft ||= { ...game.answers[p] };
+  const mine = draft; // a new deal clears `draft`, but not what is being typed
   const status = h('p', { class: 'ax-note', role: 'status' });
   const save = btn(Q.save, async () => {
     save.disabled = true;
-    if (await send({ t: 'answer', p, a: draft })) { draft = null; box.close(''); } else { save.disabled = false; status.textContent = S.failed; }
+    if (await send({ t: 'answer', p, g, a: mine })) { draft = null; box.close(''); } else { save.disabled = false; status.textContent = S.failed; }
   }, 'primary');
   const box = dialog(Q.title, [h('p', { class: 'ax-note' }, Q.note),
     asked(s).map((q) => h('div', { class: 'ct-question' }, h('p', { id: 'ct-q-' + q }, question(s, q)),
-      QUESTIONS[q] ? [segmented({ label: question(s, q), options: QUESTIONS[q].map((v) => ({ value: v, label: Q[q].options?.[v] || v })), value: draft[q], onChange: (v) => { draft[q] = v; } }), Q[q].ends ? h('p', { class: 'ax-note ct-ends' }, h('span', null, Q[q].ends[0]), h('span', null, Q[q].ends[1])) : null]
-        : h('textarea', { class: 'ct-input', rows: 2, maxlength: NOTE_MAX, 'aria-labelledby': 'ct-q-' + q, oninput: (e) => { draft[q] = e.target.value; } }, draft[q] || ''))),
+      QUESTIONS[q] ? [segmented({ label: question(s, q), options: QUESTIONS[q].map((v) => ({ value: v, label: Q[q].options?.[v] || v })), value: mine[q], onChange: (v) => { mine[q] = v; } }), Q[q].ends ? h('p', { class: 'ax-note ct-ends' }, h('span', null, Q[q].ends[0]), h('span', null, Q[q].ends[1])) : null]
+        : h('textarea', { class: 'ct-input', rows: 2, maxlength: NOTE_MAX, 'aria-labelledby': 'ct-q-' + q, oninput: (e) => { mine[q] = e.target.value; } }, mine[q] || ''))),
     status, h('div', { class: 'ct-buttons' }, save, btn(S.close, () => box.close(''), 'quiet'))]);
 }
 function resultText(s) {
@@ -896,6 +920,7 @@ function results(s) {
   const copy = btn(O.copy, async () => { try { await navigator.clipboard.writeText(resultText(s)); copy.textContent = S.copied; } catch { dialog(O.copy, h('textarea', { class: 'ct-input', rows: 14, readonly: true }, resultText(s))); } }, 'primary');
   const row = (name, value) => [h('dt', null, name), h('dd', null, value)];
   return h('div', { class: 'ct-panel ct-over' },
+    viewing != null ? h('p', { class: 'ax-label' }, S.past.old) : null,
     h('h1', null, w == null ? O.tie : isYou(w) ? O.youWin : fill(O.win, { name: who(w) })),
     h('div', { class: 'ct-scores' }, r.players.map((p, i) => h('section', null, h('h2', null, who(i), ' ', h('b', null, p.total)),
       h('ul', null, p.spells.length ? p.spells.map((x) => h('li', null, h('span', null, spellName(x, x.size), h('span', { class: 'ax-note ct-cards' }, cardWords(x.cards))), h('b', null, x.pts))) : h('li', null, O.none)),
@@ -907,14 +932,28 @@ function results(s) {
     h('h2', null, S.survey.heading), answers(s),
     h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
     h('p', { class: 'ax-note' }, solo() ? O.trialsNote : O.trialsNoteShared),
-    h('div', { class: 'ct-buttons' }, copy, h('a', { class: 'ax-btn', href: trialsLink(s) }, O.trials), btn(S.notes.add, showNotes), btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')));
+    h('div', { class: 'ct-buttons' }, copy, h('a', { class: 'ax-btn', href: trialsLink(s) }, O.trials), btn(S.notes.add, showNotes), viewing != null ? null : [btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')]),
+    error ? h('p', { class: 'ct-error', role: 'status' }, error) : null,
+    viewing != null ? btn(live.table && inPlay(live.table) && mySeats().includes(actor(live.table)) ? S.past.backTurn : S.past.back, () => look(null), 'primary', { 'data-fk': 'back' }) : pastButtons().length ? [h('h2', null, S.past.title), h('div', { class: 'ct-stack' }, pastButtons())] : null);
 }
 
+/** Above the buttons: no connection, or who has gone quiet. */
+function notice(s) {
+  const gone = online && !solo() ? s.players.map((_, i) => i).filter((i) => !mySeats().includes(i) && room.quiet(game.seats[i].id)) : [];
+  return !online ? S.offline : gone.length && s.phase !== 'over' ? fill(S.away, { n: gone.length, name: names(gone) }) : '';
+}
+let noticed = '';
 function table(s) {
   const p = seat();
   const now = step(s);
   const live = inPlay(s);
   const get = s.expansion === 'schism' && !drawsInstead(s) ? 'rift' : 'collection';
+  const [book, hand] = mine(s, p);
+  const under = bar(s, p);
+  // On a phone, what you tap comes first (the shared cards, then your Spellbook); the others' Spellbooks follow.
+  const rivals = s.phase === 'schools' ? null : h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i)));
+  noticed = notice(s);
+  if (noticed) under.prepend(h('p', { class: 'ct-notice', role: 'status' }, noticed));
   const track = s.phase === 'drought' ? [get, 'learning'] : [get, 'casting', 'learning'];
   return h('div', { class: 'ct-page', dataset: { turn: (live || s.phase === 'schools') && actor(s) === p ? 'mine' : null } },
     h('header', { class: 'ct-status' },
@@ -923,12 +962,13 @@ function table(s) {
         !live && s.expansion === 'schism' ? h('span', null, S.setup.short[s.ending]) : null,
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
-      h('p', { class: 'ct-last', 'aria-live': 'polite' }, online ? latest(s.log) : h('strong', null, S.offline)),
+      h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log)),
       h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !game.undo || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     solo() ? soloTabs(s, p) : null,
+    ['binding', 'schools'].includes(s.phase) && earlier().length ? h('section', { class: 'ct-kept' }, h('p', null, S.past.kept), btn(S.past.last, () => look(earlier().at(-1).table.startedAt), 'quiet')) : null,
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
-    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i))), h('div', { class: 'ct-mid' }, s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, mine(s, p))]),
-    bar(s, p));
+    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [narrow.matches ? null : rivals, h('div', { class: 'ct-mid' }, s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, book, narrow.matches ? rivals : hand)]),
+    narrow.matches ? h('div', { class: 'ct-dock' }, hand, under) : under);
 }
 
 let wasMine = false;
@@ -956,15 +996,17 @@ function paint() {
     if (!s.rift || !s.rift.shares) sel.share = null;
     if (sel.pile && sel.pile !== 'source' && !s.array.includes(sel.pile)) sel.pile = null;
   }
-  const mineNow = playing && inPlay(s) && actor(s) === seat();
+  const mineNow = !!live.table && inPlay(live.table) && seat() >= 0 && actor(live.table) === seat();
   if (mineNow && !wasMine && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(80);
   wasMine = mineNow;
-  if (playing) keepAwake();
+  if (playing) { keepAwake(); if (!solo()) room.stay(me); }
   const board = playing && !(s.phase === 'over' && !lookBack);
   document.body.classList.toggle('ct-playing', board);
+  const down = main.querySelector('.ct-dock .ct-hand')?.scrollTop; // a very full hand scrolls: stay where it was
   put(clear(main), !code ? lobby()
     : game.version && !canReplay(game.version) ? panel(h('p', null, S.update), btn(S.reload, () => location.reload(), 'primary'))
       : !playing ? waiting() : board ? table(s) : results(s));
+  if (down) { const hand = main.querySelector('.ct-dock .ct-hand'); if (hand) hand.scrollTop = down; }
   if (at) { const again = main.querySelector(`[data-fk="${CSS.escape(at)}"]`); if (again) again.focus({ preventScroll: true }); }
   document.title = (mineNow ? '● ' : '') + S.title + ' · ' + SITE.title;
 }
@@ -973,12 +1015,13 @@ let seen = 0; // how many moves the page has shown
 /** Connect to the room in `code`. */
 async function enter() {
   if (room) room.close();
-  loaded = false; seen = 0; view = 0; game = { seats: [], notes: [], answers: {}, trials: [], steps: [], table: null, undo: null };
+  loaded = false; seen = 0; view = 0; viewing = null; past = null; moves = []; live = game = { seats: [], notes: [], answers: {}, trials: [], steps: [], table: null, undo: null };
   room = await openRoom(code, {
-    onMoves(moves) {
-      const old = game.table;
+    onMoves(all) {
+      const old = live.table;
+      moves = all; past = null;
       const count = moves.length;
-      game = replay(moves); loaded = true;
+      live = game = replay(moves); loaded = true;
       if (solo() && game.table && count !== seen && (!seen || !['note', 'unnote'].includes(moves.at(-1).t))) {
         const p = nextSeat(game.table);
         if (p !== seat()) { view = p; sel = none(); scrollTo(0, 0); }
@@ -986,8 +1029,10 @@ async function enter() {
       seen = count;
       if (seat() >= 0) store.set('table:last', code);
       if (old && game.table && old.seed !== game.table.seed) { sel = none(); lookBack = false; openBooks = []; detail = false; turnsOpen = false; draft = null; }
+      if (viewing != null) { game = gameAt(viewing); if (game === live) viewing = null; }
       paint();
     },
+    onHere() { if (loaded && live.table && viewing == null && document.querySelector('.ct-bar') && notice(live.table) !== noticed) paint(); },
     onOnline(yes) { if (online !== yes) { online = yes; if (loaded) paint(); } },
   });
 }

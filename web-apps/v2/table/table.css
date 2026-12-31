@@ -15,7 +15,7 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 /* While playing, the table gets the screen. */
 .ct-playing .ax-top { position: static; }
 [data-page='table'] .ax-foot { display: none; }
-.ct-page { max-width: 34rem; min-height: calc(100dvh - var(--ax-top-h) - 1px); grid-template-rows: auto 1fr auto; margin: 0 auto; padding: var(--ax-sp-2) var(--ax-sp-3) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ax-sp-2); }
+.ct-page { max-width: 34rem; min-height: calc(100dvh - var(--ax-top-h) - 1px); margin: 0 auto; padding: var(--ax-sp-2) var(--ax-sp-3) 0; display: flex; flex-direction: column; gap: var(--ax-sp-2); }
 .ct-turn { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--ax-sp-2); }
 .ct-turn h1 { font-size: 1.125rem; letter-spacing: 0.02em; }
 .ct-turn > span { font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
@@ -26,6 +26,7 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 .ct-tools { display: flex; justify-content: space-between; margin: 0 calc(-1 * var(--ax-sp-2)) -6px; }
 .ct-tools .ax-btn { letter-spacing: 0.05em; }
 
+.ct-page > .ct-table { flex: 1; }
 .ct-table { --w: 46px; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ax-sp-3); }
 /* What is not an opponent. It becomes a column of its own on a wide screen with many players. */
 .ct-mid { display: contents; }
@@ -64,9 +65,6 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-solo:is([data-n='5'], [data-n='6']) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ct-solo [aria-pressed='true'] { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); color: var(--ax-gold); }
 .ct-solo [data-next] { border-style: dashed; border-color: var(--ax-gold); }
-.ct-page:has(> .ct-solo) { grid-template-rows: auto auto 1fr auto; }
-.ct-page:has(> .ct-solo):has(> .ct-how) { grid-template-rows: auto auto auto 1fr auto; }
-.ct-page:has(> .ct-how) { grid-template-rows: auto auto 1fr auto; }
 .ct-how { padding: var(--ax-sp-3); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); display: grid; gap: var(--ax-sp-2); }
 .ct-how h2 { font-size: 1.0625rem; }
 .ct-how ul, .ct-help ul { margin: 0; padding-left: 1.1em; }
@@ -172,6 +170,9 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-bar { position: sticky; bottom: 0; z-index: 10; display: grid; gap: var(--ax-sp-2); margin: 0 calc(-1 * var(--ax-sp-3)); padding: var(--ax-sp-2) var(--ax-sp-3) calc(var(--ax-sp-2) + env(safe-area-inset-bottom)); background: var(--ax-surface-2); border-top: 1px solid var(--ax-line-strong); }
 .ct-page[data-turn='mine'] .ct-bar { border-top: 2px solid var(--ax-gold); }
 .ct-say { font-size: 1.0625rem; line-height: 1.25; }
+/* Kept from the last game, shown while the next one is being set up */
+.ct-kept { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--ax-sp-3); padding: 6px var(--ax-sp-3); border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
+.ct-notice { padding: 6px 10px; border-radius: var(--ax-r-sm); font-size: var(--ax-fs-small); line-height: 1.3; color: var(--ax-text); border: 1px solid var(--ax-gold); }
 .ct-say:empty { display: none; }
 .ct-tray { display: grid; gap: 6px; }
 .ct-tray .ct-say { font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
@@ -226,10 +227,24 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 /* On a phone the site menu gives its space to the table, and can't be tapped by accident. */
 @media (max-width: 719px) {
   /* Playing every seat yourself, the names at the top already lead to everyone's cards. */
-  .ct-solo ~ .ct-table > .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { display: none; }
+  .ct-solo ~ .ct-table .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { display: none; }
   .ct-fold ~ .ct-book { display: none; }
   .ct-rival[data-open] .ct-fold ~ .ct-book { display: flex; margin-top: 6px; }
   .ct-playing .ax-top { display: none; }
+  /* Your hand stays in view, held above the buttons: the tops of the cards, number and energy. */
+  .ct-dock { position: sticky; bottom: 0; z-index: 10; margin: 0 calc(-1 * var(--ax-sp-3)); background: var(--ax-surface-2); border-top: 1px solid var(--ax-line-strong); }
+  .ct-page[data-turn='mine'] .ct-dock { border-top: 2px solid var(--ax-gold); }
+  .ct-dock .ct-bar, .ct-page[data-turn='mine'] .ct-dock .ct-bar { position: static; margin: 0; border: 0; }
+  .ct-dock .ct-seat { padding: 6px var(--ax-sp-3) 0; }
+  .ct-dock .ct-label { margin-bottom: 0; }
+  .ct-dock .ct-hand { --w: 40px; grid-template-columns: repeat(auto-fill, minmax(var(--w), 1fr)); gap: 6px 4px; max-height: 160px; overflow-y: auto; padding: 7px 4px 4px; margin: 0 -4px; }
+  .ct-dock .ct-card { height: 44px; aspect-ratio: auto; border-radius: 5px; }
+  .ct-dock .ct-hand .ct-card { width: auto; }
+  .ct-dock .ct-corner { width: 100%; height: 100%; padding: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .ct-dock .ct-corner b { font-size: 1rem; }
+  .ct-dock .ct-corner img { width: 13px; height: 13px; }
+  .ct-dock .ct-card[data-e='wild'] img { width: 22px; height: 22px; }
+  .ct-dock .ct-card[data-fresh]::after { right: 3px; top: 3px; width: 6px; height: 6px; }
   .ct-playing .ct-page { min-height: 100dvh; padding-top: calc(var(--ax-sp-2) + env(safe-area-inset-top)); }
 }
 @media (min-width: 720px) {

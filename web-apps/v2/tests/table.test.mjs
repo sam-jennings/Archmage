@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -900,4 +900,29 @@ test('Trials results come back to the game they belong to', () => {
   assert.deepEqual([full[0].run.trials[0].put, full[0].run.left, full[0].guess], [put, ['Void 2', ''], { 0: 0, 1: 1 }]);
   moves.push(opening(4).at(-1));
   assert.deepEqual(replay(moves).trials, []);
+});
+
+test('an earlier game keeps its log, and can still be added to, after the next deal', () => {
+  const moves = opening(3);
+  const g = replay(moves).table.startedAt;
+  moves.push({ t: 'note', p: 0, g, text: 'First game' }, { t: 'finish', p: 0, at: T0 + 60000 });
+  const before = replay(moves);
+  assert.deepEqual(pastGames(moves), []);
+  const next = { ...opening(4).at(-1), at: T0 + 120000 };
+  assert.equal(next.t, 'start');
+  moves.push(next);
+  assert.deepEqual(pastGames(moves).map((x) => x.table), [before.table]);
+  assert.deepEqual(pastGames(moves)[0].notes, before.notes);
+  // Said after the next deal, about the first game.
+  const run = { pack: 'C1', pts: [9, 14], win: [1], trials: [] };
+  moves.push({ t: 'answer', p: 1, g, a: { fun: '4' } }, { t: 'note', p: 1, g, text: 'Late thought' }, { t: 'trials', p: 0, g, id: 'a', run }, { t: 'note', p: 1, g: next.at, text: 'Second game' });
+  const [first] = pastGames(moves);
+  assert.deepEqual([first.answers, first.notes.map((x) => x.text), first.trials.length], [{ 1: { fun: '4' } }, ['First game', 'Late thought'], 1]);
+  const now = replay(moves);
+  assert.deepEqual([now.answers, now.notes.map((x) => x.text), now.trials, now.table], [{}, ['Second game'], [], replay([...moves.slice(0, moves.indexOf(next) + 1)]).table]);
+  moves.push({ t: 'unnote', p: 1, g, n: first.notes[1].n });
+  assert.deepEqual(pastGames(moves)[0].notes.map((x) => x.text), ['First game']);
+  // A game dealt over before it ended has no scores to keep.
+  moves.push({ ...next, at: T0 + 180000 });
+  assert.equal(pastGames(moves).length, 1);
 });

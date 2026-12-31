@@ -903,6 +903,8 @@ function withTrials(list, m, seats) {
   const next = { id: old.id, run, guess: seat(m.guess) ? { ...old.guess, [m.p]: m.guess } : old.guess, fair: FAIR.includes(m.fair) ? { ...old.fair, [m.p]: m.fair } : old.fair };
   return list.includes(old) ? list.map((x) => (x === old ? next : x)) : [...list, next];
 }
+/** Moves that say something about a game and can arrive after the next deal. */
+const AFTER = ['note', 'unnote', 'answer', 'trials'];
 /** Replay a room's moves: seats (who sits where), the current table, every step on the way to it, and what Undo would undo. */
 export function replay(moves) {
   const seats = [];
@@ -911,17 +913,19 @@ export function replay(moves) {
   let notes = []; // thoughts typed during this game; Undo leaves them alone
   let stack = [];
   let version = TABLE_VERSION;
+  const deals = [];
   moves.forEach((m, n) => {
     if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name }); return; }
     if (m.t === 'start') {
       // Only a `many` deal has more than three, even if more have sat down by now.
       const players = m.v === VERSIONS[2] ? 2 : Math.min(seats.length, m.v === VERSIONS.many ? MAX_SEATS : 3);
       if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
-      version = m.v; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }];
+      version = m.v; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }]; deals.push({ n, v: m.v });
       return;
     }
     if (!stack.length) return;
     const top = stack.at(-1);
+    if (AFTER.includes(m.t) && m.g != null && m.g !== top.s.startedAt) return; // about an earlier game: see pastGames
     if (m.t === 'note') { if (seats[m.p] && typeof m.text === 'string' && m.text.trim()) notes.push({ n, p: m.p, text: m.text.trim().slice(0, NOTE_MAX), round: top.s.round, phase: top.s.phase }); return; }
     if (m.t === 'unnote') { notes = notes.filter((x) => x.n !== m.n || x.p !== m.p); return; }
     if (m.t === 'answer') { if (seats[m.p] && top.s.phase === 'over') { const { [m.p]: old, ...rest } = answers; const a = cleanAnswers(m.a); answers = Object.keys(a).length ? { ...rest, [m.p]: a } : rest; } return; }
@@ -931,7 +935,21 @@ export function replay(moves) {
     if (s !== top.s) stack.push({ n, s, p: m.p, t: m.t, at: m.at });
   });
   const top = stack.at(-1) || null;
-  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version };
+  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, deals };
+}
+/**
+ * The finished games before the one on the table, oldest first, each as replay() gives it. What was
+ * said about one after the next deal (a note, an answer, a Trials result) still counts: it names its game.
+ */
+export function pastGames(moves) {
+  const { deals } = replay(moves);
+  return deals.slice(0, -1).filter((d) => canReplay(d.v)).flatMap((d) => {
+    const end = deals[deals.indexOf(d) + 1].n;
+    const game = replay(moves.slice(0, end));
+    if (game.table.phase !== 'over') return [];
+    const later = moves.slice(end).filter((m) => AFTER.includes(m.t) && m.g === game.table.startedAt);
+    return [later.length ? replay([...moves.slice(0, end), ...later]) : game];
+  });
 }
 
 /** The numbers worth keeping after a game. */

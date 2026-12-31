@@ -13,15 +13,27 @@ export const newSeed = () => random(1)[0];
 export const cleanCode = (text) => String(text || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
 const key = (n) => 'm' + String(n).padStart(5, '0');
 
-export async function openRoom(code, { onMoves, onOnline }) {
+// Beside the moves, each device writes "still here" under its player's id every few seconds. Only
+// this page's own clock is used: what counts is how long ago the last one arrived.
+const BEAT = 15000;
+const QUIET = { shown: 40000, hidden: 100000 }; // a page in the background may only wake once a minute
+
+export async function openRoom(code, { onMoves, onOnline, onHere = () => {} }) {
   const base = `${await findDatabaseUrl()}/rooms/ct-${code}`;
   let tree = {};
   let source = null;
+  let heard = {}; // id → { said, at }: the last "still here" and when it arrived
+  let beating = null;
+  const listen = () => { for (const [id, x] of Object.entries(tree.p || {})) { const said = JSON.stringify(x); if (heard[id]?.said !== said) heard[id] = { said, at: Date.now(), hidden: !!x.hidden }; } };
   const list = () => Object.keys(tree.m || {}).sort().map((k) => JSON.parse(tree.m[k]));
   const connect = () => {
     if (source) source.close();
     source = new EventSource(base + '.json');
-    const on = (kind) => (event) => { tree = applyEvent(tree, kind, JSON.parse(event.data)); onOnline(true); onMoves(list()); };
+    const on = (kind) => (event) => { const said = JSON.parse(event.data);
+      if (said.path === '/') heard = {}; // just connected, perhaps after a sleep: start counting again
+      tree = applyEvent(tree, kind, said); listen(); onOnline(true); onHere();
+      if (!said.path.startsWith('/p')) onMoves(list());
+    };
     source.addEventListener('put', on('put'));
     source.addEventListener('patch', on('patch'));
     source.onerror = () => onOnline(false); // EventSource tries again by itself…
@@ -32,6 +44,19 @@ export async function openRoom(code, { onMoves, onOnline }) {
   document.addEventListener('visibilitychange', wake);
   addEventListener('online', wake);
   addEventListener('offline', () => onOnline(false));
+  let told = 0; // when our own "still here" last got through
+  const beat = async () => {
+    const id = beating;
+    if (!id) return;
+    if (told && (heard[id]?.at || 0) < told - 5000 && navigator.onLine) connect(); // sent, but never came back: we've stopped hearing the table
+    const hidden = document.visibilityState !== 'visible';
+    try {
+      const response = await fetch(`${base}/p/${id}.json`, { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ at: { '.sv': 'timestamp' }, ...(hidden ? { hidden: true } : {}) }), signal: AbortSignal.timeout(10000) });
+      if (response.ok) told = Date.now();
+    } catch { if (beating) onOnline(false); }
+  };
+  const pulse = setInterval(() => { beat(); onHere(); }, BEAT);
+  document.addEventListener('visibilitychange', beat);
   const watchdog = setInterval(() => { if (source.readyState === EventSource.CLOSED && navigator.onLine) connect(); }, 4000);
 
   return {
@@ -50,6 +75,10 @@ export async function openRoom(code, { onMoves, onOnline }) {
       }
       throw new Error('busy');
     },
-    close() { clearInterval(watchdog); document.removeEventListener('visibilitychange', wake); source.close(); },
+    /** Say every few seconds that this player is here. */
+    stay(id) { if (beating !== id) { beating = id; beat(); } },
+    /** Has this player gone quiet? Never true of a page that doesn't say it's here. */
+    quiet: (id) => !!heard[id] && Date.now() - heard[id].at > (heard[id].hidden ? QUIET.hidden : QUIET.shown),
+    close() { beating = null; clearInterval(pulse); document.removeEventListener('visibilitychange', beat); clearInterval(watchdog); document.removeEventListener('visibilitychange', wake); source.close(); },
   };
 }

@@ -108,7 +108,7 @@ export const TRIALS_STRINGS = {
     onePhone: 'Pass one phone round instead',
     guess: 'Who do you think will win?', guessNote: 'Optional. Your guess goes into the playtest log with the result, and shows whether the winner is easy to spot.',
     guessed: 'You guessed {name}.', fair: 'Did the result feel fair?', fairly: { yes: 'Yes', partly: 'Partly', no: 'No' },
-    log: { sending: 'Adding this to your card table’s playtest log…', sent: 'This is in your card table’s playtest log.', closed: 'Your card table has moved on to another game, so this isn’t in its log.', elsewhere: 'These Spellbooks came from a link, so this isn’t in your card table’s log yet. To add it, open the finished table in this browser and press “Go on to the Ascension Trials”.', failed: 'This didn’t reach your card table’s log. Check your connection and try again.' },
+    log: { sending: 'Adding this to your card table’s playtest log…', sent: 'This is in your card table’s playtest log.', closed: 'This game isn’t on your card table any more, so this isn’t in its log.', elsewhere: 'These Spellbooks came from a link, so this isn’t in your card table’s log yet. To add it, open the finished table in this browser and press “Go on to the Ascension Trials”.', failed: 'This didn’t reach your card table’s log. Check your connection and try again.' },
     back: 'Back to the card table', again: 'Same Spellbooks, another package',
   },
   book: {

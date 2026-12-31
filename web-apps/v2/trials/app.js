@@ -206,7 +206,7 @@ record.sent = Object.fromEntries(Object.entries(record.sent).filter(([, v]) => v
 const keepRecord = () => { if (table) seat.set(KEY.record, record); };
 function runId() { return session.mode === 'net' ? 'n' + net.code + (session.net ? session.net.round : 1) : session.run || 'p'; }
 let line = Promise.resolve(); // one message at a time
-/** Add a line to the table's room, if that game is still the one on the table. */
+/** Add a line to the table's room, about the game it came from, even if a new one has been dealt since. */
 async function tellTable(data) {
   const { code, at } = tableOf(table.from);
   const p = Math.max(0, table.players.findIndex((x) => x.id === table.me));
@@ -216,7 +216,7 @@ async function tellTable(data) {
   const room = await openTable(code, { onMoves(list) { moves = list; arrived(); }, onOnline() {} });
   try {
     await ready;
-    return await room.push({ t: 'trials', p, g: at, at: Date.now(), ...data }, () => { const start = moves.filter((m) => m.t === 'start').at(-1); return !!start && start.at === at; });
+    return await room.push({ t: 'trials', p, g: at, at: Date.now(), ...data }, () => moves.some((m) => m.t === 'start' && m.at === at));
   } finally { room.close(); }
 }
 /** Send this play's result once. Every device sends its own guess along. */
