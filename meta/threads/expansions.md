@@ -1,13 +1,20 @@
 ---
 thread: expansions
 status: active
-updated: 2026-11-13
+updated: 2026-12-27
 goal: Develop the expansion line — Ascension Trials locked in; everything else is ideas at different stages, no settled sequencing
-next: **Sam picked Schools + Last Rites (2026-11-13) as the next expansions to develop together** (same folder `expansion/schools-and-last-rites/`; readiness 9 + 9 in `_review/EXPANSION_READINESS_REVIEW_2026-11.md`). Round 1 in progress: refresh each to v0.2 against rulebook v3.2 (Schools: rewrite Lucent Order for flexible wilds, re-check Ashbinders/Menders; Last Rites: re-price all 8 Rites on the v3.2 score table, esp. Final Pattern and Sundering), each checking the Gravewright / Grave-Song tension. Then: update the shared playtest-plan templates, print paper aids, test each module ALONE, then together. Neither rides on the first v3.2 base-game playtest.
+next: **Sam answers the 11 design questions in Schools v0.2 (Q1–6) and Last Rites v0.2 (Q7–11)** (`expansion/schools-and-last-rites/`; Sam picked this pair 2026-11-13, readiness 9 + 9 in `_review/EXPANSION_READINESS_REVIEW_2026-11.md`). Round 1 DONE: both refreshed to v0.2 against rulebook v3.2 (Menders/Gravewrights/Lucent Order rewritten; Final Pattern flat +5, Sundering +4, Transposition rewritten; matching interaction sections incl. Gravewright / Grave-Song). Then: update the shared playtest-plan templates, print paper aids, test each module ALONE, then together. Neither rides on the first v3.2 base-game playtest.
 hypothesis: The base loop stays light; strategic depth and audience breadth are delivered through modular expansions (Session-4 depth brief)
 ---
 
 # Expansions
+
+## Session 6 — 2026-12-27 (The Schism, first live game)
+
+Sam 104, Player 2 85, 35 minutes. Playing first after taking the smaller share felt natural (the
+draft already says this, unclearly). Both thought the Severance made little sense in the Drought.
+Open decision (Sam): keep the Drought Rift as it is, or draw 2 each. `_review/SCHISM_CHANGES_AFTER_SESSION_6_2026-12.md`.
+Next in the sessions with Player 2: Last Rites, Schools, Spell Duels (optional at two).
 
 ## Where this stands
 
