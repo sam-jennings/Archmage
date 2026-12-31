@@ -1,13 +1,26 @@
 ---
 thread: expansions
 status: active
-updated: 2026-11-13
+updated: 2026-12-27
 goal: Develop the expansion line — Ascension Trials locked in; everything else is ideas at different stages, no settled sequencing
-next: **Sam picked Schools + Last Rites (2026-11-13) as the next expansions to develop together** (same folder `expansion/schools-and-last-rites/`; readiness 9 + 9 in `_review/EXPANSION_READINESS_REVIEW_2026-11.md`). Round 1 in progress: refresh each to v0.2 against rulebook v3.2 (Schools: rewrite Lucent Order for flexible wilds, re-check Ashbinders/Menders; Last Rites: re-price all 8 Rites on the v3.2 score table, esp. Final Pattern and Sundering), each checking the Gravewright / Grave-Song tension. Then: update the shared playtest-plan templates, print paper aids, test each module ALONE, then together. Neither rides on the first v3.2 base-game playtest.
+next: **Sam answers the 11 design questions in Schools v0.2 (Q1–6) and Last Rites v0.2 (Q7–11)** (`expansion/schools-and-last-rites/`; Sam picked this pair 2026-11-13, readiness 9 + 9 in `_review/EXPANSION_READINESS_REVIEW_2026-11.md`). Round 1 DONE: both refreshed to v0.2 against rulebook v3.2 (Menders/Gravewrights/Lucent Order rewritten; Final Pattern flat +5, Sundering +4, Transposition rewritten; matching interaction sections incl. Gravewright / Grave-Song). Then: update the shared playtest-plan templates, print paper aids, test each module ALONE, then together. Neither rides on the first v3.2 base-game playtest.
 hypothesis: The base loop stays light; strategic depth and audience breadth are delivered through modular expansions (Session-4 depth brief)
 ---
 
 # Expansions
+
+## Session 8 — 2026-12-27 (The Schools, solo on the online card table)
+
+Depthseekers 76, Harmonists 55, both seats played by Sam. Harmonists' Lean paid +4 without being
+played for, Depthseekers' paid 0. Evidence for Schools open questions 3, 4 and 6.
+`playtests/2026-12-27-session-08.md`
+
+## Session 6 — 2026-12-27 (The Schism, first live game)
+
+Sam 104, Player 2 85, 35 minutes. Playing first after taking the smaller share felt natural (the
+draft already says this, unclearly). Both thought the Severance made little sense in the Drought.
+Open decision (Sam): keep the Drought Rift as it is, or draw 2 each. `_review/SCHISM_CHANGES_AFTER_SESSION_6_2026-12.md`.
+Next in the sessions with Player 2: Last Rites, Schools, Spell Duels (optional at two).
 
 ## Where this stands
 
@@ -113,8 +126,16 @@ expansion docs or decisions):
   session log shows any live expansion play, Trials included. Recommends (doesn't decide)
   reclassifying Living Array as a free base variant / test tool.
 
+Work done 2026-12-27 (Rituals & Mastery Seals v0.2):
+- Sam asked for the draft to be checked, fixed, then built on the online card table. Eleven fixes,
+  untested live: `expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.2).md`.
+  Main ones: Perfect Transmutations never earn a Seal (v0.1 gave everyone two Seals from one early
+  Enchantment and rewarded long runs); Magnitude and Held Note did nothing under v3.3 and have new
+  effects; Continuity stretched the game and now swaps a card.
+- 2-player desk check: `simulation/rituals_2p_sim.py`. Next for this module: first live 2p test.
+
 Concept inventory: Trials (locked), Spell Duels (reconciled + tiered), Schools (v0.1),
-Last Rites (v0.1), Rituals & Seals (v0.1), Null Cabal (v0.1), Foci & Conduits (v0.1),
+Last Rites (v0.1), Rituals & Seals (v0.2), Null Cabal (v0.1), Foci & Conduits (v0.1),
 The Schism (v0.1, 2p-only), Overtones / Convergence (sketches), player-interaction
 concepts A/C (sketches).
 

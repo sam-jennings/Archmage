@@ -6,7 +6,7 @@ Retired terms are read from `meta/canon.yml`: `Convergence`, `Unlimited Capacity
 
 Scanned 16 Markdown documents, including 3 linked source-material files. Excluded `old-expansion-thread.md` entirely.
 
-34 matching source lines; 40 occurrences.
+33 matching source lines; 39 occurrences.
 
 | File | Line | Term | Count | Context |
 |---|---:|---|---:|---|
@@ -41,7 +41,6 @@ Scanned 16 Markdown documents, including 3 linked source-material files. Exclude
 | expansion/old-expansion-thread-review.md | 89 | Convergence | 1 | \| Base-game micro-tweaks \| — \| **Salvage: note against Convergence + rulebook backlog** \| |
 | expansion/old-expansion-thread-review.md | 96 | Convergence | 1 | 2. **Park "Direction 5 — social deduction"** as a one-paragraph candidate in the Post-Echo doc when that doc is next touched: traitor-as-nudger, 3p delayed-accusation model, Convergence as noise-carrier, subject to the Echo compatibility test. Do not develop. |
 | expansion/old-expansion-thread-review.md | 98 | Convergence | 1 | 4. **When Convergence is developed**, evaluate World Stability as a semi-co-op mode, and note that its deadline system wants Source-depth markers and a formal Round — check whether v3.1 rulebook already defines both; if not, they're cheap rulebook clarifications with expansion-proofing value. |
-| expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.1).md | 111 | Convergence | 1 | Nothing scales. Conditions are self-scaling by wording (design rule 3); chit counts cover 6 players. At 5–6p the Spanning Arc asks for 4-of-5 energies — harder in absolute terms but on richer terrain; flagged for the 5p session, acceptable per the Convergence precedent in [[Expansion Directions - Post-Echo Exploration]]. |
 | expansion/solo-attuned-rival/Solo Mode - The Attuned Rival (v0.1).md | 17 | Convergence | 1 | > direction (audit #9, The Convergence — demand deck, system-as-opponent, co-op face). |
 | expansion/the-schism/Expansion - The Schism (v0.1).md | 161 | Convergence | 1 | - **Null Cabal / Overtones / Conclave / Convergence:** no contact possible (wrong counts) or none designed (no scoring, no 16+, no politics). |
 

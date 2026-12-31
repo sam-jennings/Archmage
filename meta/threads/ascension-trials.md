@@ -9,6 +9,12 @@ hypothesis: The hybrid rebuild (secret allocation retained, 2n-3 power formula, 
 
 # Ascension Trials
 
+## Session 9 Trials result - 2026-12-27
+
+Sam ran the rulebook text package on a solo three-seat game: 14, 5, 19, the same order as normal
+scoring (32, 27, 33). Four of six Trials had one entrant, and the winner turned on 1 power in Focused
+Power. One person allocated for every seat. `playtests/2026-12-27-session-09.md`
+
 ## Power is open - 2026-12-27
 
 Sam confirmed that power totals are open to everyone and only allocations are secret, in every

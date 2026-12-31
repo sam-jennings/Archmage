@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!--
+  DRAFT for Sam's review — NOT canon, NOT the printed card.
+  Companion to _review/REFERENCE_CARD_REDESIGN_DRAFT_2026-11.md (rulebook v3.3).
+  Prints one A6 face per page (4 pages). Open in a browser, Print, paper size A6
+  (or A4 + "pages per sheet: 4"), margins none, scale 100%.
+  Static HTML/CSS, no build step. Energy symbols from art/energy-symbols-export/light/ (dark-ink set for parchment).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference card draft (v3.3) — Archmage Ascension</title>
+<style>
+  @page { size: 105mm 148mm; margin: 0; }
+  :root {
+    --ink: #1a1420; --soft: #4a4052; --paper: #fbf7ee; --rule: #c9bfa8;
+    --radiance: #b8860b; --void: #6a0dad; --flux: #00796b; --aether: #b0182e;
+    --accent: #5a3a8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ddd; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .face {
+    width: 105mm; height: 148mm; padding: 6mm; margin: 8mm auto; background: var(--paper);
+    border: 0.4mm solid var(--rule); border-radius: 3mm; overflow: hidden;
+    font-size: 10pt; line-height: 1.2; page-break-after: always; break-after: page;
+    display: flex; flex-direction: column; gap: 1.2mm; position: relative;
+  }
+  @media print { body { background: none; } .face { margin: 0; border-radius: 0; } }
+  h1 { font-size: 14pt; margin: 0; letter-spacing: .02em; display: flex; justify-content: space-between; align-items: baseline; }
+  h1 small { font-size: 8pt; font-weight: normal; color: var(--soft); }
+  h2 { font-size: 11pt; margin: .5mm 0 0; border-bottom: 0.3mm solid var(--rule); }
+  p, ul { margin: 0; } ul { padding-left: 4mm; }
+  .start { background: #efe7d4; padding: 1.5mm 2mm; border-radius: 1.5mm; }
+  .step { display: grid; grid-template-columns: 9mm 1fr; gap: 2mm; align-items: start; }
+  .num { font-size: 20pt; font-weight: 700; line-height: 1; text-align: center; }
+  .step b.t { font-size: 12pt; }
+  .recall { border: 0.5mm solid var(--accent); border-radius: 2mm; padding: 1.5mm 2mm; background: #f3eefa; }
+  .recall .flow { display: flex; align-items: center; justify-content: space-between; margin: 1mm 0; font-size: 9pt; }
+  .tok { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: var(--accent); margin: 0 .3mm; vertical-align: middle; }
+  .box { border: 0.3mm solid var(--soft); border-radius: 1mm; padding: .8mm 1.5mm; text-align: center; }
+  .arrow { font-size: 13pt; color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  th, td { border-bottom: 0.2mm solid var(--rule); padding: .7mm 1mm; vertical-align: top; text-align: left; }
+  th { font-size: 9pt; }
+  .score td, .score th { text-align: center; font-variant-numeric: tabular-nums; font-size: 10pt; padding: .45mm 1mm; }
+  .score tr:nth-child(even) td { background: #efe7d4; }
+  .note { font-size: 9pt; color: var(--soft); }
+  .en { display: inline-flex; align-items: center; gap: .8mm; margin-right: 2mm; font-size: 9pt; }
+  .en img { width: 4.5mm; height: 4.5mm; }
+  .tag { display: inline-block; font-size: 8pt; border: 0.2mm solid var(--soft); border-radius: 1mm; padding: 0 1mm; }
+  /* Footer sits in the bottom padding band so it costs no content height. */
+  .foot { position: absolute; right: 6mm; bottom: 1.8mm; font-size: 7.5pt; line-height: 1; color: var(--soft); text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- A1 — Your Turn -->
+<section class="face">
+  <h1>Your Turn <small>Archmage Ascension · v3.3</small></h1>
+  <p class="start"><b>Start:</b> 1 counter (2–4 players) · 2 counters (5–6 players)</p>
+
+  <div class="step"><div class="num">1</div><div><b class="t">COLLECT</b><br>
+    Draw 1 from the Source <b>or</b> take 1 from the Array (refill it from the Source).</div></div>
+
+  <div class="step"><div class="num">2</div><div><b class="t">CAST</b><br>
+    Up to one spell per counter. Place 1 counter on a spell, resolve it at once, then choose the next.
+    <ul>
+      <li>Each spell once per turn. Enchantments are never cast — they always work.</li>
+      <li>Can't resolve it in full? You can't cast it.</li>
+      <li>Source runs dry? Finish the effect, cast nothing more, go to Learning — <b>the Drought begins.</b></li>
+    </ul></div></div>
+
+  <div class="recall">
+    <b class="t">↻ RECALL</b> — pick up every counter from your cast spells, back to your pool.
+    <div class="flow">
+      <span class="box">On spells<br><span class="tok"></span><span class="tok"></span></span>
+      <span class="arrow">→</span>
+      <span class="box">Pool<br><span class="tok"></span><span class="tok"></span></span>
+      <span class="arrow">→</span>
+      <span class="box">Learning<br>same counters</span>
+    </div>
+    <b>Counters are your capacity, not a spent resource. You always get all of them back.</b>
+  </div>
+
+  <div class="step"><div class="num">3</div><div><b class="t">LEARN</b><br>
+    Each learning action costs 1 counter (Reshape: 1 per spell broken down). <i>See the back.</i></div></div>
+
+  <div class="foot">DRAFT 2026-11 — not canon · card A front</div>
+</section>
+
+<!-- A2 — Learning, capacity, Drought, end -->
+<section class="face">
+  <h1>Learning &amp; the End <small>card A back</small></h1>
+  <table>
+    <tr><th>Action</th><th>Cost</th><th>What it does</th></tr>
+    <tr><td><b>Learn</b></td><td>1</td><td>New spell from hand into your Spellbook. Sequences declare wild numbers now.</td></tr>
+    <tr><td><b>Empower</b></td><td>1</td><td>Add cards from hand to one spell: extend it, grow an Enchantment, or change its type.</td></tr>
+    <tr><td><b>Reshape</b></td><td>1 per spell</td><td>Break down spells, rebuild from the same cards; every card ends in a valid spell.</td></tr>
+    <tr><td><b>Unlearn</b></td><td>1</td><td>1+ cards from <b>one</b> spell back to hand; the rest must stay valid, or all returns. Re-learnable this turn.</td></tr>
+  </table>
+
+  <h2>Capacity</h2>
+  <ul>
+    <li>An Enchantment gives capacity by its <b>current size</b>: 3 cards <b>+1</b> · 4 cards <b>+3</b> · 5 cards <b>+5</b> <span class="tag">5–6p</span></li>
+    <li><b>Gain → from your next turn.</b> &nbsp;<b>Loss → now.</b></li>
+    <li>Shrinking one? Pay the action <b>and</b> the loss from counters still free.</li>
+  </ul>
+
+  <h2>The Drought</h2>
+  <ul>
+    <li>Source runs dry: shuffle Array + Arcane Reserve into the <b>Released Reserve</b>.</li>
+    <li><b>Drought turn:</b> draw 1 from the Released Reserve, then Learn. <b>No Casting.</b></li>
+  </ul>
+
+  <h2>The End</h2>
+  <ul>
+    <li>Whoever draws the <b>last</b> Released Reserve card finishes that turn (Learning too). Then the contest ends.</li>
+    <li>Score every spell (card B). Highest total wins.</li>
+  </ul>
+  <div class="foot">DRAFT 2026-11 — not canon</div>
+</section>
+
+<!-- B1 — Spells -->
+<section class="face">
+  <h1>The Four Spells <small>card B front</small></h1>
+  <p class="note">A spell's type is set by its cards, not chosen — the most specific wins (a same-energy sequence is always a Perfect Transmutation).</p>
+  <table>
+    <tr><th>Spell</th><th>Needs</th><th>When cast</th></tr>
+    <tr><td><b>Conjuration</b></td><td>3+ cards, <b>same energy</b></td><td>Draw from the Source: 3–5 cards <b>+1</b>, 6+ <b>+2</b>. Only if the Source covers the full draw.</td></tr>
+    <tr><td><b>Transfiguration</b></td><td>3+ cards <b>in sequence</b>, any energies. No wrap (14‑15‑1 ✗)</td><td>Exchange with the Array: 3 cards <b>discard 2, take 1</b>; 4+ <b>discard 1, take 1</b>. Discards → Arcane Reserve; refill Array from the Source.</td></tr>
+    <tr><td><b>Enchantment</b></td><td>3+ cards, <b>same value</b>. Max <b>4</b> at 2–4p, <b>5</b> at 5–6p</td><td><b>Never cast — always active.</b> Gives capacity (card A back).</td></tr>
+    <tr><td><b>Perfect Transmutation</b></td><td>3+ in sequence, <b>same energy</b></td><td><b>Both:</b> Conjuration draw, then Transfiguration exchange. Only if the Source covers the whole spell.</td></tr>
+  </table>
+
+  <h2>Wilds</h2>
+  <ul>
+    <li>Whatever the spell needs. Never declares an energy.</li>
+    <li><b>In a sequence:</b> declare its number when learned — fixed until the spell is broken down and rebuilt.</li>
+    <li><b>In a Conjuration or Enchantment:</b> declares nothing; takes the spell's energy or value.</li>
+  </ul>
+
+  <h2>Energies</h2>
+  <p>
+    <span class="en"><img src="../art/energy-symbols-export/light/symbol_radiance_light.svg" alt="">Radiance</span>
+    <span class="en"><img src="../art/energy-symbols-export/light/symbol_void_light.svg" alt="">Void</span>
+    <span class="en"><img src="../art/energy-symbols-export/light/symbol_flux_light.svg" alt="">Flux</span>
+    <span class="en"><img src="../art/energy-symbols-export/light/symbol_aether_light.svg" alt="">Aether</span>
+    <span class="en"><img src="../art/energy-symbols-export/light/symbol_echo_light.svg" alt="">Echo <span class="tag">5–6p only</span></span>
+  </p>
+  <div class="foot">DRAFT 2026-11 — not canon</div>
+</section>
+
+<!-- B2 — Scoring -->
+<section class="face">
+  <h1>Recognition Points <small>card B back</small></h1>
+  <table class="score">
+    <tr><th>Size</th><th>Conj.</th><th>Transf.</th><th>Perfect T.</th><th>Ench.</th></tr>
+    <tr><td>3</td><td>0</td><td>3</td><td>5</td><td>4</td></tr>
+    <tr><td>4</td><td>1</td><td>4</td><td>11</td><td>10</td></tr>
+    <tr><td>5</td><td>2</td><td>5</td><td>18</td><td>16¹</td></tr>
+    <tr><td>6</td><td>3</td><td>7</td><td>24</td><td>—</td></tr>
+    <tr><td>7</td><td>7</td><td>8</td><td>31</td><td>—</td></tr>
+    <tr><td>8</td><td>13</td><td>10</td><td>39</td><td>—</td></tr>
+    <tr><td>9</td><td>20</td><td>13</td><td>47</td><td>—</td></tr>
+    <tr><td>10</td><td>29</td><td>16</td><td>56</td><td>—</td></tr>
+    <tr><td>11</td><td>38</td><td>20</td><td>65</td><td>—</td></tr>
+    <tr><td>12</td><td>50</td><td>25</td><td>74</td><td>—</td></tr>
+    <tr><td>13</td><td>63</td><td>31</td><td>85</td><td>—</td></tr>
+    <tr><td>14</td><td>79</td><td>38</td><td>97</td><td>—</td></tr>
+    <tr><td>15</td><td>100</td><td>48</td><td>100</td><td>—</td></tr>
+  </table>
+  <p class="note">¹ 5–6 players only.</p>
+  <p class="start"><b>Enchantments:</b> 3 cards <b>+1 counter / 4 pts</b> · 4 cards <b>+3 / 10</b> · 5 cards <b>+5 / 16</b> <span class="tag">5–6p</span></p>
+  <p><b>Tiebreakers:</b> most spells, then most cards in your largest single spell.</p>
+  <div class="foot">DRAFT 2026-11 — not canon</div>
+</section>
+
+</body>
+</html>

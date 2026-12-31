@@ -64,6 +64,7 @@ purposes:
   board/: physical components — A3 board PDF, printable reference cards
   card-design/: card visuals — renderer, procedural art (arcana), connector (beacon), exports
   art/: raw offline art library; not referenced by the live renderer
+  art/energy-symbols-export/light/: dark-ink energy symbols for parchment print (derived from ../*_simple.svg by make-light-symbols.mjs; see README)
   web-apps/: player-facing tools + React/Vite 2-player digital build
   simulation/: Python deck/economy rig with ASSUMPTIONS/RESULTS
   ascension-trials/: everything Ascension Trials — the advanced endgame variant. Consolidated 2026-07-13 (was split across simulation/ and _review/); rulebook/Ascension Trials.md (rules) and .kiro/specs/ascension-trials-* (Kiro specs) stay in their own conventional homes, referenced not copied.
@@ -77,7 +78,7 @@ purposes:
   expansion/spell-duels/: canonical Reconciled & Tiered ruleset; source/ holds the three notes files it reconciles
   expansion/schools-and-last-rites/: v0.1 rulesets (most-developed pair) + playtest-plan templates
   expansion/future-directions/: Post-Echo Exploration candidate directions (not yet chosen)
-  expansion/rituals-and-seals/: Rituals & Mastery Seals v0.1 (earned-identity module, salvaged from old thread 2026-07-16)
+  expansion/rituals-and-seals/: Rituals & Mastery Seals v0.2 (earned-identity module, salvaged from old thread 2026-07-16; refreshed against rulebook v3.3 2026-12-27; v0.1 in _archive/)
   expansion/null-cabal/: The Null Cabal v0.1 (hidden traitor 3-6p, salvaged from old thread 2026-07-16)
   expansion/foci-and-conduits/: Foci & Conduits v0.1 (engine-builder module — unique spell attachments + chaining, 2026-07-16)
   expansion/the-schism/: The Schism v0.1 (dedicated 2-player box — cut-and-choose Rift market with Tithe, first count-gated module, 2026-07-17)

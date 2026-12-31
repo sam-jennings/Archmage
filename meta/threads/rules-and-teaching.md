@@ -1,13 +1,19 @@
 ---
 thread: rules-and-teaching
 status: active
-updated: 2026-11-16
+updated: 2026-12-26
 goal: Players can learn, play, and track the game from written materials alone — no verbal patching
 next: **Sam answers the open questions in `playtests/plans/stranger-playtest-plan-2026-11.md` (in person or online, venues, how many strangers) so the first stranger session can be scheduled** — Sam has one printed set and has never run a stranger session; the recommended first session doubles as the first v3.2 playtest with TS1 (blind teach) and TS2 (replay choice) notes. The six-player French teaching test was **never run** (pack still ready in `_review/FR_6P_SESSION_2026-08/`); it stays a P1 for when that group meets. The printed-reference-card redesign stays the standing P1 and now carries the counter-comprehension retest (F1 arms parked, brief 1A).
 hypothesis: Counter confusion is a printed-card/board legibility problem, not a mechanic or rule-text problem — a new player (Denise, Session 4) understood the dual-purpose counters from the ONLINE reference with zero explanation and no misplay, whereas Sessions 1 & 3 failed "from card or board." If the redesigned physical card also teaches the loop cleanly, F1 leans text/presentation (Option C) rather than a mechanic redesign.
 ---
 
 # Rules and teaching
+
+## Session 5 — 2026-12-26 (Sam and Player 2, plain game)
+
+Player 2 couldn't remember the spell types by name and asked for a cheat sheet or card. A phone
+version was added to Sam's playtest pack; watch in the next game whether they still have to ask.
+The printed-card redesign is unchanged and still waits on Sam. `playtests/2026-12-26-session-05.md`
 
 ## Rules-gaps rulings 1A–8A → rulebook v3.3 (2026-11-16)
 
@@ -43,7 +49,9 @@ Every session so far needed verbal patching. Confirmed comprehension failures:
   NEXT turn; current text allows counter-system abuse.
 - Printed reference cards — too hard to read during play; blocks every session.
   Redesign for legibility (print specs: 62×88mm, see printenbind constraints in
-  card-visuals thread).
+  card-visuals thread). **2026-11-21: draft redesign for Sam** in
+  `_review/REFERENCE_CARD_REDESIGN_DRAFT_2026-11.md` (+ A6 HTML mockup); waits on his
+  answers to Q1–Q4 before it replaces `board/turn_ref.png` / `board/spell_ref.png`.
 - Web score table doesn't cover Perfect Transmutation size 15+ (hit in Session 1).
 - Deliberate players lose their place mid-turn — turn-stage tracker or stage summary
   under consideration (P2; relates to `_review/OPUS_TASK_counter_and_tracker.md`).

@@ -1,13 +1,31 @@
 ---
 thread: capacity-economy
 status: active
-updated: 2026-11-18
+updated: 2026-12-27
 goal: Make enchantment pursuit viable without collapsing Drought tension
 next: **Run the first v3.2 playtest — check how the approved rules feel (VENUE OPEN).** Sam approved the v3.1 bundle by designer decision on 2026-11-13; canon is rulebook **v3.2** (now **v3.3**, clarifications only, 2026-11-16) (`meta/decisions/2026-11-13-v3-2-designer-approval.md`; A4 amended so returned cards can be learned the same turn, A6 dropped, flexible wilds + 2–4p Enchantment cap and Source-emptying timing written in). No confirm/kill or rollback any more. Venue options unchanged: the live Screentop table `@samjennings/Arcane-Drought` (still shows the v3.1 board panel — a v3.3-correct board image `card-design/export-screentop/board/board-a3-150dpi-v33.png` exists locally since 2026-11-18; Sam re-uploads it before the session), in person, or resume Tabletopia (ON HOLD, scene assembly in QUEUE Deferred). Kit: `meta/experiments/vnext-scoring-economy/dry-run-and-session-template.md` (drills D4/D6/D8 updated, D9–D10 added). Play the baseline CLEAN; Array Attunement (`meta/decisions/2026-07-17-array-attunement-tf-gate.md`, proposed) stays a variant for a second half or follow-on session. Still open: Echo tunables (5–6p wild count 4 vs 6; Conjuration under suit dilution), and the four test questions in the kit.
 hypothesis: If the round-trip counter redesign (placing a counter casts a spell; picking one up pays for a learning action — Recall becomes the payment, not a step) is pre-validated in the solo rig alongside partial unlearn, then a single combined fix can be chosen on paper and the next live session spent confirming experience rather than exploring options.
 ---
 
 # Capacity economy
+
+## Session 9 — 2026-12-27 (Sam solo, three seats, online card table)
+
+Plain game under v3.3: 32, 27, 33. The Enchantment-first seat had up to 7 counters but cast nothing
+and came last, 6 behind the winner. Cards, not counters, were its limit. One solo game.
+`playtests/2026-12-27-session-09.md`
+
+## Session 7 — 2026-12-27 (Sam solo, online card table)
+
+Plain game under v3.3, both seats played by Sam: 46 to 101, 10 rounds then a 7-round Drought. The
+table worked. First full round counts. Keep the scores apart from games against another person.
+`playtests/2026-12-27-session-07.md`
+
+## Session 5 — 2026-12-26 (Sam and Player 2, plain game)
+
+Two-player base game under v3.3, 40 minutes including scoring, 75 to 65. Player 2 questioned
+gaining capacity during the Drought, reason unknown. Rounds and Drought length weren't recorded,
+so `next` stands. `playtests/2026-12-26-session-05.md`
 
 ## v3.3 clarifications - 2026-11-16
 
