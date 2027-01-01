@@ -913,14 +913,15 @@ export function replay(moves) {
   let notes = []; // thoughts typed during this game; Undo leaves them alone
   let stack = [];
   let version = TABLE_VERSION;
+  let level = null; // how well this game's computer players play
   const deals = [];
   moves.forEach((m, n) => {
-    if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name }); return; }
+    if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name, ...(m.bot ? { bot: true } : {}) }); return; }
     if (m.t === 'start') {
       // Only a `many` deal has more than three, even if more have sat down by now.
       const players = m.v === VERSIONS[2] ? 2 : Math.min(seats.length, m.v === VERSIONS.many ? MAX_SEATS : 3);
       if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
-      version = m.v; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }]; deals.push({ n, v: m.v });
+      version = m.v; level = m.level || null; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }]; deals.push({ n, v: m.v });
       return;
     }
     if (!stack.length) return;
@@ -935,7 +936,7 @@ export function replay(moves) {
     if (s !== top.s) stack.push({ n, s, p: m.p, t: m.t, at: m.at });
   });
   const top = stack.at(-1) || null;
-  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, deals };
+  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, level, deals };
 }
 /**
  * The finished games before the one on the table, oldest first, each as replay() gives it. What was

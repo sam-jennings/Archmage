@@ -117,3 +117,15 @@ Sam asked for the first three of four suggested improvements.
 - **Earlier games are kept.** Dealing again used to leave no way back to the last game's scores, notes and log. They were always in the room's moves, so `pastGames()` replays them: games finished before this change have them too. A note, an answer or a Trials result now names its game (`g`), so it can still be added after the next deal.
 - **On a phone, the hand sits just above the buttons,** showing the tops of the cards (number and energy). The shared cards and your own Spellbook come first, and the other players' Spellbooks follow. Wide screens are unchanged.
 - **Connection.** Each device writes "still here" to `p/<player>` in the room every 15 seconds. After 40 seconds without one (100 if the page was in the background), the others are told that the player has lost connection or left. A move that takes more than half a second shows "Sending…", and one that fails can be tried again.
+
+## Playing against the computer (2027-01-01)
+
+Sam asked for a computer opponent to test alone with while planning remote sessions. The opening screen now offers one to five computer players for the plain game, at three levels chosen before each deal: Gentle (makes mistakes), Steady (the simulations' cautious player, the closest to Sam's own scores) and Strong (looks ahead and plays to win).
+
+- **It is the simulated player, not a new one.** `web-apps/v2/tools/computer-player/` holds the C++ of the look-ahead simulations; `build.sh` compiles it to `table/computer.wasm`. `table/computer.js` tells it what its seat can see and turns its answer into ordinary moves, so nothing about replaying a room changed and no version number moved.
+- **It doesn't peek.** It is given its own hand, what lies open, how many cards the others hold, and which of those everyone saw them pick up. A test checks that swapping hidden cards changes nothing it is told.
+- **Who moves it:** the device that opened the table, so that page must stay open. Seats are `id!2`, `id!3`, marked `bot` in the `sit` move; the level is in the `start` move.
+- **Undo** goes back to the person's last move and takes the computer's moves since with it.
+- **The log** names the computer's seats and level. The table's code still replays every decision.
+- **Two or more wilds:** the table keeps a changed Conjuration a Conjuration, while the simulations let it turn into a Perfect Transmutation. The copy used here follows the table.
+- Base game only: the computer doesn't know any expansion.

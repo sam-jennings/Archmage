@@ -20,6 +20,14 @@ export const S = {
     title: 'Or test it on your own', say: 'Play every seat yourself on this device. The table shows the cards of whoever goes next. How many seats?', go: '{n}', goLabel: 'Play {n} seats', name: 'Player {n}',
     how: 'You play every seat. After each turn, the table shows the next player’s cards. Tap a name at the top to look at someone else’s.', showing: 'Whose cards are showing', log: 'Test game: one person played every seat',
   },
+  // Seats the computer plays
+  computer: {
+    title: 'Or play against the computer', say: 'The plain game, against one to five computer players. They see only what a player in their seat would see. How many?', go: '{n}', goLabel: ['Play against {n} computer', 'Play against {n} computers'], human: 'Player 1', name: 'Computer', nameOf: 'Computer {n}',
+    how: 'The computer plays its own turns, and you play yours. You can read what it did at the top, or open More to see every move.', plainOnly: 'The computer knows only the plain game.',
+    level: 'How well should it play?', levels: { gentle: ['Gentle', 'Makes mistakes and doesn’t plan far.'], steady: ['Steady', 'Plays soundly and rarely takes a spell apart.'], strong: ['Strong', 'Plans ahead, and watches what you’re doing.'] },
+    log: '{names}: played by the computer, {level} level', stuck: 'The computer couldn’t make its move. Check your connection and try again.',
+    undo: 'Take back your last move, and everything the computer has done since?', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
+  },
   you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
   hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', openBook: 'Show or hide {name}’s Spellbook', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',
