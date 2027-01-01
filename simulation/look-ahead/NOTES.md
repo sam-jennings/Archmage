@@ -11,7 +11,7 @@ On the online card table, Sam against Strong computer players. Four players unle
 | Session | Sam's seat | Result | What decided it |
 |---|---|---|---|
 | 10 | 1st | Won, 26 v 21, 12, 10 | Mostly best or close to it. Opening with a 3-card Enchantment using the Wild cost about 5 points against a Perfect Transmutation (Aether 7, 8, Wild) |
-| 11 | 4th | Last, 12 v 24, 20, 13 | Every choice within 1 point of the best. A Strong player with the same deal averages 12 and won none of 300 |
+| 11 | 4th | Last, 12 v 24, 20, 13 | One choice just over 1 point, the rest fine. A Strong player with the same deal averages 12 and won none of 300 |
 | 12 | 4th | Last, 10 v 20, 17, 12 | Every choice within 0.5 points. A Strong player with the same deal averages 16 and wins about 7% |
 | 13 | 1st | Won, 21 v 18, 11, 8 | 14 of 16 choices fine. Won by drawing Void 15 on the last turn, after passing it up in round 5 |
 | 14 (test rules) | 4th | Third, 10 v 19, 16, 8 | Learned nothing in round 5 with one Source card left (3.3 points), and drew from the Source instead of Void cards in rounds 1 to 4 |
@@ -20,7 +20,8 @@ On the online card table, Sam against Strong computer players. Four players unle
 
 - **The computers were weaker than intended in sessions 10 to 14.** A fault kept them from learning on most casting turns. It was fixed on 2027-01-01 (31d3563), so don't compare those scores directly with later games.
 - By seat, today's rules, four players: the first seat comes last 15% of the time in simulations, the last seat 39%.
-- "Card taken" has been costly in four separate games (10, 13, 14, 16), so it counts as a habit. "Card bound" was on this list too, but the better replay finds session 14's too close to call, which leaves two games.
+- "Card taken" has been costly in five separate games (10, 11, 13, 14, 16), so it counts as a habit. "Card bound" was on this list too, but the better replay finds session 14's too close to call, which leaves two games.
+- Places where Sam's move beat the simulated player's own are in [blind-spots.md](blind-spots.md). Its binding looks weakest (sessions 11 and 16).
 - Breaking a 3-card Enchantment to extend a Perfect Transmutation in one turn needs 3 counters: Unlearn 1, lose 1, Empower 1.
 
 ## What the simulations say

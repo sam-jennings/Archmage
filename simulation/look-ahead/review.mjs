@@ -46,7 +46,7 @@ const run = (exe, args, input, file) => new Promise((ok) => { const fd = openSyn
 const choices = script('dump.mjs', one, seat); const t0 = Date.now(); const judge = build('judge'), sit = build('seat');
 const tag = quick ? '-quick' : deep ? '-deep' : '', file = join(out, `seat-${seat}-every-choice${tag}.txt`), lines = choices.trim().split('\n');
 console.error(`Judging ${lines.length} choices. This takes a few minutes; progress is in ${file}`);
-const judged = await run(judge, quick ? ['1000', '5000', '0'] : ['1000', '20000', ...(deep ? ['1600', '180'] : ['400', '45'])], choices, file);
+const judged = await run(judge, quick ? ['1000', '5000', '0'] : ['1000', '20000', ...(deep ? ['1600', '180', '4000'] : ['400', '45', '1600'])], choices, file);
 
 // Plain card names: "C3(V4 V5 V8) | hand R9" becomes "Conjuration (Void 4, 5, 8)".
 const ENERGY = { R: 'Radiance', V: 'Void', F: 'Flux', A: 'Aether', E: 'Echo' }, KIND = { C: 'Conjuration', T: 'Transfiguration', P: 'Perfect Transmutation', E: 'Enchantment' };
@@ -56,7 +56,8 @@ const plain = (text, kind, had) => { text = text.trim(); if (kind === 'learn') {
   const n = text.match(/^cast spell (\d+)$/); if (n) return `cast ${book(had.split(' + ')[n[1] - 1])}`; return text.replace(/^(take|bind|discard) (.*)$/, (_, v, c) => `${v} ${cards(c)}`); };
 
 const list = []; for (const l of judged.split('\n')) if (l[0] === '@') { const [step, ...f] = l.slice(1).split('|'); const at = list[list.length - 1];
-  if (step === 'choice') list.push({ round: f[0], kind: f[1], score: +f[2], hand: f[3], had: f[4], quick: [], strong: [] });
+  if (step === 'choice') list.push({ round: f[0], kind: f[1], score: +f[2], hand: f[3], had: f[4], quick: [], strong: [], fresh: [] });
+  else if (step === 'blind') at.blind = { thought: f[0] === '1', quick: f[1] === '1' };
   else if (step === 'unchecked') at.unchecked = true;
   else if (step === 'usual') at.usual = { votes: +f[0], of: +f[1], what: f.slice(2).join('|') };
   else at[step].push({ you: f[0] === '1', pts: +f[1], win: +f[2], dp: +f[3], ep: +f[4], dw: +f[5], ew: +f[6], costly: f[7] === '1', what: f.slice(8).join('|') }); }
@@ -76,8 +77,11 @@ const text = [`# ${code} game ${game}, seat ${seat}`, '', seats, '', `## Costly 
 if (close.length) text.push('', '## Too close to call: do not report these as costly', ...close.map(([o, c]) => `- ${say(c, o).replace('Better:', 'Perhaps better:')}`));
 if (likely.length) text.push('', '## Costly to the quick player only: the game was too long from here to re-check, so call these likely, not certain', ...likely.map(([o, c]) => `- ${say(c, o)}`));
 if (cleared.length) text.push('', '## Looked costly to the quick player, but not when a Strong player finishes the game', ...cleared.map(([, c]) => `- ${c.round}, ${c.kind}: ${plain(c.quick.find((x) => x.you).what, c.kind, c.had)}`));
-const beat = list.filter((c) => c.strong.length && c.usual?.votes * 3 >= c.usual?.of * 2).map((c) => [c.strong.find((o) => !o.you && o.what === c.usual.what), c]).filter(([o]) => o && ((o.dp <= -1 && -o.dp > 3 * o.ep) || (o.dw <= -3 && -o.dw > 3 * o.ew)));
-if (beat.length) text.push('', "## Better than the computer's usual choice", ...beat.map(([o, c]) => `- ${c.round}, ${c.kind}: you chose to ${plain(c.quick.find((x) => x.you).what, c.kind, c.had)}; the computer would usually ${plain(o.what, c.kind, c.had)}, worse by ${cost({ ...o, dp: -o.dp, dw: -o.dw })}`));
+// Where the move made may be better than the simulated player's own: only games that weren't used to pick the candidate count.
+const spots = list.filter((c) => c.fresh.length).map((c) => [c.fresh[0], c]), holds = ([o]) => o.costly && o.dp > -0.5 && o.dw > -2, held = spots.filter(holds).sort((a, b) => size(b[0]) - size(a[0])), faded = spots.filter((x) => !holds(x));
+const why = (c) => c.kind === 'bind' ? 'it binds by a simple rule of thumb, without playing anything out' : !c.blind.thought ? "it never considered your move" : c.blind.quick ? 'it considered your move but tried it in too few games to see it was better' : 'it considered your move but misjudged it, because its play-outs finish the game too simply';
+if (spots.length) text.push('', `## Blind spots of the simulator: ${held.length} held up of ${spots.length} checked with fresh games`, ...held.map(([o, c]) => `- ${c.round}${c.kind === 'bind' ? '' : `, ${c.kind}`}: you chose to ${plain(c.quick.find((x) => x.you).what, c.kind, c.had)}. The Strong player would usually ${plain(o.what, c.kind, c.had)}. Yours is better by ${cost(o)}.${o.dw >= 3 && o.dw > 2 * o.ew ? '' : ' That is more points, but not clearly more wins, and the Strong player plays to win.'} Why: ${why(c)}.\n  Hand ${cards(c.hand)}; ${book(c.had)}.`),
+  ...faded.map(([o, c]) => `- Didn't hold up: ${c.round}, ${plain(c.quick.find((x) => x.you).what, c.kind, c.had)} (${o.dp.toFixed(1)} points, ${o.dw.toFixed(0)}% win chance)`));
 // How the game went: the chance before each round's first choice, as the quick player sees it.
 const rounds = []; for (const c of list) if (rounds[rounds.length - 1]?.round !== c.round) { const y = c.quick.find((o) => o.you); rounds.push({ round: c.round, y }); }
 text.push('', '## How it went, after the first choice of each round (rough, from quick players)', rounds.map(({ round, y }) => `${round} ${y.win.toFixed(0)}% win, ${y.pts.toFixed(0)} points expected`).join('; ') + '.');

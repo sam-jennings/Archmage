@@ -9,7 +9,7 @@ One row for each choice that cost at least 1 point or 3 percentage points of win
 | 10 | 4p, 1st, 26 (won) | 2 | spell rebuilt or not | kept the opening Enchantment instead of taking it back to wait | 2.9 points, 11% win |
 | 10 | 4p, 1st, 26 (won) | 5 | card taken | Radiance 5 instead of Void 6 | 0 points, 5% win |
 | 10 | 4p, 1st, 26 (won) | last | last turn | Wild not moved to the longer Perfect Transmutation | 1 point |
-| 11 | 4p, 4th, 12 (last) | | none | every choice within 1 point | |
+| 11 | 4p, 4th, 12 (last) | 4 | card taken | Flux 2 instead of Flux 10 | 1.1 points, 1% win |
 | 12 | 4p, 4th, 10 (last) | | none | every choice within 0.5 points | |
 | 13 | 4p, 1st, 21 (won) | 5 | card taken | Void 3 instead of Void 15, which makes a 4-card Enchantment (10 points, +1 counter) | 2.2 points, 14% win |
 | 13 | 4p, 1st, 21 (won) | Bind | card bound | Radiance 11 instead of Aether 1 | 1.2 points, 8% win |
@@ -29,4 +29,4 @@ One row for each choice that cost at least 1 point or 3 percentage points of win
 
 After session 14 (5 games): "card taken" has been costly in 3 separate games (10, 13, 14), so it counts as a habit. In session 14 it was the same thing each time, drawing from the Source with a useful card in the Array. "Card bound" has been costly in 2 games (10, 13) and no longer counts. "Spell rebuilt or not" is at 2 games (10, 14). In all of these games the computers skipped Learning after casting (a table fault).
 
-After session 16 (7 games): "card taken" has been costly in 4 separate games (10, 13, 14, 16). "Counter left unused" is at 2 games (14, 16), both in round 5 under the test rules. "Wild kept out of the Conjuration" is new, in 1 game.
+After session 16 (7 games): "card taken" has been costly in 5 separate games (10, 11, 13, 14, 16). Session 11's was found when the replay began re-checking more choices. "Counter left unused" is at 2 games (14, 16), both in round 5 under the test rules. "Wild kept out of the Conjuration" is new, in 1 game.
