@@ -1,5 +1,5 @@
 // Simulated games of the base game (v3.3), with players that can look ahead. Usage: see README.md
-// The same file as look-ahead-simulations/sim.cpp in the project folder, plus the TRACE lines.
+// The same file as look-ahead-simulations/sim.cpp in the project folder, plus the TRACE lines and values up to 20.
 #include "cards.hpp"
 #include <map>
 #include <sstream>
@@ -16,9 +16,9 @@ struct Rules { bool finish = 0, whole = 0, rotate = 0, snake = 0, lowest = 0; in
 inline int disc(int k, int n) { return k == T ? (n < R.step ? R.d3 : R.d4) : (n < R.step ? R.pd3 : R.pd4); }
 inline int takeN(int k, int n) { return k == T ? (n < R.step ? R.t3 : R.t4) : k == P ? (n < R.step ? R.pt3 : R.pt4) : 0; }
 inline int drawN(int k, int n) { return k == T ? 0 : n >= 6 ? 2 : 1; }
-float NET[3][18]; int DRAIN[3][18];
+float NET[3][32]; int DRAIN[3][32];
 bool swapRule = false, ptSwap = false;
-void castTable() { for (int n = 3; n < 18; n++) { int b = n >= 6 ? 2 : 1; NET[C][n] = b; DRAIN[C][n] = b;
+void castTable() { for (int n = 3; n < 32; n++) { int b = n >= 6 ? 2 : 1; NET[C][n] = b; DRAIN[C][n] = b;
         NET[P][n] = b + (n > 3 ? 0.5f : -0.5f); DRAIN[P][n] = b + 1; NET[T][n] = n > 3 ? 0.4f : -0.5f; DRAIN[T][n] = 1;
         if (swapRule) { int t = takeN(T, n); NET[T][n] = t - disc(T, n) + 0.4f * t; DRAIN[T][n] = t; if (ptSwap) { t = takeN(P, n); NET[P][n] = b + t - disc(P, n) + 0.4f * t; DRAIN[P][n] = b + t; } } } }
 
@@ -45,8 +45,8 @@ Cfg FAST, LIGHT;                                               // how everyone i
 struct Seat { Book b; Hand h; Hand seen; int counters = 0, turns = 0, dry = 0, casts = 0, slots = 0, castK[3] = {0, 0, 0}, first[4] = {0, 0, 0, 0}, opened = 0, atDry = 0, capDry = 0, enDry = 0, arr = 0, tossed = 0, locked = 0;
     Hand owned() const { Hand x = h; for (int i = 0; i < b.n; i++) x = plus(x, b.s[i]); return x; } };
 enum { COLLECT, CAST, DISCARD, TAKE, LEARN, OVER };
-struct Game { int n; Seat p[6]; u8 src[80], arr[5], res[80], rr[80]; int ns = 0, na = 0, nr = 0, nrr = 0, rr0 = 0; bool drought = false, last = false, over = false;
-    int round = 0, pos = 0, cur = 0, phase = COLLECT, casts = 0, kd = 0, kt = 0; u16 used = 0; Rng rng{0}; Rng pol{0};
+struct Game { int n; Seat p[6]; u8 src[128], arr[5], res[128], rr[128]; int ns = 0, na = 0, nr = 0, nrr = 0, rr0 = 0; bool drought = false, last = false, over = false;
+    int round = 0, pos = 0, cur = 0, phase = COLLECT, casts = 0, kd = 0, kt = 0; u32 used = 0; Rng rng{0}; Rng pol{0};
     void dry() { if (ns || drought) return;
         if (R.finish && !last && nr) { last = true; memcpy(src, res, nr); ns = nr; nr = 0; rng.shuffle(src, ns); return; }
         startDrought(); }
@@ -112,25 +112,25 @@ Opt think(const Cfg& c, const Seat& s, const Book& b, const Hand& h, int left, c
             auto got = [&](const Book& b2, const Hand& h2, int cost) { if (banned(c, b2, b, s)) return; if (c.keep && score(b2) < score(x.b)) return; if (tracing) trace(x.b, x.h, b2, h2, x.lf - cost); if (!one || all) if (!seen.insert(b2.hash() + h2.hash() * 3).second) return;
                 double v = value(c, b2, w); if (v > best.v + 1e-9) { best.b = b2; best.h = h2; best.v = v; } if (all) { Opt o; o.b = b2; o.h = h2; o.v = v; all->push_back(o); } if (x.lf - cost > 0) nx.push_back({b2, h2, x.lf - cost, v}); };
             moves(x.b, x.h, x.lf, big, got);
-            for (int e = 0; e < NE; e++) { int q = pc(x.h.m[e]); if (q < 4 || q > 7 || x.b.n >= NB) continue; u16 m = x.h.m[e];       // small Conjurations that leave the other cards free
+            for (int e = 0; e < NE; e++) { int q = pc(x.h.m[e]); if (q < 4 || q > 7 || x.b.n >= NB) continue; u32 m = x.h.m[e];       // small Conjurations that leave the other cards free
                 for (unsigned i = m; i; i &= i - 1) for (unsigned j = i & (i - 1); j; j &= j - 1) for (unsigned k = j & (j - 1); k; k &= k - 1) { Sp t = conjOf(e, (i & -i) | (j & -j) | (k & -k), 0); Book b2 = x.b; b2.push(t); got(b2, minus(x.h, t), 1); } } }
         std::stable_sort(nx.begin(), nx.end(), [](const N& a, const N& b) { return a.v > b.v; }); if ((int)nx.size() > width) nx.resize(width); layer.swap(nx); }
     return best; }
 double gain(const Game& g, const Cfg& c, int me, int card, const View& w, bool quick) { const Seat& s = g.p[me]; Hand own = s.owned(); own.add(card); double v = c.a * F(own, c.px);
-    if (c.ep) { static const double st[6] = {0, 0, 1, 2.2, 3.5, 5}; Hand pool = s.h; pool.add(card); for (int i = 0; i < s.b.n; i++) if (s.b.s[i].k == E) pool = plus(pool, s.b.s[i]); for (int r = 0; r < 15; r++) { int k = 0; for (int e = 0; e < NE; e++) k += pool.m[e] >> r & 1; v += c.ep * st[k]; } }
+    if (c.ep) { static const double st[6] = {0, 0, 1, 2.2, 3.5, 5}; Hand pool = s.h; pool.add(card); for (int i = 0; i < s.b.n; i++) if (s.b.s[i].k == E) pool = plus(pool, s.b.s[i]); for (int r = 0; r < MV; r++) { int k = 0; for (int e = 0; e < NE; e++) k += pool.m[e] >> r & 1; v += c.ep * st[k]; } }
     if (!quick) { Hand h = s.h; h.add(card); v += think(c, s, s.b, h, 1, w, 1, false).v; } return v; }
 double deny(const Game& g, const Cfg& c, int me, int card) { if (!c.block) return 0; double best = 0; for (int q = 0; q < g.n; q++) if (q != me) { const Seat& t = g.p[q]; Hand k = t.seen; for (int i = 0; i < t.b.n; i++) k = plus(k, t.b.s[i]); double a = F(k, 0.5); k.add(card); best = std::max(best, 0.6 * (F(k, 0.5) - a)); } return c.block * best; }
-int worst(const Cfg& c, Hand& h, Hand own, int k, int* out) { for (int i = 0; i < k; i++) { int bc = -1; double bv = -1e9; for (int x = 0; x < NE * 15 + 1; x++) { int card = x == NE * 15 ? WILD : x; if (!h.has(card)) continue; Hand o = own; o.del(card); double v = F(o, c.px) - (card == WILD ? 1e-6 : 0); if (v > bv) bv = v, bc = card; } if (bc < 0) return i; out[i] = bc; h.del(bc); own.del(bc); } return k; }
+int worst(const Cfg& c, Hand& h, Hand own, int k, int* out) { for (int i = 0; i < k; i++) { int bc = -1; double bv = -1e9; for (int x = 0; x < NE * RK + 1; x++) { int card = x == NE * RK ? WILD : x; if (!h.has(card)) continue; Hand o = own; o.del(card); double v = F(o, c.px) - (card == WILD ? 1e-6 : 0); if (v > bv) bv = v, bc = card; } if (bc < 0) return i; out[i] = bc; h.del(bc); own.del(bc); } return k; }
 bool castable(const Game& g, const Seat& s, int i) { const Sp& q = s.b.s[i]; if (q.k == E || g.used >> i & 1) return false; int n = drawN(q.k, q.n), t = takeN(q.k, q.n), k = q.k == C ? 0 : disc(q.k, q.n); return g.ns >= n + t && s.h.size() + n >= k; }
 double gauss(Rng& r) { double s = 0; for (int i = 0; i < 12; i++) s += r.u(); return s - 6; }
 
 Opt policy(Game& g, const Cfg& c, int me) {             // the choice without look-ahead, at the game's current step
     Seat& s = g.p[me]; Opt o; View w = view(g); auto wob = [&]() { return c.noise ? c.noise * gauss(g.pol) : 0.0; };
     bool force = c.open == 'E' && s.turns <= c.until; if (force) for (int i = 0; i < s.b.n; i++) force &= s.b.s[i].k != E;
-    if (g.phase == COLLECT) { u8 pool[80]; int n = 0; Hand vis = s.owned(); for (int i = 0; i < g.na; i++) vis.add(g.arr[i]); for (int i = 0; i < g.n; i++) if (i != me) for (int j = 0; j < g.p[i].b.n; j++) vis = plus(vis, g.p[i].b.s[j]);
-        for (int x = 0; x < NE * 15; x++) if (!vis.has(x)) pool[n++] = x; int k = std::min(c.blind, n); double avg = 0; for (int i = 0; i < k; i++) { std::swap(pool[i], pool[i + g.pol.below(n - i)]); avg += gain(g, c, me, pool[i], w, false); } avg = k ? avg / k : 0; avg += wob();
+    if (g.phase == COLLECT) { u8 pool[128]; int n = 0; Hand vis = s.owned(); for (int i = 0; i < g.na; i++) vis.add(g.arr[i]); for (int i = 0; i < g.n; i++) if (i != me) for (int j = 0; j < g.p[i].b.n; j++) vis = plus(vis, g.p[i].b.s[j]);
+        for (int x = 0; x < NE * RK; x++) if (real(x) && !vis.has(x)) pool[n++] = x; int k = std::min(c.blind, n); double avg = 0; for (int i = 0; i < k; i++) { std::swap(pool[i], pool[i + g.pol.below(n - i)]); avg += gain(g, c, me, pool[i], w, false); } avg = k ? avg / k : 0; avg += wob();
         bool opened = true; if (R.gate) { opened = false; for (int i = 0; i < s.b.n; i++) opened |= s.b.s[i].k == T || s.b.s[i].k == P; }
-        double bv = -1e9; int bc = -1; for (int i = 0; i < g.na; i++) { int x = g.arr[i]; double v = gain(g, c, me, x, w, false) + deny(g, c, me, x) + wob(); if (force && x != WILD) { int q = s.h.w; for (int e = 0; e < NE; e++) q += s.h.m[e] >> x % 15 & 1; if (q >= 2) v += 50; } if (v > bv) bv = v, bc = x; }
+        double bv = -1e9; int bc = -1; for (int i = 0; i < g.na; i++) { int x = g.arr[i]; double v = gain(g, c, me, x, w, false) + deny(g, c, me, x) + wob(); if (force && x != WILD) { int q = s.h.w; for (int e = 0; e < NE; e++) q += s.h.m[e] >> x % RK & 1; if (q >= 2) v += 50; } if (v > bv) bv = v, bc = x; }
         o.c[0] = opened && bc >= 0 && bv >= avg ? bc : -1; return o; }
     if (g.phase == CAST) { int idx[NB], n = 0; for (int i = 0; i < s.b.n; i++) if (castable(g, s, i)) idx[n++] = i; auto net = [&](int i) { return NET[s.b.s[i].k][s.b.s[i].n] + c.tc * (s.b.s[i].k == T); }; std::stable_sort(idx, idx + n, [&](int a, int b) { return net(a) > net(b); });
         for (int z = 0; z < n; z++) { const Sp& q = s.b.s[idx[z]]; if (c.noise && g.pol.u() < c.noise / 12) continue;
@@ -160,8 +160,8 @@ void apply(Game& g, const Opt& o) { Seat& s = g.p[g.cur]; auto cast = [&] { g.ph
 
 // ---------------------------------------------------------------- look-ahead
 // Deal the cards `me` can't see at random. Visible: Spellbooks, the Array, the Arcane Reserve, own hand (and, if `know`, cards seen taken).
-void redeal(Game& g, int me, int know, Rng& r) { u8 pool[80]; int n = 0; int need[6] = {};
-    for (int i = 0; i < g.n; i++) if (i != me) { Seat& s = g.p[i]; Hand keep{}; if (know) keep = s.seen; for (int e = 0; e < NE; e++) for (unsigned x = s.h.m[e] & ~keep.m[e]; x; x &= x - 1) pool[n++] = e * 15 + __builtin_ctz(x), need[i]++; for (int j = keep.w; j < s.h.w; j++) pool[n++] = WILD, need[i]++; s.h = keep; }
+void redeal(Game& g, int me, int know, Rng& r) { u8 pool[128]; int n = 0; int need[6] = {};
+    for (int i = 0; i < g.n; i++) if (i != me) { Seat& s = g.p[i]; Hand keep{}; if (know) keep = s.seen; for (int e = 0; e < NE; e++) for (unsigned x = s.h.m[e] & ~keep.m[e]; x; x &= x - 1) pool[n++] = e * RK + __builtin_ctz(x), need[i]++; for (int j = keep.w; j < s.h.w; j++) pool[n++] = WILD, need[i]++; s.h = keep; }
     for (int i = 0; i < g.ns; i++) pool[n++] = g.src[i]; for (int i = 0; i < g.nrr; i++) pool[n++] = g.rr[i]; r.shuffle(pool, n);
     for (int i = 0; i < g.n; i++) while (need[i]--> 0) g.p[i].h.add(pool[--n]); for (int i = 0; i < g.ns; i++) g.src[i] = pool[--n]; for (int i = 0; i < g.nrr; i++) g.rr[i] = pool[--n]; g.rng.s = r.next(); g.pol.s = r.next(); }
 double TEMP = 8;
@@ -191,9 +191,9 @@ Opt look(Game& g, const Cfg& c, int me) { int N = g.drought ? c.dla : c.la; if (
 
 
 // ---------------------------------------------------------------- a whole game
-double oldValue(const Hand& h, int card) { if (card == WILD) return 6; int e = card / 15, r = card % 15; double b = 0; int same = 0; unsigned any = 0; for (int f = 0; f < NE; f++) same += h.m[f] >> r & 1, any |= h.m[f]; if (same >= 2) b = 7; else if (same == 1) b = 1.5;
-    auto run = [&](unsigned m) { int lo = r, hi = r; while (lo > 0 && m >> (lo - 1) & 1) lo--; while (hi < 14 && m >> (hi + 1) & 1) hi++; return hi - lo + 1; }; int L = run(h.m[e]); if (L >= 3) b = std::max(b, (double)pts(P, L) - pts(P, L - 1)); else if (L == 2) b = std::max(b, 2.0); if (run(any) >= 3) b = std::max(b, 2.5); if (pc(h.m[e]) >= 2) b = std::max(b, 0.5); return b; }
-void deal(Game& g, int n, u64 seed) { g = Game(); g.n = n; g.rng.s = mix(seed * 1000003 + 17); g.pol.s = mix(seed * 7777777 + 5); int k = 0; for (int i = 0; i < NE * 15; i++) g.src[k++] = i; for (int i = 0; i < NWILD; i++) g.src[k++] = WILD; g.rng.shuffle(g.src, k); g.ns = k;
+double oldValue(const Hand& h, int card) { if (card == WILD) return 6; int e = card / RK, r = card % RK; double b = 0; int same = 0; unsigned any = 0; for (int f = 0; f < NE; f++) same += h.m[f] >> r & 1, any |= h.m[f]; if (same >= 2) b = 7; else if (same == 1) b = 1.5;
+    auto run = [&](unsigned m) { int lo = r, hi = r; while (lo > 0 && m >> (lo - 1) & 1) lo--; while (hi < MV - 1 && m >> (hi + 1) & 1) hi++; return hi - lo + 1; }; int L = run(h.m[e]); if (L >= 3) b = std::max(b, (double)pts(P, L) - pts(P, L - 1)); else if (L == 2) b = std::max(b, 2.0); if (run(any) >= 3) b = std::max(b, 2.5); if (pc(h.m[e]) >= 2) b = std::max(b, 0.5); return b; }
+void deal(Game& g, int n, u64 seed) { g = Game(); g.n = n; g.rng.s = mix(seed * 1000003 + 17); g.pol.s = mix(seed * 7777777 + 5); int k = 0; for (int i = 0; i < NE * RK; i++) if (real(i)) g.src[k++] = i; for (int i = 0; i < NWILD; i++) g.src[k++] = WILD; g.rng.shuffle(g.src, k); g.ns = k;
     for (int i = 0; i < n; i++) { g.p[i].h = Hand{}; g.p[i].seen = Hand{}; for (int j = 0; j < 7; j++) g.p[i].h.add(g.src[--g.ns]); } for (int i = 0; i < 5; i++) g.arr[g.na++] = g.src[--g.ns]; }
 void bind(Game& g, const vector<Cfg>& c) { int out[6]; for (int i = 0; i < g.n; i++) { Hand h = g.p[i].h; double bv = 1e9; for (int x = 0; x <= WILD; x++) if (h.has(x)) { Hand o = h; o.del(x); double v = c[i].binds ? -F(o, c[i].px) + (x == WILD) : oldValue(o, x); if (v < bv) bv = v, out[i] = x; } } for (int i = 0; i < g.n; i++) { g.p[i].h.del(out[i]); g.res[g.nr++] = out[i]; } }
 void bindLook(Game& g, const Cfg& c, int me) {         // undo this seat's bound card and choose it by playing out the best four by judgement
@@ -201,16 +201,16 @@ void bindLook(Game& g, const Cfg& c, int me) {         // undo this seat's bound
     for (int t = 0; t < N; t++) { Rng q{mix(r.s + t * 1315423911ull)}; double b0 = 0; u64 k = q.next(); for (int i = 0; i < n; i++) { Game x = g; x.p[me].h.del(cand[i]); x.res[me] = cand[i]; for (int j = 0; j < g.n; j++) if (j != me) x.p[j].h.add(g.res[j]), x.res[j] = 0; Rng q2{k}; redeal(x, me, 0, q2); for (int j = 0; j < g.n; j++) if (j != me) { int o = 0; double bv = 1e9; for (int y = 0; y <= WILD; y++) if (x.p[j].h.has(y)) { Hand z = x.p[j].h; z.del(y); double v = oldValue(z, y); if (v < bv) bv = v, o = y; } x.p[j].h.del(o); x.res[j] = o; }
             x.order(0, x.ord); x.cur = x.ord[0]; begin(x); double y = playOut(x, me, c.obj, c.hz); if (!i) b0 = y; sum[i] += y - b0; sq[i] += (y - b0) * (y - b0); } }
     int b = 0; for (int i = 1; i < n; i++) { double d = sum[i] / N, e = sqrt(std::max(0.0, sq[i] / N - d * d) / N); if (d > c.z * e && sum[i] > sum[b]) b = i; } s.h.del(cand[b]); g.res[me] = cand[b]; }
-void check(const Game& g) { int t = g.ns + g.na + g.nr + g.nrr; for (int i = 0; i < g.n; i++) { Hand o = g.p[i].owned(); t += o.size(); int q = g.p[i].h.size(); for (int j = 0; j < g.p[i].b.n; j++) { const Sp& s = g.p[i].b.s[j]; q += s.n; int es = 0; u16 u = 0; for (int e = 0; e < 5; e++) es += s.m[e] != 0, u |= s.m[e]; bool ok = s.n >= 3 && natural(s) > 0;
-            if (s.k == C) ok &= es == 1; if (s.k == P) ok &= es == 1 && s.key + s.n <= 15; if (s.k == T) ok &= es > 1 && s.key + s.n <= 15; if (s.k == E) ok &= s.n <= EMAX && pc(u) == 1; else { int c = 0; for (int e = 0; e < 5; e++) c += pc(s.m[e]); ok &= c == s.n - s.w; } if (!ok) { fprintf(stderr, "bad spell k%d n%d\n", s.k, s.n); abort(); } } if (q != o.size()) { fprintf(stderr, "cards lost\n"); abort(); } }
-    if (t != NE * 15 + NWILD) { fprintf(stderr, "count %d\n", t); abort(); } }
+void check(const Game& g) { int t = g.ns + g.na + g.nr + g.nrr; for (int i = 0; i < g.n; i++) { Hand o = g.p[i].owned(); t += o.size(); int q = g.p[i].h.size(); for (int j = 0; j < g.p[i].b.n; j++) { const Sp& s = g.p[i].b.s[j]; q += s.n; int es = 0; u32 u = 0; for (int e = 0; e < 5; e++) es += s.m[e] != 0, u |= s.m[e]; bool ok = s.n >= 3 && natural(s) > 0;
+            if (s.k == C) ok &= es == 1; if (s.k == P) ok &= es == 1 && s.key + s.n <= MV; if (s.k == T) ok &= es > 1 && s.key + s.n <= MV; if (s.k == E) ok &= s.n <= EMAX && pc(u) == 1; else { int c = 0; for (int e = 0; e < 5; e++) c += pc(s.m[e]); ok &= c == s.n - s.w; } if (!ok) { fprintf(stderr, "bad spell k%d n%d\n", s.k, s.n); abort(); } } if (q != o.size()) { fprintf(stderr, "cards lost\n"); abort(); } }
+    if (t != (4 * MV + (NE == 5 ? EK : 0)) + NWILD) { fprintf(stderr, "count %d\n", t); abort(); } }
 Game run(int n, u64 seed, const vector<Cfg>& c) { Game g; deal(g, n, seed); bind(g, c); for (int i = 0; i < n; i++) if (c[i].lb && c[i].la) bindLook(g, c[i], i); g.order(0, g.ord); g.cur = g.ord[0]; begin(g); while (!g.over) { const Cfg& q = c[g.cur]; apply(g, (g.drought ? q.dla : q.la) ? look(g, q, g.cur) : policy(g, q, g.cur)); } check(g); return g; }
-void setRules(const string& s) { R = Rules(); LATE = NORESHAPE = swapRule = ptSwap = false; std::stringstream ss(s); string x; while (getline(ss, x, '+')) { if (x == "now") {} else if (x == "finish") R.finish = 1; else if (x == "whole") R.whole = 1; else if (x == "fair") R.finish = R.whole = 1; else if (x == "rotate") R.rotate = 1; else if (x == "snake") R.snake = 1; else if (x == "lowest") R.lowest = 1; else if (x == "gate") R.gate = 1; else if (x == "late") LATE = true; else if (x == "noreshape") NORESHAPE = true;
+void setRules(const string& s) { R = Rules(); MV = EK = 15; LATE = NORESHAPE = swapRule = ptSwap = false; std::stringstream ss(s); string x; while (getline(ss, x, '+')) { if (x == "now") {} else if (x[0] == 'v') MV = atoi(x.c_str() + 1); else if (x[0] == 'e' && isdigit(x[1])) { NE = 5; EK = atoi(x.c_str() + 1); } else if (x[0] == 'w' && isdigit(x[1])) NWILD = atoi(x.c_str() + 1); else if (x[0] == 'x') EMAX = atoi(x.c_str() + 1);  else if (x == "finish") R.finish = 1; else if (x == "whole") R.whole = 1; else if (x == "fair") R.finish = R.whole = 1; else if (x == "rotate") R.rotate = 1; else if (x == "snake") R.snake = 1; else if (x == "lowest") R.lowest = 1; else if (x == "gate") R.gate = 1; else if (x == "late") LATE = true; else if (x == "noreshape") NORESHAPE = true;
         else if (x == "swap" || x == "swapT") { swapRule = true; R.d3 = 1; R.t3 = 1; R.d4 = 1; R.t4 = 2; if (x == "swap") { ptSwap = true; R.pd3 = 1; R.pt3 = 1; R.pd4 = 1; R.pt4 = 2; } }
         else if (x == "full") { swapRule = ptSwap = true; R.d3 = R.pd3 = 2; R.t3 = R.pt3 = 2; R.d4 = R.pd4 = 2; R.t4 = R.pt4 = 3; } else { fprintf(stderr, "unknown rule %s\n", x.c_str()); exit(1); } } castTable(); }
 #ifndef NOMAIN
 int main(int argc, char** argv) {                       // sim PLAYERS GAMES SEED RULES PLAYER[,PLAYER...] : one line per game and seat. The list of players is rotated round the table, game by game.
-    int n = atoi(argv[1]), N = atoi(argv[2]); u64 seed = atoll(argv[3]); setPlayers(n); tables(); setRules(argv[4]); vector<Cfg> ps; { std::stringstream ss(argv[5]); string x; while (getline(ss, x, ',')) ps.push_back(parseCfg(x)); } while ((int)ps.size() < n) ps.push_back(ps.back());
+    int n = atoi(argv[1]), N = atoi(argv[2]); u64 seed = atoll(argv[3]); setPlayers(n); setRules(argv[4]); tables(); vector<Cfg> ps; { std::stringstream ss(argv[5]); string x; while (getline(ss, x, ',')) ps.push_back(parseCfg(x)); } while ((int)ps.size() < n) ps.push_back(ps.back());
     FAST = parseCfg(getenv("FAST") ? getenv("FAST") : "blind=3/depth=3/width=4/big=0/w=3"); LIGHT = FAST; LIGHT.depth = getenv("LD") ? atoi(getenv("LD")) : 2; LIGHT.width = getenv("LW") ? atoi(getenv("LW")) : 2; TEMP = getenv("TEMP_") ? atof(getenv("TEMP_")) : n == 2 ? 16 : n == 3 ? 8 : 6; int J = getenv("JOBS") ? atoi(getenv("JOBS")) : 4;
     std::atomic<int> next{0}; std::mutex mu; vector<std::thread> th; for (int j = 0; j < J; j++) th.emplace_back([&] { for (int t; (t = next++) < N;) { vector<Cfg> c(n); for (int i = 0; i < n; i++) c[(i + t) % n] = ps[i]; Game g = run(n, seed * 1000000 + t, c); std::lock_guard<std::mutex> l(mu);
             for (int i = 0; i < n; i++) { const Seat& s = g.p[i]; int k[4] = {}, lp = 0, ne = 0; for (int q = 0; q < s.b.n; q++) { k[s.b.s[q].k] += pts(s.b.s[q]); ne += s.b.s[q].k == E; if (s.b.s[q].k == P) lp = std::max<int>(lp, s.b.s[q].n); }

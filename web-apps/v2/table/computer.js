@@ -7,15 +7,16 @@
 import { ENERGIES, actor, apply, card, check, countersLeft, hasRule, inPlay, step } from './game.js';
 
 export const LEVELS = ['gentle', 'steady', 'strong'];
-/** Rules on trial that change how to play, in player.cpp's order: 10 more on the level for the first, then 20, 40 and 80. The others only change the deal. */
-export const TOLD = ['endcheck', 'echo4', 'newtrade', 'counter'];
+/** Rules on trial that change how to play, in player.cpp's order: 10 more on the level for the first, then 20, 40 and so on. The others only change the deal. */
+export const TOLD = ['endcheck', 'echo4', 'newtrade', 'counter', 'high', 'echo3'];
 /** The levels' own numbers in player.cpp. */
 const PHASE = { collect: 0, cast: 1, discard: 2, take: 3, learn: 4, bind: 9 };
 const KINDS = ['conjuration', 'transfiguration', 'perfect', 'enchantment'];
-const WILD = 75;
+const SPAN = 20; // room for each energy's numbers, whichever deck is used
+const WILD = ENERGIES.length * SPAN;
 const isWild = (id) => id.startsWith('wild');
-const codeOf = (id) => (isWild(id) ? WILD : ENERGIES.indexOf(card(id).e) * 15 + card(id).v - 1);
-const idOf = (code) => ENERGIES[Math.floor(code / 15)] + '-' + String((code % 15) + 1).padStart(2, '0');
+const codeOf = (id) => (isWild(id) ? WILD : ENERGIES.indexOf(card(id).e) * SPAN + card(id).v - 1);
+const idOf = (code) => ENERGIES[Math.floor(code / SPAN)] + '-' + String((code % SPAN) + 1).padStart(2, '0');
 
 /** Cards in this player's hand that everyone saw them pick up: from the Array, or back from a spell. */
 export function known(steps, p) {
