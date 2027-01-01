@@ -27,6 +27,9 @@ export function known(steps, p) {
   return seen;
 }
 
+/** Counters free for learning: casting leaves them all free again, because Recall picks them up. */
+const learning = (s, p) => (step(s) === 'casting' ? s.players[p].counters : countersLeft(s, p));
+
 /** What seat `p` can see, as the list of numbers player.cpp reads. */
 export function describe(steps, p, phase, level, seed) {
   const { s } = steps.at(-1);
@@ -39,7 +42,7 @@ export function describe(steps, p, phase, level, seed) {
   const spell = (sp) => [KINDS.indexOf(sp.kind), sp.kind === 'conjuration' ? ENERGIES.indexOf(card(sp.cards.find((id) => !isWild(id))).e) : sp.kind === 'enchantment' ? card(sp.cards.find((id) => !isWild(id))).v - 1 : sp.lo - 1, ...list(sp.cards)];
   return [ // ten more on the level: this game has the end check of the test rules
     LEVELS.indexOf(level) + (s.variant ? 10 : 0), ...seed, n, PHASE[phase], (p - s.first + n) % n, s.round - 1, dry ? 1 : 0,
-    countersLeft(s, p), countersLeft(s, p), book(me).reduce((mask, sp, i) => mask | (s.casts.includes(sp.id) ? 1 << i : 0), 0), s.trade?.discard || 0, s.trade?.take || 0,
+    phase === 'learn' ? learning(s, p) : countersLeft(s, p), countersLeft(s, p), book(me).reduce((mask, sp, i) => mask | (s.casts.includes(sp.id) ? 1 << i : 0), 0), s.trade?.discard || 0, s.trade?.take || 0,
     s.source.length, dry ? s.released.length : 0, ...list(s.array.filter(Boolean)), ...list([...s.reserve, ...odd]),
     ...s.players.flatMap((_, i) => {
       const at = (s.first + i) % n;
@@ -137,7 +140,7 @@ export function createComputer(ask, random = () => Math.floor(Math.random() * 2 
       if (i >= 0) return { t: 'cast', p, spell: me.book.filter((sp) => sp.kind)[i].id };
     }
     const key = [s.seed, s.startedAt, s.round, p].join();
-    if (path?.key !== key || path.steps !== steps.length) path = { key, list: countersLeft(s, p) > 0 ? readPath(await think('learn')) : [] };
+    if (path?.key !== key || path.steps !== steps.length) path = { key, list: learning(s, p) > 0 ? readPath(await think('learn')) : [] };
     const want = path.list.shift();
     const move = want ? moveTo(s, p, want) : null;
     if (want && !move) lost(s, want);

@@ -142,3 +142,7 @@ Sam, after a solo game: "Separate the reserve from the array so players aren't t
 
 - The frame, which turns gold when it's time to collect, now holds only the Source and the Array.
 - The Reserve stands outside it on the right, smaller and dimmed. It still shows its top card and count, and still can't be tapped.
+
+## The computer learns after it casts (2027-01-01)
+
+Found in the log of session 14, and fixed at Sam's choice. After casting, the computer was told that the counters on its cast spells were still spent, so with one counter it never used Learning on a turn when it cast: 46 such turns in sessions 10 to 14. It is now told about all its counters, as Recall gives them back. This held at every level, so those five games were against weaker computer players than intended. The simulations were not affected.

@@ -41,6 +41,22 @@ test('plays the test rules too, and everyone gets the same number of turns', asy
   }
 });
 
+test('has every counter back for learning after it casts', async () => {
+  let both = 0;
+  for (let seed = 1; seed <= 4; seed++) {
+    let cast = false;
+    for (const { s, t } of (await game(4, seed * 31 + 4, ['steady'])).slice(1)) {
+      if (t === 'end') cast = false;
+      else if (t === 'cast') {
+        cast = true;
+        const told = describe([{ n: 0, s }], s.turn, 'learn', 'steady', [1, 2]);
+        assert.equal(told[8], s.players[s.turn].counters, 'Recall gives back the counters on cast spells');
+      } else if (cast && ['learn', 'empower', 'unlearn', 'reshape'].includes(t)) both++;
+    }
+  }
+  assert.ok(both > 0, 'some turn both casts and learns');
+});
+
 test('is told when the game has the end check, and nothing else changes', () => {
   const steps = [{ n: 0, s: deal({ seed: 4, first: 0, at: 1 }, 2) }];
   const told = describe(steps, 0, 'bind', 'strong', [1, 2]);
