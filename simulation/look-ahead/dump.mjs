@@ -1,7 +1,7 @@
 // node dump.mjs TABLE_DIR room.json seat > decisions.txt : one line per decision: label | what was chosen | numbers
-import { readFileSync } from 'fs'; import { resolve } from 'path';
+import { readFileSync } from 'fs'; import { resolve } from 'path'; import { pathToFileURL } from 'url';
 const [, , dir, file, seat] = process.argv; const P = +seat;
-const G = await import(resolve(dir, 'game.js')), C = await import(resolve(dir, 'computer.js'));
+const G = await import(pathToFileURL(resolve(dir, 'game.js')).href), C = await import(pathToFileURL(resolve(dir, 'computer.js')).href);
 const raw = JSON.parse(readFileSync(file)).m; const moves = Object.keys(raw).sort().map((k) => JSON.parse(raw[k]));
 const { steps } = G.replay(moves);
 const KNOWN = ['five', 'nowild', 'endcheck', 'echo4', 'newtrade', 'counter', 'echo3', 'fewwilds'], odd = (steps[0].s.rules || []).filter((r) => !KNOWN.includes(r)); if (odd.length) throw new Error(`judge.cpp doesn't know the rule switch ${odd}`);
