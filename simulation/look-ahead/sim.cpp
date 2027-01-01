@@ -62,7 +62,9 @@ struct Game { int n; Seat p[6]; u8 src[80], arr[5], res[80], rr[80]; int ns = 0,
         for (int r = round + 1; cards;) { if (R.whole && cards < n) break; order(r, o); for (int j = 0; j < n && cards; j++) cards--, turns += o[j] == i; r++; } return turns; }
 };
 
-double flow(const Book& b, int counters, double tc, double* drain = nullptr) { float v[NB]; int d[NB], n = 0;
+double flow(const Book& b, int counters, double tc, double* drain = nullptr) {
+    if (counters == 1) { float best = 0; int q = 0; for (int i = 0; i < b.n; i++) if (b.s[i].k != E) { float x = NET[b.s[i].k][b.s[i].n] + tc * (b.s[i].k == T); int y = DRAIN[b.s[i].k][b.s[i].n]; if (x > best || (x == best && x > 0 && y > q)) best = x, q = y; } if (drain) *drain = q; return best; }
+    float v[NB]; int d[NB], n = 0;
     for (int i = 0; i < b.n; i++) if (b.s[i].k != E) { float x = NET[b.s[i].k][b.s[i].n] + tc * (b.s[i].k == T); int y = DRAIN[b.s[i].k][b.s[i].n]; if (x <= 0) continue; int j = n++; while (j && (v[j - 1] < x || (v[j - 1] == x && d[j - 1] < y))) v[j] = v[j - 1], d[j] = d[j - 1], j--; v[j] = x; d[j] = y; }
     double s = 0, q = 0; for (int i = 0; i < n && i < counters; i++) s += v[i], q += d[i]; if (drain) *drain = q; return s; }
 double turnsLeft(const Game& g) { double d = 0; for (int i = 0; i < g.n; i++) { double q; flow(g.p[i].b, grant(g.p[i].b), 0, &q); d += 1 + q; } return std::max(0.0, (g.ns + (R.recycle && !g.rec ? g.nr : 0)) / d - 0.5); }
@@ -74,24 +76,30 @@ double value(const Cfg& c, const Book& b, const View& w) { int cap = grant(b); d
     return (1 - a) * score(b) + c.v * f * w.turns + c.cw * (cap - 1) * (w.turns + 1) / 8 + c.cd * std::min(cap - START, 4) * std::min(w.dry, 5.0) / 4 + c.eb * ne + (R.gate && tp ? c.acc * w.turns : 0); }
 
 // ---------------------------------------------------------------- the Drought planner (beam search)
-struct Prom { u64 key = 0; u8 n = 0; u8 v[7]; }; thread_local vector<Prom> PC(1 << 16);
-const Prom& promise(const Hand& h) { u64 k = h.hash() | 1; Prom& q = PC[k >> 48]; if (q.key == k) return q; Prom x; x.key = k; Hand l = h;
-    while (x.n < 7) { int best = 0; Hand nh{}; learns(l, [&](const Sp& s, const Hand& a) { int v = pts(s); if (v > best) best = v, nh = a; }); if (!best) break; x.v[x.n++] = best; l = nh; } q = x; return q; }
+// A set of hashes that is emptied in no time and keeps its memory.
+struct Seen { vector<u64> key; vector<unsigned> when; unsigned now = 0, n = 0, mask = 0;
+    void clear() { if (!mask) grow(1 << 12); n = 0; if (!++now) { std::fill(when.begin(), when.end(), 0); now = 1; } }
+    void grow(unsigned size) { vector<u64> k(size); vector<unsigned> w(size, 0); std::swap(k, key); std::swap(w, when); unsigned was = now; mask = size - 1; now = 1; n = 0; for (size_t i = 0; i < k.size(); i++) if (w[i] == was) insert(k[i]); }
+    bool insert(u64 k) { if (n * 2 > mask) grow((mask + 1) * 2); unsigned i = k & mask; while (when[i] == now) { if (key[i] == k) return false; i = (i + 1) & mask; } key[i] = k; when[i] = now; n++; return true; } };
+// The best spells a hand still holds, taken greedily one after the other: the points of each, worked out only as far as they are asked for.
+struct Prom { u64 key = 0; u8 n = 0, end = 0; u8 v[7]; Hand l; }; thread_local vector<Prom> PC(1 << 15);
+const Prom& promise(const Hand& h, int want) { u64 k = h.hash() | 1; Prom& q = PC[k >> 49]; if (q.key != k) { q.key = k; q.n = q.end = 0; q.l = h; }
+    while (q.n < want && q.n < 7 && !q.end) { int v = bestLearn(q.l); if (v) q.v[q.n++] = v; else q.end = 1; } return q; }
 struct Pos { Book b; Hand h; };
 struct Node { Book b; Hand h; int lf, tn, end; double v; };
 struct Plan { int best; Pos end; };
 struct Alt { Pos p; double v; };
 Plan plan(const Book& b, const Hand& h, int left, int turns, int depth, int width, bool big, vector<Alt>* alts = nullptr, bool keep = false) {
-    thread_local std::unordered_set<u64> seen; seen.clear(); vector<Pos> ends; Plan out{score(b), {b, h}}; vector<Node> layer{{b, h, left, turns, -1, 0}}, nx; std::map<u64, int> where;
+    thread_local Seen seen; thread_local vector<Pos> ends; thread_local vector<Node> layer, nx; seen.clear(); ends.clear(); layer.clear(); layer.push_back({b, h, left, turns, -1, 0}); Plan out{score(b), {b, h}}; std::map<u64, int> where;
     auto note = [&](int end, const Book& x, const Hand& y, double v) { if (!alts) return; const Pos p = end >= 0 ? ends[end] : Pos{x, y}; u64 k = p.b.hash() ^ p.h.hash() * 3; auto it = where.find(k); if (it == where.end()) { where[k] = alts->size(); alts->push_back({p, v}); } else if ((*alts)[it->second].v < v) (*alts)[it->second].v = v; };
-    { double v = out.best; const Prom& q = promise(h); for (int i = 0, acts = left + turns * (grant(b) + R.dp); i < q.n && i < acts; i++) v += 0.9 * q.v[i]; note(-1, b, h, v); }
+    if (alts) { double v = out.best; const int acts = left + turns * (grant(b) + R.dp); const Prom& q = promise(h, acts); for (int i = 0; i < q.n && i < acts; i++) v += 0.9 * q.v[i]; note(-1, b, h, v); }
     for (int d = 1; d <= depth; d++) { nx.clear();
         for (size_t z = 0; z < layer.size(); z++) { const Node x = layer[z]; int st[2][3], m = 0; if (x.lf) st[m][0] = x.lf, st[m][1] = x.tn, st[m++][2] = x.end;
             int gr = grant(x.b) + R.dp; if (x.tn && x.lf < gr) { int e = x.end; if (e < 0) { e = ends.size(); ends.push_back({x.b, x.h}); } st[m][0] = gr; st[m][1] = x.tn - 1; st[m++][2] = e; }
             for (int i = 0; i < m; i++) { int l0 = st[i][0], t0 = st[i][1], e0 = st[i][2];
-                moves(x.b, x.h, l0, big, [&](const Book& b2, const Hand& h2, int cost) { int l = l0 - cost; u64 k = mix(b2.hash() + h2.hash() * 3 + l * 1000003ull + t0 * 7919ull * 1000003ull); if (!seen.insert(k).second) return;
+                moves(x.b, x.h, l0, big, [&](const Book& b2, const Hand& h2, int cost) { int l = l0 - cost; const bool last = d == depth && !alts; if (last && score(b2) <= out.best) return; u64 k = last ? 0 : mix(b2.hash() + h2.hash() * 3 + l * 1000003ull + t0 * 7919ull * 1000003ull); if (!last && !seen.insert(k)) return;
                     int sc = score(b2); if (keep && sc < score(x.b)) return; if (sc > out.best) { out.best = sc; out.end = e0 >= 0 ? ends[e0] : Pos{b2, h2}; }
-                    if (d == depth && !alts) return; int acts = l + t0 * (grant(b2) + R.dp); double v = sc; if (acts) { const Prom& q = promise(h2); for (int j = 0; j < q.n && j < acts; j++) v += 0.9 * q.v[j]; } note(e0, b2, h2, v); if (acts) nx.push_back({b2, h2, l, t0, e0, v}); }); } }
+                    if (last) return; int acts = l + t0 * (grant(b2) + R.dp); double v = sc; if (acts) { const Prom& q = promise(h2, acts); for (int j = 0; j < q.n && j < acts; j++) v += 0.9 * q.v[j]; } note(e0, b2, h2, v); if (acts) nx.push_back({b2, h2, l, t0, e0, v}); }); } }
         if (nx.empty()) break; if ((int)nx.size() > width) { std::nth_element(nx.begin(), nx.begin() + width, nx.end(), [](const Node& a, const Node& b) { return a.v > b.v; }); nx.resize(width); } std::stable_sort(nx.begin(), nx.end(), [](const Node& a, const Node& b) { return a.v > b.v; }); layer.swap(nx); }
     return out; }
 
@@ -100,14 +108,14 @@ struct Opt { int c[3] = {-1, -1, -1}; Book b; Hand h; double v = 0; };
 bool banned(const Cfg& c, const Book& x, const Book& was, const Seat& s) { if (!c.ban && c.open != 'n') return false; for (int i = 0; i < x.n; i++) { int k = x.s[i].k; if (c.ban >> k & 1) return true; if (k == E && c.open == 'n' && s.turns <= c.until) return true; } return false; }
 Opt think(const Cfg& c, const Seat& s, const Book& b, const Hand& h, int left, const View& w, int width, bool big, vector<Opt>* all = nullptr) {
     struct N { Book b; Hand h; int lf; double v; }; Opt best; best.b = b; best.h = h; best.v = value(c, b, w); if (all) all->push_back(best);
-    vector<N> layer{{b, h, left, 0}}, nx; thread_local std::unordered_set<u64> seen; seen.clear(); bool one = left == 1;
-    while (!layer.empty()) { nx.clear();
+    thread_local vector<N> layer, nx; layer.clear(); layer.push_back({b, h, left, 0}); thread_local Seen seen; seen.clear(); bool one = left == 1;
+    while (!layer.empty()) { nx.clear(); bool leaf = !all; for (auto& x : layer) leaf &= x.lf == 1;   // nothing follows this layer, so only a better value matters
         for (size_t z = 0; z < layer.size(); z++) { const N x = layer[z];
-            auto got = [&](const Book& b2, const Hand& h2, int cost) { if (banned(c, b2, b, s)) return; if (c.keep && score(b2) < score(x.b)) return; if (!one || all) if (!seen.insert(b2.hash() + h2.hash() * 3).second) return;
+            auto got = [&](const Book& b2, const Hand& h2, int cost) { if (banned(c, b2, b, s)) return; if (c.keep && score(b2) < score(x.b)) return; if (!leaf && (!one || all)) if (!seen.insert(b2.hash() + h2.hash() * 3)) return;
                 double v = value(c, b2, w); if (v > best.v + 1e-9) { best.b = b2; best.h = h2; best.v = v; } if (all) { Opt o; o.b = b2; o.h = h2; o.v = v; all->push_back(o); } if (x.lf - cost > 0) nx.push_back({b2, h2, x.lf - cost, v}); };
             moves(x.b, x.h, x.lf, big, got);
-            for (int e = 0; e < NE; e++) { int q = pc(x.h.m[e]); if (q < 4 || q > 7 || x.b.n >= NB) continue; u16 m = x.h.m[e];       // small Conjurations that leave the other cards free
-                for (unsigned i = m; i; i &= i - 1) for (unsigned j = i & (i - 1); j; j &= j - 1) for (unsigned k = j & (j - 1); k; k &= k - 1) { Sp t = conjOf(e, (i & -i) | (j & -j) | (k & -k), 0); Book b2 = x.b; b2.push(t); got(b2, minus(x.h, t), 1); } } }
+            for (int e = 0; e < NE; e++) { int q = pc(x.h.m[e]); if (q < 4 || q > 7 || x.b.n >= NB) continue; u16 m = x.h.m[e]; bool had = false;       // small Conjurations that leave the other cards free
+                for (unsigned i = m; i; i &= i - 1) for (unsigned j = i & (i - 1); j; j &= j - 1) for (unsigned k = j & (j - 1); k; k &= k - 1) { Sp t = conjOf(e, (i & -i) | (j & -j) | (k & -k), 0); if (leaf && t.k == C) { if (had) continue; had = true; } Book b2 = x.b; b2.push(t); got(b2, minus(x.h, t), 1); } } }
         std::stable_sort(nx.begin(), nx.end(), [](const N& a, const N& b) { return a.v > b.v; }); if ((int)nx.size() > width) nx.resize(width); layer.swap(nx); }
     return best; }
 double gain(const Game& g, const Cfg& c, int me, int card, const View& w, bool quick) { const Seat& s = g.p[me]; Hand own = s.owned(); own.add(card); double v = c.a * F(own, c.px);

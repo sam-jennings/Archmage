@@ -2,13 +2,15 @@
 
 Simulated players that plan ahead, and the tools that replay a real game from the online card table against them.
 
-**To review a game:** `node review.mjs CODE GAME` lists the seats, then `node review.mjs CODE GAME SEAT LEVEL` judges that seat's choices and plays the same seat and cards with a strong player. It does all the steps below. It needs Node 18 or later and a C++ compiler: g++, clang++, or `python -m pip install ziglang==0.17.1`.
+**To review a game:** `node review.mjs CODE` if one person played one game at that table, otherwise `node review.mjs CODE GAME [SEAT] [LEVEL]`. It does all the steps below and prints a short summary in plain words: costly choices, choices too close to call, how the win chance moved round by round, and luck. `--seats` only lists the seats, `--quick` skips the slow parts, `--deep` plays up to four times as many re-check games. A review takes about 2 minutes for four players on a 4-core computer, and up to about 10 for long two- and three-player games. In long games the re-check is skipped for early choices, where a Strong player would be too slow, and the summary says so. It needs Node 18 or later and a C++ compiler: g++, clang++, or `python -m pip install ziglang==0.17.1`.
+
+**Since 2027-01-01 (second version):** a choice only counts as costly if it still is when a Strong player finishes the game. Before, only the quick player finished it, and the quick player often wastes cards that a good player would use. Choices the quick player thinks are fine are re-checked too when the Strong player would usually do something else. Every cost in the habits table is from this version. The engine also became about 2.5 times as fast that day, with identical results on eight mixes of rules, players and seats.
 
 **Table codes stay out of this public repository**, because anyone with one can open the table. `review.mjs` writes to `outputs/game-reviews/`, which git ignores. [habits.md](habits.md) and [NOTES.md](NOTES.md) name games by session number.
 
-`sim.cpp` and `cards.hpp` are close to, but not the same as, the files in `web-apps/v2/tools/computer-player/`, which are built into the table's computer player. A rule change has to go into both.
+`sim.cpp` and `cards.hpp` are close to, but not the same as, the files in `web-apps/v2/tools/computer-player/`, which are built into the table's computer player and don't have the speed-up. A rule change has to go into both.
 
-Build: `g++ -O3 -march=native -std=c++20 sim.cpp -o sim -pthread`
+Build: `clang++ -O3 -march=native -std=c++20 sim.cpp -o sim -pthread`
 Run: `./sim PLAYERS GAMES SEED RULES PLAYER[,PLAYER...] | python3 rep.py label`
 The list of players rotates round the table; the first is the "studied" one. Missing players repeat the last.
 
@@ -33,8 +35,8 @@ gate (Array only with a T or PT in the Spellbook), late (Enchantment changes cou
 **Comparing a real game's choices** (plain game on the card table, with any of the rule switches, from its six-letter code), step by step:
 1. `curl -s https://archmage-trials-default-rtdb.firebaseio.com/rooms/ct-CODE.json -o game.json` (the code in capitals)
 2. `node dump.mjs PATH_TO/web-apps/v2/table game.json SEAT > d.txt` (seat 0 is the first to sit down; dump.mjs replays the game with the site's own code)
-3. `g++ -O3 -march=native -std=c++20 judge.cpp -o judge -pthread`, then `./judge 2000 20000 < d.txt` (about 2 minutes). Put `ME=keep=1` in front to assume the player carries on cautiously.
-Each choice is played out against the alternatives from the same random deals, with only what the player could see. Everyone then plays on as the quick player, so trust the differences more than the win rates. If the room has had a later game, only the latest is read.
+3. `clang++ -O3 -march=native -std=c++20 judge.cpp -o judge -pthread`, then `./judge 1000 20000 400 < d.txt` (about a minute for four players). Put `ME=keep=1` in front to assume the player carries on cautiously. Leave out the third number to skip the re-check.
+Each choice is played out against the alternatives from the same random deals, with only what the player could see. First everyone plays on as the quick player, and stops as soon as the answer is clear. Then the choices that matter are played again with a Strong player in the judged seat (the others stay quick). Trust the differences more than the win rates. If the room has had a later game, only the latest is read.
 
 **Seat and cards:** `node deal.mjs PATH_TO/table game.json SEAT > deal`, build seat.cpp like judge.cpp, then `./seat 300 PLAYER OTHERS MODE < deal`. MODE is real (the real deal and Source order), hand (this player's real hand and the real Array, the rest random) or any (everything random, same seat). An Undo is handled by the replay: undone moves are dropped.
 
@@ -54,5 +56,4 @@ Each choice is played out against the alternatives from the same random deals, w
 
 Nothing to set: dump.mjs and deal.mjs pass the game's own rules on, so the commands are the same. Use web-apps/v2/table from 2c1689b (2027-01-01) or later. Both scripts stop with a message if they meet a switch they don't know. Make deal files again if they come from before that date; they now start with the rules. Expansions are not covered.
 Checked on finished computer-played games: one for each switch, four with several on and one with today's rules, at 2 to 6 players. Replaying the last learning choice gave the seat's real final score in all 35 seats checked. Today's rules (session 10) and the test rules (session 14) give exactly the same answers as the earlier tools.
-Two-player games are long, about 6 seconds a choice even with few games played out: split d.txt into parts.
 To add a switch: computer.js's TOLD and player.cpp, then rulesOf in judge.cpp, NAME in deal.mjs and KNOWN in dump.mjs.

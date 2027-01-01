@@ -65,15 +65,22 @@ inline Sp conjOf(int e, u16 mk, int w) { int lo = __builtin_ctz(mk), hi = 31 - _
 inline Sp enchOf(int r, unsigned es, int w) { Sp s{}; s.k = E; s.key = r; s.w = w; s.n = pc(es) + w; for (int e = 0; e < 5; e++) if (es >> e & 1) s.m[e] = 1 << r; return s; }
 
 // For each rank, the hand card a mixed run can best spare.
-inline void pick(const Hand& h, u16* out) { memset(out, 0, 10); int best[15]; memset(best, 99, sizeof best);
-    for (int e = 0; e < NE; e++) for (unsigned x = h.m[e]; x; x &= x - 1) { int r = __builtin_ctz(x); unsigned m = h.m[e];
-        int near = (m >> (r + 1) & 1) + (m >> (r + 2) & 1) + (r > 0 && m >> (r - 1) & 1) + (r > 1 && m >> (r - 2) & 1);
-        if (near < best[r]) { best[r] = near; for (int f = 0; f < 5; f++) out[f] &= ~(1 << r); out[e] |= 1 << r; } } }
+inline void pick(const Hand& h, u16* out) { memset(out, 0, 10); unsigned got = 0, b0 = 0, b1 = 0, b2 = 0;      // all 15 ranks at once: b2 b1 b0 is the lowest count so far
+    for (int e = 0; e < NE; e++) { unsigned m = h.m[e]; if (!m) continue; unsigned p = m >> 1, q = m >> 2, r = m << 1, s = m << 2;      // the neighbours one and two ranks away
+        unsigned x = p ^ q, y = r ^ s, c1 = p & q, c2 = r & s, n0 = x ^ y, c3 = x & y, n1 = c1 ^ c2 ^ c3, n2 = (c1 & c2) | (c1 & c3) | (c2 & c3);
+        unsigned less = m & (~got | (~n2 & b2) | (~(n2 ^ b2) & ((~n1 & b1) | (~(n1 ^ b1) & ~n0 & b0))));
+        got |= m; b0 = (b0 & ~less) | (n0 & less); b1 = (b1 & ~less) | (n1 & less); b2 = (b2 & ~less) | (n2 & less); for (int f = 0; f < e; f++) out[f] &= ~less; out[e] = less; } }
+// Ranks held in at least `k` energies (k = 1, 2 or 3).
+inline unsigned shared(const u16* m, int k) { unsigned a = 0, b = 0, c = 0; for (int e = 0; e < NE; e++) { c |= b & m[e]; b |= a & m[e]; a |= m[e]; } return k <= 1 ? a : k == 2 ? b : c; }
 // Longest runs of 3+ over `have`, filling at most w holes.
-template <class Fn> inline void windows(unsigned have, int w, Fn f) { int top = -1;
+template <class Fn> inline void scan(unsigned have, int w, Fn f) { int top = -1;
     for (int lo = 0; lo < 13; lo++) { int hi = lo - 1, miss = 0;
         while (hi < 14 && miss + !(have >> (hi + 1) & 1) <= w) { hi++; miss += !(have >> hi & 1); }
         if (hi - lo >= 2 && hi - lo + 1 > miss && hi > top) { top = hi; f(lo, hi); } } }
+inline unsigned RUNAT[5][32769]; inline std::vector<u8> RUNS;      // the same, worked out beforehand for up to 4 wilds: lo * 16 + hi
+inline void runTable() { RUNS.clear(); for (int w = 0; w < 5; w++) for (int m = 0; m <= 32768; m++) { RUNAT[w][m] = RUNS.size(); if (m < 32768) scan(m, w, [&](int lo, int hi) { RUNS.push_back(lo * 16 + hi); }); } }
+template <class Fn> inline void windows(unsigned have, int w, Fn f) { if (!w && !(have & have >> 1 & have >> 2)) return; if (w > 4) return scan(have, w, f);
+    for (const u8 *p = RUNS.data() + RUNAT[w][have], *q = RUNS.data() + RUNAT[w][have + 1]; p < q; p++) f(*p >> 4, *p & 15); }
 
 template <class Fn> void learns(const Hand& h, Fn f) {  // f(spell, hand afterwards)
     if (h.size() < 3) return;
@@ -83,8 +90,19 @@ template <class Fn> void learns(const Hand& h, Fn f) {  // f(spell, hand afterwa
             windows(h.m[e], use, [&](int lo, int hi) { Sp s = seqOf(lo, hi, one); if (natural(s)) f(s, minus(h, s)); });
             if (pc(h.m[e]) + use >= 3) { Sp s = conjOf(e, h.m[e], use); f(s, minus(h, s)); } }
         windows(any, use, [&](int lo, int hi) { Sp s = seqOf(lo, hi, pk); if (natural(s)) f(s, minus(h, s)); });
-        for (int r = 0; r < 15; r++) { unsigned es = 0; for (int e = 0; e < NE; e++) es |= (h.m[e] >> r & 1) << e;
+        for (unsigned rs = shared(h.m, 3 - use); rs; rs &= rs - 1) { int r = __builtin_ctz(rs); unsigned es = 0; for (int e = 0; e < NE; e++) es |= (h.m[e] >> r & 1) << e;
             int k = std::min(EMAX, pc(es) + use); if (k >= 3 && k - use >= 1) { while (pc(es) > k - use) es &= ~(1u << (31 - __builtin_clz(es))); Sp s = enchOf(r, es, use); f(s, minus(h, s)); } } } }
+
+// The points of the best spell in `learns`, and the hand without it. The same spell as going through `learns` and keeping the first best one, without building the others.
+inline int bestLearn(Hand& h) { if (h.size() < 3) return 0; u16 pk[5]; pick(h, pk); unsigned any = pk[0] | pk[1] | pk[2] | pk[3] | pk[4]; int best = 0; Sp b{};
+    auto run = [&](int lo, int hi, const u16* m) { if (pts(P, hi - lo + 1) <= best) return; Sp s = seqOf(lo, hi, m); int v = pts(s); if (v > best && natural(s)) best = v, b = s; };
+    for (int use = 0; use <= h.w; use++) {
+        for (int e = 0; e < NE; e++) if (h.m[e]) { u16 one[5] = {}; one[e] = h.m[e]; windows(h.m[e], use, [&](int lo, int hi) { run(lo, hi, one); });
+            int n = pc(h.m[e]) + use; if (n >= 3 && pts(P, n) > best) { Sp s = conjOf(e, h.m[e], use); int v = pts(s); if (v > best) best = v, b = s; } }
+        windows(any, use, [&](int lo, int hi) { run(lo, hi, pk); });
+        for (unsigned rs = shared(h.m, 3 - use); rs; rs &= rs - 1) { int r = __builtin_ctz(rs); unsigned es = 0; for (int e = 0; e < NE; e++) es |= (h.m[e] >> r & 1) << e;
+            int k = std::min(EMAX, pc(es) + use); if (k >= 3 && k - use >= 1 && pts(E, k) > best) { while (pc(es) > k - use) es &= ~(1u << (31 - __builtin_clz(es))); best = pts(E, k); b = enchOf(r, es, use); } } }
+    if (best) h = minus(h, b); return best; }
 
 struct Edit { Sp s[6]; int n = 0; Hand h; int loss = 0; };
 inline bool LATE = false, NORESHAPE = false; inline int MOST = 9;
@@ -134,12 +152,12 @@ template <class Fn> void edits(const Sp& s, const Hand& h, Fn f) {  // one Empow
 
 // ---- what a set of cards could be built into ----
 inline int PV[32768], TV[32768], INRUN[32768], FILLV[32768]; inline u16 FILLM[32768]; inline float PROX[32768];
-inline void tables() { for (int m = 1; m < 32768; m++) { int hi = 32 - __builtin_clz(m), r = 0; while (r < hi && m >> (hi - 1 - r) & 1) r++;
+inline void tables() { runTable(); for (int m = 1; m < 32768; m++) { int hi = 32 - __builtin_clz(m), r = 0; while (r < hi && m >> (hi - 1 - r) & 1) r++;
         int block = ((1 << r) - 1) << (hi - r), rest = m ^ block; PV[m] = PV[rest] + pts(P, r); TV[m] = TV[rest] + pts(T, r); INRUN[m] = INRUN[rest] | (r >= 3 ? block : 0); PROX[m] = pc(m & m >> 1) + 0.5f * pc(m & m >> 2); }
     for (int m = 0; m < 32768; m++) { FILLV[m] = -1; for (int r = 0; r < 15; r++) if (!(m >> r & 1)) { int x = m | 1 << r; if (PV[x] >= FILLV[m]) FILLV[m] = PV[x], FILLM[m] = x; } if (m == 32767) FILLV[m] = PV[m], FILLM[m] = m; } }
 inline double F(const Hand& h, double px) { int ms[5]; double total = 0, soft = 0; for (int e = 0; e < NE; e++) ms[e] = h.m[e], soft += PROX[ms[e]]; soft *= px;
     for (int i = 0; i < h.w; i++) { int g = -1, b = 0; for (int e = 0; e < NE; e++) { int x = FILLV[ms[e]] - PV[ms[e]]; if (x >= g) g = x, b = e; } if (g > 4) ms[b] = FILLM[ms[b]]; else total += 4; }
-    for (int r = 0; r < 15; r++) { int c = 0, l[5], who[5]; for (int e = 0; e < NE; e++) if (ms[e] >> r & 1) { int ls = PV[ms[e]] - PV[ms[e] ^ 1 << r], j = c++; while (j && l[j - 1] > ls) l[j] = l[j - 1], who[j] = who[j - 1], j--; l[j] = ls; who[j] = e; }
+    u16 now[5]; for (int e = 0; e < NE; e++) now[e] = ms[e]; for (unsigned rs = shared(now, 2); rs; rs &= rs - 1) { int r = __builtin_ctz(rs), c = 0, l[5], who[5]; for (int e = 0; e < NE; e++) if (ms[e] >> r & 1) { int ls = PV[ms[e]] - PV[ms[e] ^ 1 << r], j = c++; while (j && l[j - 1] > ls) l[j] = l[j - 1], who[j] = who[j - 1], j--; l[j] = ls; who[j] = e; }
         if (c == 2) soft += px; else if (c >= 3) { int best = -999, k = 0, sum = l[0] + l[1]; for (int j = 3; j <= c; j++) { sum += l[j - 1]; int g = pts(E, j) - sum; if (g >= best) best = g, k = j; }
             if (best > 0) { total += pts(E, k); for (int j = 0; j < k; j++) ms[who[j]] ^= 1 << r; } } }
     int left = 0; for (int e = 0; e < NE; e++) { int c = pts(C, pc(ms[e])); if (c > PV[ms[e]]) total += c; else total += PV[ms[e]], left |= ms[e] & ~INRUN[ms[e]]; }
