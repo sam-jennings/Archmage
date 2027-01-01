@@ -972,6 +972,17 @@ test('the page’s own names never hide the browser’s', () => {
   assert.deepEqual([...imported, ...declared].filter((x) => browser.includes(x) && used(x)), []);
 });
 
+test('designer options: a button turns them on for this page, ?designer still does, and shared links never carry it', async () => {
+  const text = readFileSync(new URL('../table/app.js', import.meta.url), 'utf8');
+  const { S } = await import('../table/strings.en.js');
+  assert.ok(S.switches.show && S.switches.title && S.switches.lobby);
+  assert.match(text, /^let designer = new URLSearchParams\(location\.search\)\.has\('designer'\);$/m, 'old ?designer links open with the switches showing');
+  assert.match(text, /btn\(S\.switches\.show, \(\) => \{\s*designer = true;/, 'the button turns them on');
+  assert.match(text, /const designerOffer = \(redraw\) => \(designer \|\| game\.fixed \? null : designerButton\(redraw\)\);/, 'not offered once a table’s rules are fixed');
+  assert.match(text, /const link = \(\) => location\.origin \+ location\.pathname \+ '#' \+ code;/, 'the link the table shares has no ?designer');
+  assert.doesNotMatch(text, /store\.set\([^)]*designer/, 'it is never saved, so it stays on this page');
+});
+
 test('Trials results come back to the game they belong to', () => {
   const moves = opening(3);
   const g = replay(moves).table.startedAt;

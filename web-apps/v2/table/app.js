@@ -18,8 +18,8 @@ const btn = (text, onclick, kind = '', extra = {}) => h('button', { type: 'butto
 const me = store.get('table:me', null) || newId();
 store.set('table:me', me);
 let code = cleanCode(location.hash);
-/** Opened with ?designer: this page can choose which rules on trial a table uses. The links it shares don't have it. */
-const designer = new URLSearchParams(location.search).has('designer');
+/** Opened with ?designer, or after "Designer options" was pressed: this page can choose which rules on trial a table uses. The links it shares don't have it. */
+let designer = new URLSearchParams(location.search).has('designer');
 let room = null;
 let game = { seats: [], notes: [], table: null, undo: null, fixed: null };
 let moves = [];
@@ -784,7 +784,6 @@ function lobby() {
   const codeInput = h('input', { class: 'ct-input ct-code', id: 'ct-code', maxlength: 6, autocapitalize: 'characters', autocomplete: 'off', 'data-fk': 'code' });
   const last = store.get('table:last', null);
   return panel(h('h1', null, S.title), h('p', null, fill(S.intro, { title: SITE.title })),
-    designer ? h('p', { class: 'ct-notice' }, S.switches.lobby) : null,
     error ? h('p', { class: 'ct-error' }, error) : null,
     last ? btn(fill(S.rejoin, { code: last }), () => { location.hash = last; }) : null,
     nameForm((name) => open([{ id: me, name }]), busy ? S.creating : S.create),
@@ -797,7 +796,17 @@ function lobby() {
         const typed = document.getElementById('ct-name').value.trim();
         if (typed) store.set('table:name', typed);
         open([{ id: me, name: typed || S.computer.human }, ...Array.from({ length: n }, (_, i) => ({ id: me + '!' + (i + 2), name: n > 1 ? fill(S.computer.nameOf, { n: i + 1 }) : S.computer.name, bot: true }))]);
-      }, '', { disabled: busy, 'aria-label': fill(S.computer.goLabel, { n }) })))));
+      }, '', { disabled: busy, 'aria-label': fill(S.computer.goLabel, { n }) })))),
+    designer ? h('p', { class: 'ct-notice', role: 'status' }, S.switches.lobby) : designerButton());
+}
+/** Anyone can turn the switches on, for this page only. It adds ?designer, so a reload keeps them; the links it shares never carry it. */
+function designerButton(redraw = () => {}) {
+  return h('p', { class: 'ct-designer-open' }, btn(S.switches.show, () => {
+    designer = true;
+    history.replaceState(null, '', location.pathname + '?designer' + location.hash);
+    paint(); redraw();
+    document.querySelector('.ct-designer button, .ct-notice')?.focus?.();
+  }, 'quiet', { 'data-fk': 'designer' }));
 }
 /** Open a new table and sit these players down. Nobody can deal until they all have a seat. */
 let seating = false;
@@ -831,7 +840,7 @@ function waiting() {
   if (seat() < 0) {
     return panel(h('h1', null, S.who), h('p', null, seats.length < MAX_SEATS ? S.whoPlaying : S.whoNote), claim());
   }
-  if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote), error ? h('p', { class: 'ct-error' }, error) : null, designer ? designerPanel() : rulesNote(), computerPicker());
+  if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote), error ? h('p', { class: 'ct-error' }, error) : null, designer ? designerPanel() : rulesNote(), computerPicker(), designerOffer());
   if (game.table && game.table.phase !== 'over') return panel(h('h1', null, S.nextDeal), h('p', null, S.nextDealNote));
   return panel(h('h1', null, joined(seats.map((x) => x.name))), solo() ? h('p', null, S.solo.how) : aloneNext() ? [h('p', null, S.computer.how), seats.length < MAX_SEATS ? [h('p', { class: 'ax-note' }, S.computer.invite), h('div', { class: 'ct-buttons' }, shareButtons())] : null] : seats.length < MAX_SEATS ? [h('p', null, fill(S.more_, { n: seats.length, max: MAX_SEATS })), h('div', { class: 'ct-buttons' }, shareButtons())] : null, error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
 }
@@ -854,6 +863,8 @@ function rulesNote(seats = null) {
   const rules = seats ? rulesFor(game.fixed, seats) : game.fixed;
   return h('section', { class: 'ct-how' }, h('h2', null, S.switches.table), rules.length ? h('ul', null, ruleLines(rules)) : h('p', null, S.switches.none));
 }
+/** The button, where the switches would be. Not once the rules are fixed: then whoever joins only sees them. */
+const designerOffer = (redraw) => (designer || game.fixed ? null : designerButton(redraw));
 /** The designer's switches. Each tap is saved at the table, so everyone who joins gets the same rules. `redraw` is for a dialog. */
 function designerPanel(redraw = () => {}) {
   const W = S.switches;
@@ -908,7 +919,7 @@ function setupForm(done = () => {}) {
         pick(W.which, 'variant', [[null, W.today, W.todayNote], ['deal5', W.test, W.testNote]]), setup.variant ? h('ul', { class: 'ct-variant-rules' }, seats < SWITCHES.five.from ? h('li', null, fill(W.dealTwo, { n: handSizeFor(seats) })) : null, ruleLines(rulesFor(TEST_RULES, seats))) : null,
         seats === SWITCHES.echo4.from ? [pick(W.deck, 'echo', [[false, W.plain, W.plainNote], [true, W.add, W.addNote]]), setup.echo ? h('ul', { class: 'ct-variant-rules' }, ruleLines(['echo4'])) : null] : null],
       aloneNext() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !comingBots().length ? ' ' + S.schismTwo : '')),
-      seats > 1 ? btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary') : null);
+      seats > 1 ? btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary') : null, designerOffer(draw));
     if (focus) box.querySelector(`[data-fk="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
   };
   draw();

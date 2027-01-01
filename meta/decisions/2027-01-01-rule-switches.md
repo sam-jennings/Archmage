@@ -25,7 +25,8 @@ The new trade (called the exchange in Sam’s list of changes): a Transfiguratio
 
 ## Who sees what
 
-- The switches show only on a page opened with `?designer` (`table/index.html?designer`). The links the table shares never have it. It is hidden, not locked: anyone who knows the address can use it.
+- The switches are hidden until someone presses the small "Designer options" button (Sam, 2027-01-01: make them publicly available, only after clicking a button). It sits at the bottom of the card table's first page, the wait-for-players page and the deal form, and is not shown once a table's rules are fixed. Pressing it turns the switches on for that page only: it adds `?designer` to that page's address, so a reload keeps them. Nothing is saved, and other players at the table don't get them.
+- A page opened with `?designer` (`table/index.html?designer`) has them on from the start, as before. The links the table shares never have it. It is hidden, not locked: anyone can turn it on. A designer who comes back on the shared link to a table whose rules are fixed opens it with `?designer` to change them.
 - A choice is saved at the table, so everyone who joins gets those rules. They see the list of rules but can't change them, and the other games and rule choices are hidden.
 - "Let players choose" gives the usual page back. Testers on the normal link still have "Test rules" and "With Echo", as before.
 - The log of every game, copied or sent, lists all six switches as on, off or without effect at that player count.
@@ -44,3 +45,4 @@ None while this is an experiment.
 ## Propagation
 
 - [x] `web-apps/v2/table/`, `web-apps/v2/tools/computer-player/` and their tests
+- [x] 2027-01-01: "Designer options" button in `web-apps/v2/table/app.js`, `strings.en.js`, `table.css`; test in `web-apps/v2/tests/table.test.mjs`. No offline-copy bump: `sw.js` leaves `table/` out.
