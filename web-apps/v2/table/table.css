@@ -292,3 +292,4 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-table > .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { order: 2; grid-template-columns: minmax(0, 1fr); align-content: start; }
   .ct-table:has(> .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5'])) > .ct-mid { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ax-sp-3); }
 }
+.ct-preview { max-height: 40vh; overflow: auto; margin: var(--ax-sp-2) 0; padding: var(--ax-sp-2); border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); font-size: var(--ax-fs-small); white-space: pre-wrap; overflow-wrap: anywhere; }

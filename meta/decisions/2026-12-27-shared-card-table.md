@@ -157,3 +157,12 @@ Sam, 2027-01-01: "Can you include the option to add computer players to online g
 - A computer that is sent away keeps its name in the last game's scores (`leave`, then gone at the next deal). People can't be sent away.
 - **Undo** goes back to the last move a person made in one go (`undo` carries `to`), so that no device moves for the computer in between.
 - Games with the computer have their own version number, so an older open page asks to be reloaded.
+
+## Send to the designer (2027-01-01)
+
+Sam asked whether testers' notes could come in automatically instead of by copy and paste. The scores screen has a "Send to the designer" button.
+
+- **Only on a tap.** The page says what goes (names, moves, notes, answers, the table's code and a random number for the browser) and shows the exact log first. It asks once per game if someone presses Play again or a link in the site menu without sending. One person testing every seat isn't asked.
+- **The inbox is public but locked.** It is `rooms/playtest-inbox` in the same database, so no access setting had to change. Each log is encrypted in the page (`table/inbox.js`), and only the private key opens it. That key must never be put in this repository. Someone technical could delete logs waiting in the inbox or add junk, but not read them.
+- Sending the same game again from the same browser replaces the earlier version, so a note or a Trials result added later can be sent too.
+- **Testers' logs stay out of this repository.** It is public; keep names, notes and table codes in the private project.

@@ -2,7 +2,7 @@
 export const S = {
   title: 'Card table',
   intro: 'Play {title} together, two to six of you, each on your own phone or laptop. The table deals, hides your hands, names spells and adds up the score. It reminds you of the rules, but you decide.',
-  name: 'Your name', create: 'Open a new table', creating: 'Opening…', haveCode: 'Or join with a code', join: 'Join', code: 'Code',
+  name: 'Your name or a nickname', create: 'Open a new table', creating: 'Opening…', haveCode: 'Or join with a code', join: 'Join', code: 'Code',
   rejoin: 'Go back to table {code}',
   noTable: 'There is no table with that code. Check the link, or open a new one.',
   and: ' & ', more_: 'You have {n} players, and up to {max} can play. If anyone else is coming, send the link and wait for them before you deal.', wasHere: 'Already at this table on another device?',
@@ -247,7 +247,7 @@ export const S = {
   reshape: { title: 'Reshape', pick: 'Choose the spells to break down. Each one costs 1 counter.', next: 'Break them down', sort: 'Pick cards for each new spell. Every card must be used.', make: 'Make {spell}', makeNone: 'Pick 3 or more cards', drop: 'Undo this one', left: ['{n} card left to place', '{n} cards left to place'], done: 'Finish reshape' },
 
   more: { title: 'Table', code: 'Table code: {code}', counters: 'Your counters', countersNote: 'The table keeps count for you. Change it only if a rule you’re testing needs it.', finish: 'End the game now', discard: ['Discard the card you picked', 'Discard the {n} cards you picked'], leave: 'Leave (the game is kept)', finishAsk: 'End the game and add up the scores?', rules: 'Spells and points', less: 'One counter fewer', plus: 'One counter more' },
-  notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then everyone does, and they’re copied into the playtest log.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
+  notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then everyone does, and they go into the playtest log, which any player can copy or send to the game’s designer.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
   past: { old: 'An earlier game at this table', title: 'Earlier games at this table', last: 'See the last game’s scores', kept: 'The last game is kept. You can still copy its log, or add notes and answers.', line: 'Game {n}: {scores}', back: 'Back to the table', backTurn: 'Back to the table: your turn' },
   logTitle: 'Moves', logEmpty: 'Nothing yet.', close: 'Close',
   log: {
@@ -271,13 +271,19 @@ export const S = {
     hands: 'Hand at the end of each turn', spareCast: 'Counters unused in Casting, each turn', spareLearn: 'Counters unused in Learning, each turn',
     turnsTitle: 'Turn by turn', turnOf: 'Round {n}, {name}', riftOf: 'Round {n}, Rift', nothing: 'did nothing', moved: ' (score {from} to {to})',
   },
+  send: {
+    title: 'Send to the designer', go: 'Send to the designer', again: 'Send the new version', notNow: 'Not now',
+    what: 'One tap sends this game’s log to the person who designed it, to help improve the game. Nothing is sent unless you tap.',
+    also: 'It includes every player’s name, moves, notes and answers, the table’s code so the game can be replayed, and a random number that shows which games came from the same browser. It’s locked, so only the designer and the AI assistant that sorts the logs can open it.',
+    see: 'See exactly what the log says', sent: 'Sent. Thank you!', changed: 'Something was added since you sent this game.', failed: 'That didn’t send. Check your connection and try again, or copy the log instead.',
+  },
   trials: {
     heading: 'Ascension Trials', result: 'Trials points', won: 'Won by', shared: 'Shared by', took: 'Trials won, {name}', sharedOne: ' (shared)',
     put: 'Power on {trial}', void: '{of} (didn’t count)', nobody: 'Nobody', left: 'Power left unspent, {name}',
     guess: 'Guessed beforehand', fair: 'Felt fair', fairly: { yes: 'Yes', partly: 'Partly', no: 'No' },
   },
   survey: {
-    title: 'A few quick questions', heading: 'What you thought', note: 'Skip any you like. Your answers go into the playtest log.', none: 'A few quick questions, all optional. Your answers go into the playtest log.',
+    title: 'A few quick questions', heading: 'What you thought', note: 'Skip any you like. Your answers go into the playtest log, which any player can copy or send to the game’s designer.', none: 'A few quick questions, all optional. Your answers go into the playtest log.',
     waiting: 'Answered: {names}. You’ll see their answers after you give yours.', go: 'Answer a few questions', change: 'Change your answers', save: 'Save answers', outOf: '{n} out of 5',
     fun: { say: 'How much fun was it?', short: 'Fun', ends: ['Not much', 'A lot'] },
     choices: { say: 'How often did you have a hard choice?', short: 'Hard choices', ends: ['Hardly ever', 'Every turn'] },

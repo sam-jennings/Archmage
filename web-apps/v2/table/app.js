@@ -7,6 +7,7 @@ import { ECHO_SEATS, staying, VARIANTS, handSizeFor, finalRound, pastGames, vers
 import { LEVELS, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
+import { sendLog } from './inbox.js';
 
 const main = document.getElementById('main');
 const fill = (text, vars = {}) => (Array.isArray(text) ? text[vars.n === 1 ? 0 : 1] : text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
@@ -872,7 +873,7 @@ function setupForm(done = () => {}) {
   draw();
   return box;
 }
-function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
+async function again() { if (!(await remind())) return; const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
 const gameName = (s) => (s.echo ? fill(S.echo.name, { game: plainName(s) }) : plainName(s));
 const plainName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : s.variant ? S.variant.name : S.setup.plain);
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
@@ -1051,11 +1052,60 @@ function answers(s) {
     h('div', { class: 'ct-buttons' }, btn(mine ? Q.change : Q.go, () => showQuestions(s))),
   ];
 }
+// ── Sending a game to the designer ──────────────────────────────────────────────────
+// Nothing goes unless someone taps Send. What this browser sent is remembered as the log itself, so a
+// note, an answer or a Trials result added later can be sent too.
+const gameKey = (s) => code + '-' + s.startedAt;
+const sentLogs = () => store.get('table:sent', {});
+const keepSent = (key, log) => store.set('table:sent', Object.fromEntries([...Object.entries(sentLogs()).filter(([k]) => k !== key), [key, log]].slice(-10)));
+const sending = {}; // game → 'busy' | 'failed'
+let previewOpen = false;
+let reminded = store.get('table:reminded', null); // the last game we asked about, once each
+async function sendGame(s) {
+  const key = gameKey(s);
+  if (sending[key] === 'busy') return false;
+  const log = resultText(s);
+  sending[key] = 'busy'; paint();
+  try { await sendLog({ from: me, code, startedAt: s.startedAt, log }); keepSent(key, log); delete sending[key]; } catch { sending[key] = 'failed'; }
+  paint();
+  return !sending[key];
+}
+/** Leaving the scores: ask once whether to send the game first. False means stay here. Not for one person testing every seat. */
+async function remind() {
+  const s = game.table;
+  const key = gameKey(s);
+  if (solo() || reminded === key || sentLogs()[key]) return true;
+  const I = S.send;
+  const box = dialog(I.title, [h('p', null, I.what), h('p', { class: 'ax-note' }, I.also), h('div', { class: 'ct-buttons' }, btn(I.notNow, () => box.close('no')), btn(I.go, () => box.close('go'), 'primary'))]);
+  const v = await answer(box);
+  if (!v) return false;
+  reminded = key; store.set('table:reminded', key);
+  return v === 'no' || sendGame(s);
+}
+function sendPart(s) {
+  const I = S.send;
+  const log = resultText(s);
+  const before = sentLogs()[gameKey(s)];
+  const state = sending[gameKey(s)];
+  const current = before === log;
+  const preview = h('details', { class: 'ct-help', open: previewOpen ? true : null }, h('summary', null, I.see), h('pre', { class: 'ct-preview', tabindex: 0 }, log));
+  preview.addEventListener('toggle', () => { previewOpen = preview.open; });
+  return [h('h2', null, I.title), h('p', null, I.what), h('p', { class: 'ax-note' }, I.also), preview,
+    h('p', { role: 'status' }, state === 'busy' ? S.sending : state === 'failed' ? I.failed : current ? I.sent : before ? I.changed : ''),
+    current && !state ? null : h('div', { class: 'ct-buttons' }, btn(before ? I.again : I.go, () => sendGame(s), 'primary', { disabled: state === 'busy', 'data-fk': 'send' }))];
+}
+/** The site's own links lead away from the scores too. */
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest?.('#top a[href], #foot a[href]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank' || a.getAttribute('href').startsWith('#') || !main.querySelector('.ct-over') || reminded === gameKey(game.table) || sentLogs()[gameKey(game.table)] || solo()) return;
+  e.preventDefault();
+  if (await remind()) location.href = a.href;
+});
 function results(s) {
   const r = summary(s);
   const O = S.over;
   const w = winner(s);
-  const copy = btn(O.copy, async () => { try { await navigator.clipboard.writeText(resultText(s)); copy.textContent = S.copied; } catch { dialog(O.copy, h('textarea', { class: 'ct-input', rows: 14, readonly: true }, resultText(s))); } }, 'primary');
+  const copy = btn(O.copy, async () => { try { await navigator.clipboard.writeText(resultText(s)); copy.textContent = S.copied; } catch { dialog(O.copy, h('textarea', { class: 'ct-input', rows: 14, readonly: true }, resultText(s))); } });
   const row = (name, value) => [h('dt', null, name), h('dd', null, value)];
   return h('div', { class: 'ct-panel ct-over' },
     viewing != null ? h('p', { class: 'ax-label' }, S.past.old) : null,
@@ -1069,6 +1119,7 @@ function results(s) {
     trialsRuns(who).map(([pack, rows]) => [h('h2', null, S.trials.heading), h('p', null, pack), h('ul', { class: 'ct-path' }, rows.map(([k, v]) => h('li', null, h('span', null, k), h('span', null, v))))]),
     h('h2', null, S.survey.heading), answers(s),
     h('h2', null, S.notes.heading), game.notes.length ? game.notes.map((x) => h('p', { class: 'ct-note' }, h('b', null, who(x.p) + ', ' + noteWhen(x) + ': '), x.text)) : h('p', { class: 'ax-note' }, S.notes.none),
+    sendPart(s),
     h('p', { class: 'ax-note' }, solo() ? O.trialsNote : alone() ? S.computer.trialsNote : O.trialsNoteShared),
     h('div', { class: 'ct-buttons' }, copy, h('a', { class: 'ax-btn', href: trialsLink(s) }, O.trials), btn(S.notes.add, showNotes), viewing != null ? null : [btn(O.look, () => { lookBack = true; paint(); }), btn(O.again, again), btn(S.do.undo, undo, 'quiet')]),
     error ? h('p', { class: 'ct-error', role: 'status' }, error) : null,
