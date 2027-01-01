@@ -79,6 +79,8 @@ export async function openRoom(code, { onMoves, onOnline, onHere = () => {} }) {
     stay(id) { if (beating !== id) { beating = id; beat(); } },
     /** Has this player gone quiet? Never true of a page that doesn't say it's here. */
     quiet: (id) => !!heard[id] && Date.now() - heard[id].at > (heard[id].hidden ? QUIET.hidden : QUIET.shown),
+    /** Is this player's page in the background, or not heard from at all? */
+    hidden: (id) => !heard[id] || heard[id].hidden,
     close() { beating = null; clearInterval(pulse); document.removeEventListener('visibilitychange', beat); clearInterval(watchdog); document.removeEventListener('visibilitychange', wake); source.close(); },
   };
 }

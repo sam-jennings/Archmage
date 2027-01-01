@@ -8,8 +8,8 @@ import { apply, check, deal, fullDeck, pastGames, replay, score, totalCards, ver
 const play = await loadPlayer(readFileSync(new URL('../table/computer.wasm', import.meta.url)));
 const numbers = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed; };
 
-async function game(seats, seed, levels, variant = null) {
-  let s = deal({ seed, first: seed % seats, at: 1, variant }, seats);
+async function game(seats, seed, levels, variant = null, echo = false) {
+  let s = deal({ seed, first: seed % seats, at: 1, variant, echo }, seats);
   const steps = [{ n: 0, s }];
   const lost = [];
   const players = s.players.map(() => createComputer(async (x) => play(x), numbers(seed + 1), (_, want) => lost.push(want)));
@@ -21,7 +21,7 @@ async function game(seats, seed, levels, variant = null) {
     const next = apply(s, m, n);
     assert.notEqual(next, s, 'possible: ' + JSON.stringify(m));
     s = next; steps.push({ n, s, p, t: m.t });
-    assert.equal(totalCards(s), fullDeck(seats).length);
+    assert.equal(totalCards(s), fullDeck(seats, echo).length);
   }
   assert.deepEqual(lost, [], 'every planned step could be made');
   return steps;
@@ -93,4 +93,57 @@ test('a room remembers which seats the computer plays, and each game its level',
   assert.deepEqual(now.seats, [{ id: 'a', name: 'Ana' }, { id: 'a!2', name: 'Computer', bot: true }]);
   assert.equal(now.level, 'strong');
   assert.equal(pastGames(moves)[0].level, 'gentle');
+});
+
+test('plays Echo at four players, with the test rules and without', async () => {
+  let used = 0;
+  for (const variant of [null, 'deal5']) for (let seed = 1; seed <= 4; seed++) {
+    const steps = await game(4, seed * 77, ['gentle', 'steady'], variant, true);
+    assert.deepEqual(describe(steps.slice(0, 1), 0, 'bind', 'steady', [1, 2])[0], variant ? 31 : 21);
+    used += steps.at(-1).s.players.flatMap((x) => x.book.flatMap((sp) => sp.cards)).filter((id) => id.startsWith('echo')).length;
+  }
+  await game(4, 9, ['strong', 'steady'], 'deal5', true);
+  assert.ok(used > 20, 'Echo cards end up in spells: ' + used);
+});
+
+const sit = (id, name, bot) => ({ t: 'sit', id, name, ...(bot ? { bot } : {}) });
+const begin = (seats, seed, more = {}) => ({ t: 'start', v: versionFor(seats, null, more.variant, { echo: more.echo, computers: true }), seed, first: 0, at: seed, level: 'steady', ...more });
+
+test('Echo at four: 79 cards, one counter, five-card Enchantments; only at four, and only in the plain game', () => {
+  const four = [sit('a', 'Ana'), sit('b', 'Ben'), sit('a!x', 'Computer 1', true), sit('a!y', 'Computer 2', true)];
+  const { table } = replay([...four, begin(4, 5, { echo: true, variant: 'deal5' })]);
+  assert.deepEqual([totalCards(table), table.players.map((x) => x.counters).join(), table.players[0].hand.length], [79, '1,1,1,1', 5]);
+  const ids = ['radiance-07', 'void-07', 'flux-07', 'aether-07', 'echo-07'];
+  const rigged = { ...table, phase: 'main', turn: 0, collected: true, players: table.players.map((x, i) => (i ? x : { ...x, hand: ids })) };
+  const made = (s) => apply(s, { t: 'learn', p: 0, cards: ids }, 9).players[0].book[0].kind;
+  assert.deepEqual([made(rigged), made({ ...rigged, echo: undefined })], ['enchantment', null]);
+  assert.equal(replay([...four.slice(0, 3), begin(3, 5, { echo: true })]).table, null);
+  assert.equal(replay([...four, begin(4, 5, { echo: true, game: 'duels' })]).table, null);
+  assert.equal(totalCards(replay([...four, begin(4, 5)]).table), 62);
+});
+
+test('computer players come and go between games, and the last game keeps its names', () => {
+  const room = [sit('a', 'Ana'), sit('a!x', 'Computer 1', true), sit('b', 'Ben'), { t: 'leave', id: 'a!x' }];
+  assert.deepEqual(replay(room).seats.map((x) => x.id), ['a', 'b']);
+  assert.ok(replay(room).reseated);
+  assert.equal(replay([...room, { t: 'leave', id: 'b' }]).seats.length, 2, 'people are never sent away');
+  const one = [sit('a', 'Ana'), sit('a!x', 'Computer 1', true), sit('b', 'Ben'), begin(3, 1)];
+  assert.equal(replay([...one, { t: 'leave', id: 'a!x' }]).seats.some((x) => x.gone), false, 'not during a game');
+  const over = [...one, { t: 'finish', p: 0 }, { t: 'leave', id: 'a!x' }];
+  assert.equal(replay(over).table.phase, 'over');
+  assert.deepEqual(replay(over).seats.map((x) => x.name), ['Ana', 'Computer 1', 'Ben']);
+  const next = [...over, sit('b!z', 'Computer 2', true), begin(3, 2)];
+  assert.deepEqual(replay(next).seats.map((x) => x.name), ['Ana', 'Ben', 'Computer 2']);
+  assert.deepEqual(pastGames(next).map((g) => g.seats.slice(0, 3).map((x) => x.name)), [['Ana', 'Computer 1', 'Ben']]);
+});
+
+test('one Undo goes back past the computer to a person\'s move', () => {
+  const start = [sit('a', 'Ana'), sit('b', 'Ben'), sit('a!x', 'Computer 1', true), begin(3, 4)];
+  const hands = replay(start).table.players.map((x) => x.hand);
+  const moves = [...start, ...[0, 1, 2].map((p) => ({ t: 'bind', p, card: hands[p][0] })), ...[0, 1, 2].flatMap((p) => [{ t: 'draw', p }, { t: 'end', p }])];
+  const last = moves.length - 1; // the computer's End turn; Ben's is two moves earlier
+  assert.deepEqual(replay([...moves, { t: 'undo', p: 0, n: last, to: last - 2 }]).table, replay(moves.slice(0, last - 2)).table);
+  assert.equal(replay([...moves, { t: 'undo', p: 0, n: last }]).steps.length, replay(moves).steps.length - 1);
+  assert.equal(replay([...moves, { t: 'undo', p: 0, n: last - 1, to: last - 2 }]).steps.length, replay(moves).steps.length, 'not the latest move');
+  assert.equal(replay([...moves, { t: 'undo', p: 0, n: last, to: 1 }]).steps.length, replay(moves).steps.length - 1, 'never past the deal');
 });

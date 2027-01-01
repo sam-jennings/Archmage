@@ -146,3 +146,14 @@ Sam, after a solo game: "Separate the reserve from the array so players aren't t
 ## The computer learns after it casts (2027-01-01)
 
 Found in the log of session 14, and fixed at Sam's choice. After casting, the computer was told that the counters on its cast spells were still spent, so with one counter it never used Learning on a turn when it cast: 46 such turns in sessions 10 to 14. It is now told about all its counters, as Recall gives them back. This held at every level, so those five games were against weaker computer players than intended. The simulations were not affected.
+
+## Computer players in games with several people (2027-01-01)
+
+Sam, 2027-01-01: "Can you include the option to add computer players to online games with multiple real players?"
+
+- Anyone seated can add or send away computer players before a deal, on the opening screen or under Play again. They play the plain game only, up to six seats in all.
+- **Any device can move for the computer.** The first person whose page is open does it; each next device waits 2.5 seconds longer, so the game goes on when someone leaves. Two devices can't both move, because only one move can have each number.
+- A computer's hand is never shown. As with people's hands, this relies on nobody reading the saved room.
+- A computer that is sent away keeps its name in the last game's scores (`leave`, then gone at the next deal). People can't be sent away.
+- **Undo** goes back to the last move a person made in one go (`undo` carries `to`), so that no device moves for the computer in between.
+- Games with the computer have their own version number, so an older open page asks to be reloaded.

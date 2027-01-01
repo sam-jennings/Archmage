@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { VARIANTS, handSizeFor, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
+import { ECHO_SEATS, staying, VARIANTS, handSizeFor, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { LEVELS, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
@@ -45,11 +45,15 @@ let setup = store.get('table:setup', { game: null, ending: SCHISM.endings[0] });
 /** The seats this device plays: one, or all of them at a table opened to play alone ('id', 'id~2', 'id~3'). */
 const mySeats = () => game.seats.map((x, i) => (x.id === me || x.id.startsWith(me + '~') ? i : -1)).filter((i) => i >= 0);
 const solo = () => mySeats().length > 1;
-/** Seats the computer plays. The device that opened the table makes their moves: their ids are its own, then '!2', '!3'. */
+/** Seats the computer plays. Any device at the table can make their moves: see drive(). */
 const isBot = (p) => !!game.seats[p]?.bot;
 const bots = () => game.seats.map((_, i) => i).filter(isBot);
 /** One person against the computer. */
 const alone = () => bots().length > 0 && game.seats.length - bots().length === 1;
+/** The same, for the next deal: computer players who were sent away are still in `game.seats` until then. */
+const coming = () => staying(game.seats);
+const comingBots = () => coming().filter((x) => x.bot);
+const aloneNext = () => comingBots().length > 0 && coming().length - comingBots().length === 1;
 let view = 0; // playing alone: whose cards are showing
 const seat = () => { const list = mySeats(); return list.includes(view) ? view : list[0] ?? -1; };
 /** Playing alone: the seat the table is waiting for, if it's one of ours. */
@@ -63,7 +67,7 @@ const others = (s, p) => s.players.map((_, i) => (p + i) % s.players.length).sli
 /** "Ana", "Ana & Ben", or "Ana, Ben & Cy". */
 const joined = (list) => (list.length > 2 ? list.slice(0, -1).join(', ') + S.and + list.at(-1) : list.join(S.and));
 const names = (list) => joined(list.map(who));
-const enchMax = () => enchMaxFor(game.table.players.length);
+const enchMax = () => enchMaxFor(game.table.players.length, game.table.echo);
 const isYou = (p) => p === seat() && !solo(); // alone, everyone goes by name
 const who = (p) => (isYou(p) ? S.you : (game.seats[p] || { name: '?' }).name);
 
@@ -91,10 +95,12 @@ async function undo() {
   const last = undoable();
   if (!last) return;
   if (bots().length) {
-    if (!(await confirmBox(S.do.undo, [last === game.steps.at(-1) ? (isYou(last.p) ? S.undoMine : fill(S.undoAsk, { name: who(last.p) })) : S.computer.undo], S.ask.yes))) return;
+    if (!(await confirmBox(S.do.undo, [last === game.steps.at(-1) ? (isYou(last.p) ? S.undoMine : fill(S.undoAsk, { name: who(last.p) })) : isYou(last.p) ? S.computer.undo : fill(S.computer.undoTheirs, { name: who(last.p) })], S.ask.yes))) return;
     holding = true; // the computer waits, or it would move again at once
     try {
-      while (game.undo && game.undo.n >= last.n) { const { n } = game.undo; if (!(await send({ t: 'undo', n, p: seat() }, () => game.undo && game.undo.n === n))) break; }
+      // In one go, or another device would move for the computer in between. Again only if one of its moves was already on its way.
+      const there = () => game.steps.some((x) => x.n === last.n);
+      for (let tries = 0; tries < 4 && there(); tries++) { const { n } = game.undo; await send({ t: 'undo', n, ...(n > last.n ? { to: last.n } : {}), p: seat() }, () => game.undo && game.undo.n === n); if (error) break; }
     } finally { holding = false; sel = none(); paint(); drive(); }
     return;
   }
@@ -108,6 +114,15 @@ let holding = false; // while moves are being taken back
 let driving = false;
 let think = null; // asks computer-worker.js
 const PACE = 900; // long enough to see each move
+const STEP_IN = 2500; // how much longer each next device waits before it moves for the computer
+/**
+ * How many devices should move for the computer before this one. The first person at the table whose page
+ * is open goes first. Nothing breaks if two devices try: only one move can have each number (see net.js).
+ */
+function turnToDrive() {
+  const state = (id) => (id === me ? (document.visibilityState === 'visible' ? 0 : 1) : room.quiet(id) ? 2 : room.hidden(id) ? 1 : 0);
+  return live.seats.filter((x) => !x.bot).map((x) => x.id).sort((a, b) => state(a) - state(b)).indexOf(me);
+}
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 function startThinking() {
   const worker = new Worker(new URL('./computer-worker.js', import.meta.url), { type: 'module' });
@@ -118,11 +133,11 @@ function startThinking() {
   worker.onerror = fail;
   return createComputer((numbers) => new Promise((yes, no) => { asked.set(n, { yes, no }); worker.postMessage({ id: n++, numbers }); }));
 }
-/** The computer seat this device should move for now, or -1. */
+/** The computer seat the table is waiting for, or -1. */
 function botToMove() {
   const s = live.table;
-  if (!s || s.phase === 'over') return -1;
-  const ours = (p) => live.seats[p]?.bot && live.seats[p].id.startsWith(me + '!');
+  if (!s || s.phase === 'over' || !live.seats.some((x) => x.id === me) || !canReplay(live.version)) return -1;
+  const ours = (p) => !!live.seats[p]?.bot;
   return s.phase === 'binding' ? s.players.findIndex((x, p) => !x.bound && ours(p)) : ours(actor(s)) ? actor(s) : -1;
 }
 /** Make the computer's moves, one at a time, until it's someone else's turn. */
@@ -135,6 +150,8 @@ async function drive() {
       const { steps, level } = live;
       const top = steps.at(-1);
       const same = () => !holding && room === at && live.steps.at(-1)?.n === top.n && live.table.seed === top.s.seed;
+      const ahead = turnToDrive();
+      if (ahead > 0) { await pause(ahead * STEP_IN); if (!same()) continue; }
       const wait = pause(top.s.phase === 'binding' ? 0 : PACE);
       think ||= startThinking();
       const move = await think(steps, p, level || 'steady');
@@ -213,7 +230,7 @@ function effectOf(sp, school, words = S.effectShort) {
   return fill(fx.draw && fx.take ? words.both : fx.draw ? words.draw : words.trade, { n: fx.draw, d: fx.discard });
 }
 function showSpells() {
-  const group = groupFor(game.table.players.length).id;
+  const group = groupFor(game.table.players.length, game.table.echo).id;
   const box = dialog(S.spellsTitle, [
     RULES.spellOrder.map((k) => {
       const spell = RULES.spells[k];
@@ -255,6 +272,7 @@ function showMore() {
     solo() ? null : [h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons())],
     s.expansion === 'schism' ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
     s.variant ? h('details', { class: 'ct-help' }, h('summary', null, S.variant.title), h('ul', null, variantLines(s.players.length).map((x) => h('li', null, x)))) : null,
+    s.echo ? h('details', { class: 'ct-help' }, h('summary', null, S.echo.title), h('ul', null, S.echo.rules.map((x) => h('li', null, x)))) : null,
     s.phase !== 'over' ? [
       h('h3', null, S.more.counters), h('p', { class: 'ax-note' }, S.more.countersNote),
       h('div', { class: 'ct-stepper' }, btn('−', () => cap(-1), '', { 'aria-label': S.more.less }), h('b', null, s.players[p].counters), btn('+', () => cap(1), '', { 'aria-label': S.more.plus })),
@@ -788,7 +806,7 @@ function soloTabs(s, p) {
 }
 function waiting() {
   if (!loaded || seating) return panel(h('p', { role: 'status' }, error || S.connecting));
-  const { seats } = game;
+  const seats = coming();
   if (!seats.length) return panel(h('p', null, S.noTable), h('a', { class: 'ax-btn ax-btn-primary', href: '#' }, S.create));
   const free = canSit(seats, game.table);
   const sitForm = () => nameForm((name) => send({ t: 'sit', id: me, name }, () => canSit(game.seats, game.table)), S.sit);
@@ -800,45 +818,65 @@ function waiting() {
   if (seat() < 0) {
     return panel(h('h1', null, S.who), h('p', null, seats.length < MAX_SEATS ? S.whoPlaying : S.whoNote), claim());
   }
-  if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote));
+  if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote), error ? h('p', { class: 'ct-error' }, error) : null, computerPicker());
   if (game.table && game.table.phase !== 'over') return panel(h('h1', null, S.nextDeal), h('p', null, S.nextDealNote));
-  return panel(h('h1', null, joined(seats.map((x) => x.name))), solo() ? h('p', null, S.solo.how) : alone() ? h('p', null, S.computer.how) : seats.length < MAX_SEATS ? [h('p', null, fill(S.more_, { n: seats.length, max: MAX_SEATS })), h('div', { class: 'ct-buttons' }, shareButtons())] : null, error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
+  return panel(h('h1', null, joined(seats.map((x) => x.name))), solo() ? h('p', null, S.solo.how) : aloneNext() ? [h('p', null, S.computer.how), seats.length < MAX_SEATS ? [h('p', { class: 'ax-note' }, S.computer.invite), h('div', { class: 'ct-buttons' }, shareButtons())] : null] : seats.length < MAX_SEATS ? [h('p', null, fill(S.more_, { n: seats.length, max: MAX_SEATS })), h('div', { class: 'ct-buttons' }, shareButtons())] : null, error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
 }
 /** The Schism is for two, so with more seats that choice falls back to the plain game. */
-const gameFor = (seats) => (bots().length || setup.game === 'schism' && seats !== 2 ? null : setup.game);
+const gameFor = (seats) => (comingBots().length || setup.game === 'schism' && seats !== 2 ? null : setup.game);
 /** Against the computer: your place in the order of play, or null for a random one. */
-const placeNow = (seats) => (alone() && setup.place >= 1 && setup.place <= seats ? setup.place : null);
-const firstSeat = (seats, seed) => { const place = placeNow(seats); return place ? (mySeats()[0] - (place - 1) + seats) % seats : seed % seats; };
+const placeNow = (seats) => (aloneNext() && setup.place >= 1 && setup.place <= seats ? setup.place : null);
+const firstSeat = (seats, seed) => { const place = placeNow(seats); return place ? (coming().findIndex((x) => x.id === me) - (place - 1) + seats) % seats : seed % seats; };
 /** The rules on trial, for the plain game only; null for today's rules. */
 const variantNow = (seats) => (!gameFor(seats) && Object.hasOwn(VARIANTS, setup.variant || '') ? setup.variant : null);
+/** Echo at four players, also for the plain game only. */
+const echoNow = (seats) => seats === ECHO_SEATS && !gameFor(seats) && !!setup.echo;
 const variantLines = (seats) => [fill(seats < VARIANTS.deal5.from ? S.variant.dealTwo : S.variant.deal, { n: handSizeFor(seats, 'deal5'), keep: handSizeFor(seats, 'deal5') - 1 }), ...S.variant.rules];
 const levelNow = () => (LEVELS.includes(setup.level) ? setup.level : 'steady');
 const placeSay = (seats) => (placeNow(seats) ? fill(S.computer.placeNote, { place: S.computer.places[placeNow(seats) - 1] }) : S.computer.placeRandom);
+/** Computer players who fill empty seats: one more, or one fewer. `redraw` is for a dialog, which paint() doesn't touch. */
+function computerPicker(redraw = () => {}) {
+  if (solo()) return null;
+  const list = comingBots();
+  const change = async (move, still) => { await send(move, still); redraw(); };
+  const names = game.seats.map((x) => x.name);
+  const name = () => { for (let n = 1; ; n++) if (!names.includes(fill(S.computer.nameOf, { n }))) return fill(S.computer.nameOf, { n }); };
+  const has = list.length;
+  const same = () => comingBots().length === has;
+  return h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, S.computer.add),
+    h('div', { class: 'ct-stepper' },
+      btn('−', () => change({ t: 'leave', id: list.at(-1).id }, same), '', { 'aria-label': S.computer.removeOne, 'data-fk': 'bot-less', disabled: busy || !has }),
+      h('b', { 'aria-label': fill(S.computer.count, { n: has }) }, has),
+      btn('+', () => change({ t: 'sit', id: me + '!' + newId(), name: name(), bot: true }, () => same() && canSit(game.seats, game.table)), '', { 'aria-label': S.computer.addOne, 'data-fk': 'bot-more', disabled: busy || !canSit(game.seats, game.table) })),
+    h('p', { class: 'ax-note' }, S.computer.addNote));
+}
 function setupForm(done = () => {}) {
   const box = h('div', { class: 'ct-stack' });
   const draw = () => {
-    const seats = game.seats.length;
+    const seats = coming().length;
     const chosen = gameFor(seats);
     const note = h('p', { class: 'ax-note', role: 'status' }, placeSay(seats));
-    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: variantNow(seats) };
+    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: variantNow(seats), echo: echoNow(seats) };
     const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([v, name, note]) => h('label', { class: 'ct-option' },
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), bots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly),
-      alone() ? [h('p', { class: 'ax-label' }, S.computer.place), h('div', { class: 'ct-place' }, segmented({ label: S.computer.place, options: [{ value: 0, label: S.computer.random }, ...S.computer.places.slice(0, seats).map((label, i) => ({ value: i + 1, label }))], value: placeNow(seats) || 0, onChange: (v) => { setup = { ...setup, place: Number(v) }; store.set('table:setup', setup); note.textContent = placeSay(seats); } }))] : null] : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
+    put(clear(box), computerPicker(draw), comingBots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly),
+      aloneNext() ? [h('p', { class: 'ax-label' }, S.computer.place), h('div', { class: 'ct-place' }, segmented({ label: S.computer.place, options: [{ value: 0, label: S.computer.random }, ...S.computer.places.slice(0, seats).map((label, i) => ({ value: i + 1, label }))], value: placeNow(seats) || 0, onChange: (v) => { setup = { ...setup, place: Number(v) }; store.set('table:setup', setup); note.textContent = placeSay(seats); } }))] : null] : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
       chosen ? null : [pick(S.variant.which, 'variant', [[null, S.variant.today, S.variant.todayNote], ['deal5', S.variant.test, S.variant.testNote]]), variantNow(seats) ? h('ul', { class: 'ct-variant-rules' }, variantLines(seats).map((x) => h('li', null, x))) : null],
-      alone() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !bots().length ? ' ' + S.schismTwo : '')),
-      btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary'));
+      seats === ECHO_SEATS && !chosen ? [pick(S.echo.which, 'echo', [[false, S.echo.plain, S.echo.plainNote], [true, S.echo.add, S.echo.addNote]]), echoNow(seats) ? h('ul', { class: 'ct-variant-rules' }, S.echo.rules.map((x) => h('li', null, x))) : null] : null,
+      aloneNext() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !comingBots().length ? ' ' + S.schismTwo : '')),
+      seats > 1 ? btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary') : null);
   };
   draw();
   return box;
 }
 function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
-const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : s.variant ? S.variant.name : S.setup.plain);
+const gameName = (s) => (s.echo ? fill(S.echo.name, { game: plainName(s) }) : plainName(s));
+const plainName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : s.variant ? S.variant.name : S.setup.plain);
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
-const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen, variantNow(seats)), ...(variantNow(seats) ? { variant: variantNow(seats) } : {}), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(bots().length ? { level: levelNow() } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen, variantNow(seats), { echo: echoNow(seats), computers: comingBots().length > 0 || game.reseated }), ...(variantNow(seats) ? { variant: variantNow(seats) } : {}), ...(echoNow(seats) ? { echo: true } : {}), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(comingBots().length ? { level: levelNow() } : {}) }, () => coming().length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
 const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
@@ -963,6 +1001,7 @@ function resultText(s) {
     fill(S.over.code, { code, n: game.deals.length }),
     gameName(s), solo() ? S.solo.log : bots().length ? fill(S.computer.log, { names: joined(bots().filter((p) => p < names.length).map((p) => names[p])), level: S.computer.levels[game.level || 'steady'][0] }) : null,
     s.variant ? S.variant.title + ': ' + variantLines(s.players.length).join(' ') : null,
+    s.echo ? S.echo.title + ': ' + S.echo.rules.join(' ') : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds, H.droughtAt ? S.detail.droughtAt + ': ' + fill(O.minutes, { n: H.droughtAt }) : null, S.detail.leads + ': ' + H.leads,
@@ -1061,6 +1100,7 @@ function table(s) {
         !live && s.expansion === 'schism' ? h('span', null, S.setup.short[s.ending]) : null,
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : finalRound(s) ? ' · ' + S.variant.last : '')) : null,
         live && s.variant ? h('span', { class: 'ct-variant' }, S.variant.tag) : null,
+        live && s.echo ? h('span', { class: 'ct-variant' }, S.echo.tag) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log)),
       h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !undoable() || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
@@ -1122,6 +1162,7 @@ async function enter() {
       moves = all; past = null;
       const count = moves.length;
       live = game = replay(moves); loaded = true;
+      if (error === S.computer.stuck) error = null; // drive() tries again, or another device has moved for it
       if (solo() && game.table && count !== seen && (!seen || !['note', 'unnote'].includes(moves.at(-1).t))) {
         const p = nextSeat(game.table);
         if (p !== seat()) { view = p; sel = none(); scrollTo(0, 0); }

@@ -62,6 +62,13 @@ const ui = {
 };
 const net = { api: null, code: null, me: table && table.me ? table.me : seat.get(KEY.me, null), room: null };
 
+/** Do these Spellbooks come from a deck with Echo in it? The card table can try Echo with four players. */
+const needsEcho = (books) => {
+  const spells = Object.values(books || {}).flatMap((list) => list || []);
+  const cards = spells.flatMap((sp) => sp.cards || []);
+  return cards.some((c) => c.e === 'echo') || cards.filter((c) => c.e === 'wild').length > 2 || spells.some((sp) => sp.type === 'enchantment' && sp.size > 4);
+};
+
 // ── Derived context for the views ───────────────────────────────────────────────────
 function context() {
   const ruleset = session.rulesetId ? loadRuleset(session.rulesetId, session.options) : null;
@@ -74,7 +81,7 @@ function context() {
     config: ruleset && ruleset.config,
     counts: ruleset ? playableCounts(ruleset) : [],
     states: ruleset ? tableStates(session, ruleset) : {},
-    deck: deckProfile(group.id),
+    deck: deckProfile(n === 4 && needsEcho(session.books) ? RULES.players.groups.at(-1).id : group.id),
     me: session.mode === 'net' ? net.me : null,
     isHost: session.mode !== 'net' || (session.net && session.net.host === net.me),
     domainName,

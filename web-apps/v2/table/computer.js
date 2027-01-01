@@ -40,8 +40,8 @@ export function describe(steps, p, phase, level, seed) {
   const odd = s.players.flatMap((q) => q.book.filter((sp) => !sp.kind).flatMap((sp) => sp.cards)); // laid down, but not a spell: worth nothing
   const book = (q) => q.book.filter((sp) => sp.kind);
   const spell = (sp) => [KINDS.indexOf(sp.kind), sp.kind === 'conjuration' ? ENERGIES.indexOf(card(sp.cards.find((id) => !isWild(id))).e) : sp.kind === 'enchantment' ? card(sp.cards.find((id) => !isWild(id))).v - 1 : sp.lo - 1, ...list(sp.cards)];
-  return [ // ten more on the level: this game has the end check of the test rules
-    LEVELS.indexOf(level) + (s.variant ? 10 : 0), ...seed, n, PHASE[phase], (p - s.first + n) % n, s.round - 1, dry ? 1 : 0,
+  return [ // ten more on the level: this game has the end check of the test rules; twenty more: Echo at four players
+    LEVELS.indexOf(level) + (s.variant ? 10 : 0) + (s.echo ? 20 : 0), ...seed, n, PHASE[phase], (p - s.first + n) % n, s.round - 1, dry ? 1 : 0,
     phase === 'learn' ? learning(s, p) : countersLeft(s, p), countersLeft(s, p), book(me).reduce((mask, sp, i) => mask | (s.casts.includes(sp.id) ? 1 << i : 0), 0), s.trade?.discard || 0, s.trade?.take || 0,
     s.source.length, dry ? s.released.length : 0, ...list(s.array.filter(Boolean)), ...list([...s.reserve, ...odd]),
     ...s.players.flatMap((_, i) => {

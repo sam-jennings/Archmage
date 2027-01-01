@@ -13,9 +13,15 @@ import { RULES, deckSize, enchantmentMax, points, castTier } from '../data/curre
  * moves would give a different table. Three seats, four or more (`many`) and the later expansions have their own numbers, so that
  * a page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id, echo: '8/' + RULES.id, computers: '9/' + RULES.id };
+/** Deals that can have more than three players; the others stop at three, even if more have sat down. */
+const MANY = [VERSIONS.many, VERSIONS.deal5, VERSIONS.echo, VERSIONS.computers];
 export const TABLE_VERSION = VERSIONS[2];
-export const versionFor = (seats, game = null, variant = null) => (variant ? VERSIONS[variant] : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
+/**
+ * `echo`: Echo at four players. `computers`: the computer plays a seat, or a seat was given up since the
+ * table opened; a page from before that was possible would count the seats, or take moves back, differently.
+ */
+export const versionFor = (seats, game = null, variant = null, { echo = false, computers = false } = {}) => (computers ? VERSIONS.computers : echo ? VERSIONS.echo : variant ? VERSIONS[variant] : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
 export const MAX_SEATS = RULES.players.max;
 
@@ -49,10 +55,13 @@ export const RITE_LIMIT = 2;
 export const FORMS = { flare: 'radiance', dampen: 'void', displace: 'flux', imprint: 'aether' };
 
 /** The rulebook's group for this many players: five and six add Echo, two more wilds and a second starting counter. */
-export const groupFor = (seats) => RULES.players.groups.find((g) => seats >= g.min && seats <= g.max);
-export const deckFor = (seats) => RULES.decks[groupFor(seats).deck];
+const rulebookGroup = (seats) => RULES.players.groups.find((g) => seats >= g.min && seats <= g.max);
+/** On trial: Echo at four players (`echo` in the `start` move). The deck of five and six, with four players' one starting counter. */
+export const ECHO_SEATS = 4;
+export const groupFor = (seats, echo = false) => (echo && seats === ECHO_SEATS ? { ...rulebookGroup(5), startingCounters: rulebookGroup(ECHO_SEATS).startingCounters } : rulebookGroup(seats));
+export const deckFor = (seats, echo = false) => RULES.decks[groupFor(seats, echo).deck];
 /** The most cards an Enchantment can hold. */
-export const enchMaxFor = (seats) => enchantmentMax(groupFor(seats).deck);
+export const enchMaxFor = (seats, echo = false) => enchantmentMax(groupFor(seats, echo).deck);
 /** Every energy there is, in the order they are laid out; and the lowest and highest numbers, the same in both decks. */
 export const ENERGIES = RULES.decks.echo.energies;
 const { minValue: LOWEST, maxValue: HIGHEST } = deckFor(2);
@@ -80,9 +89,9 @@ export function card(id) {
 /** The card as printed. */
 export const printed = (id) => (id.includes('~') ? id.split('-')[0] + '-' + id.split('~')[1] : id);
 const isWild = (id) => id.startsWith('wild');
-export const fullDeck = (seats = 2) => [
-  ...deckFor(seats).energies.flatMap((e) => Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => e + '-' + String(LOWEST + i).padStart(2, '0'))),
-  ...Array.from({ length: deckFor(seats).wilds }, (_, i) => 'wild-' + (i + 1)),
+export const fullDeck = (seats = 2, echo = false) => [
+  ...deckFor(seats, echo).energies.flatMap((e) => Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => e + '-' + String(LOWEST + i).padStart(2, '0'))),
+  ...Array.from({ length: deckFor(seats, echo).wilds }, (_, i) => 'wild-' + (i + 1)),
 ];
 
 function shuffle(list, seed) {
@@ -184,10 +193,10 @@ export function lean(s, p) {
 export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.players[p].ritePts;
 
 // ── The table ───────────────────────────────────────────────────────────────────────
-export function deal({ seed, first, at, game = null, ending = null, variant = null }, seats = 2) {
-  let deck = shuffle(fullDeck(seats), seed);
+export function deal({ seed, first, at, game = null, ending = null, variant = null, echo = false }, seats = 2) {
+  let deck = shuffle(fullDeck(seats, echo), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, handSizeFor(seats, variant)), book: [], counters: groupFor(seats).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, handSizeFor(seats, variant)), book: [], counters: groupFor(seats, echo).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
   const array = deck.splice(0, S.arraySize);
   if (variant && array.some(isWild)) { // replace each from the Source, then shuffle the wilds in
     const out = array.filter(isWild);
@@ -198,7 +207,7 @@ export function deal({ seed, first, at, game = null, ending = null, variant = nu
     seed, first, startedAt: at, endedAt: null,
     phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
     players, array, source: deck, reserve: [], released: null,
-    ...(variant ? { variant } : {}),
+    ...(variant ? { variant } : {}), ...(echo ? { echo } : {}),
     expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
     market: game === 'schools' ? shuffle(SCHOOLS, seed + 101).slice(0, seats + 2) : null,
     rites: game === 'rites' ? {} : null, banished: [], riteDone: false, dryTurn: false,
@@ -233,7 +242,7 @@ function change(player, before, after) {
 /** The Spellbook after a learning move, and what the move costs; null if it cannot be done. */
 function rebuilt(s, m, n) {
   const me = s.players[m.p];
-  const most = enchMaxFor(s.players.length);
+  const most = enchMaxFor(s.players.length, s.echo);
   if (m.t === 'learn') {
     if (!holdsAll(me.hand, m.cards)) return null;
     return { cost: 1, hand: without(me.hand, m.cards), book: [...me.book, makeSpell('s' + n, m.cards, most, m.pick)] };
@@ -889,8 +898,10 @@ export function apply(before, m, n) {
   return s;
 }
 
+/** Who the next deal is for. A computer player sent away keeps its place in the list until then, for the scores of the last game. */
+export const staying = (seats) => seats.filter((x) => !x.gone);
 /** Someone new can sit down between games, while there's a free seat. */
-export const canSit = (seats, table) => seats.length < MAX_SEATS && (!table || table.phase === 'over');
+export const canSit = (seats, table) => staying(seats).length < MAX_SEATS && (!table || table.phase === 'over');
 export const NOTE_MAX = 500;
 /** The questions after a game: the answers to tap, or null for a line of text. */
 export const QUESTIONS = { fun: ['1', '2', '3', '4', '5'], choices: ['1', '2', '3', '4', '5'], length: ['short', 'right', 'long'], expansion: ['better', 'same', 'worse'], best: null, confusing: null };
@@ -938,12 +949,21 @@ export function replay(moves) {
   let version = TABLE_VERSION;
   let level = null; // how well this game's computer players play
   const deals = [];
+  let reseated = false; // a computer player has left: see versionFor
   moves.forEach((m, n) => {
     if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name, ...(m.bot ? { bot: true } : {}) }); return; }
+    if (m.t === 'leave') { // only a seat the computer plays can be given up, and only between games
+      const seat = seats.find((x) => x.id === m.id && x.bot && !x.gone);
+      if (!seat || (stack.length && stack.at(-1).s.phase !== 'over')) return;
+      reseated = true;
+      if (stack.length) seat.gone = true; else seats.splice(seats.indexOf(seat), 1);
+      return;
+    }
     if (m.t === 'start') {
-      // Only a `many` deal has more than three, even if more have sat down by now.
-      const players = m.v === VERSIONS[2] ? 2 : Math.min(seats.length, m.v === VERSIONS.many || m.v === VERSIONS.deal5 ? MAX_SEATS : 3);
-      if (seats.length < 2 || (m.game === 'schism' && players !== 2) || (m.variant && !Object.hasOwn(VARIANTS, m.variant))) return;
+      const next = staying(seats);
+      const players = m.v === VERSIONS[2] ? 2 : Math.min(next.length, MANY.includes(m.v) ? MAX_SEATS : 3);
+      if (next.length < 2 || (m.echo && (players !== ECHO_SEATS || m.game)) || (m.game === 'schism' && players !== 2) || (m.variant && !Object.hasOwn(VARIANTS, m.variant))) return;
+      seats.splice(0, seats.length, ...next);
       version = m.v; level = m.level || null; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }]; deals.push({ n, v: m.v });
       return;
     }
@@ -954,12 +974,18 @@ export function replay(moves) {
     if (m.t === 'unnote') { notes = notes.filter((x) => x.n !== m.n || x.p !== m.p); return; }
     if (m.t === 'answer') { if (seats[m.p] && top.s.phase === 'over') { const { [m.p]: old, ...rest } = answers; const a = cleanAnswers(m.a); answers = Object.keys(a).length ? { ...rest, [m.p]: a } : rest; } return; }
     if (m.t === 'trials') { if (top.s.phase === 'over' && m.g === top.s.startedAt && m.p in top.s.players) trials = withTrials(trials, m, top.s.players.length); return; }
-    if (m.t === 'undo') { if (stack.length > 1 && top.n === m.n) { stack.pop(); trials = []; } return; } // other Spellbooks from here on
+    if (m.t === 'undo') {
+      if (stack.length < 2 || top.n !== m.n) return;
+      const back = Number.isInteger(m.to) && m.to > stack[0].n && m.to < m.n ? m.to : m.n; // with the computer playing, back to a person's move in one go
+      while (stack.length > 1 && stack.at(-1).n >= back) stack.pop();
+      trials = []; // other Spellbooks from here on
+      return;
+    }
     const s = apply(top.s, m, n);
     if (s !== top.s) stack.push({ n, s, p: m.p, t: m.t, at: m.at });
   });
   const top = stack.at(-1) || null;
-  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, level, deals };
+  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, level, deals, reseated };
 }
 /**
  * The finished games before the one on the table, oldest first, each as replay() gives it. What was

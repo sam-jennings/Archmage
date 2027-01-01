@@ -22,12 +22,14 @@ export const S = {
   },
   // Seats the computer plays
   computer: {
-    title: 'Or play against the computer', say: 'The plain game, against one to five computer players. They see only what a player in their seat would see. How many?', go: '{n}', goLabel: ['Play against {n} computer', 'Play against {n} computers'], human: 'Player 1', name: 'Computer', nameOf: 'Computer {n}',
+    title: 'Or play against the computer', say: 'The plain game, against one to five computer players. They see only what a player in their seat would see. To play with other people too, open a new table and add computer players there. How many?', go: '{n}', goLabel: ['Play against {n} computer', 'Play against {n} computers'], human: 'Player 1', name: 'Computer', nameOf: 'Computer {n}',
     how: 'The computer plays its own turns, and you play yours. You can read what it did at the top, or open More to see every move.', plainOnly: 'The computer knows only the plain game.',
     place: 'When do you play?', random: 'Random', places: ['1st', '2nd', '3rd', '4th', '5th', '6th'], placeNote: 'You play {place} in every round.', placeRandom: 'Your place is chosen at random.',
     level: 'How well should it play?', levels: { gentle: ['Gentle', 'Makes mistakes and doesn’t plan far.'], steady: ['Steady', 'Plays soundly and rarely takes a spell apart.'], strong: ['Strong', 'Plans ahead, and watches what you’re doing.'] },
     log: '{names}: played by the computer, {level} level', stuck: 'The computer couldn’t make its move. Check your connection and try again.',
-    undo: 'Take back your last move, and everything the computer has done since?', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
+    undo: 'Take back your last move, and everything the computer has done since?', undoTheirs: 'Take back {name}’s last move, and everything the computer has done since?',
+    add: 'Computer players', addNote: 'They fill empty seats, and play only the plain game. Any of your devices can make their moves, so the game goes on if someone drops out.', addOne: 'Add a computer player', removeOne: 'Remove a computer player', count: ['{n} computer player', '{n} computer players'],
+    invite: 'Someone else can join too. Send the link and wait for them before you deal.', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
   },
   // Rules on trial in the plain game
   variant: {
@@ -35,6 +37,12 @@ export const S = {
     title: 'Test rules', tag: 'Test rules', name: 'Plain game, test rules', last: 'Last round',
     deal: 'You’re each dealt {n} cards instead of 7. You still put 1 in the Arcane Reserve, so you start with {keep}.', dealTwo: 'With two players you’re still dealt {n} cards.',
     rules: ['The Array never starts with a wild.', 'Before each Drought round, if there isn’t a card left for everyone, the game ends.'],
+  },
+  // On trial: Echo at four players
+  echo: {
+    which: 'Which deck?', plain: 'Four energies', plainNote: 'The usual deck for four players, 62 cards.', add: 'With Echo', addNote: 'On trial at four players: a fifth energy and 2 more wilds, 79 cards.',
+    title: 'Echo at four players', tag: 'Echo', name: '{game}, with Echo',
+    rules: ['The deck also has the 15 Echo cards and 2 more wilds, 79 cards in all.', 'You still start with one counter.', 'An Enchantment can have up to 5 cards.'],
   },
   you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
