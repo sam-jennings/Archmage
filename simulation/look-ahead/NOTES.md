@@ -6,7 +6,7 @@ Nothing here is a rule change. Sam decides on all rules.
 
 ## Games reviewed
 
-All four players, on the online card table, Sam against three Strong computer players.
+On the online card table, Sam against Strong computer players. Four players unless the session says otherwise.
 
 | Session | Sam's seat | Result | What decided it |
 |---|---|---|---|
@@ -15,10 +15,12 @@ All four players, on the online card table, Sam against three Strong computer pl
 | 12 | 4th | Last, 10 v 20, 17, 12 | Every choice within 0.5 points. A Strong player with the same deal averages 16 and wins about 7% |
 | 13 | 1st | Won, 21 v 18, 11, 8 | 14 of 16 choices fine. Won by drawing Void 15 on the last turn, after passing it up in round 5 |
 | 14 (test rules) | 4th | Third, 10 v 19, 16, 8 | Learned nothing in round 5 with one Source card left (3.3 points), and drew from the Source instead of Void cards in rounds 1 to 4 |
+| 15 (six players) | 6th | Joint last, 8 v 30, 23, 22, 18, 8 | The seat and the deal. No costly choice, two turns before the Drought. A Strong player with the same deal averages 10 and won none of 300 |
+| 16 (test rules) | 4th | Won, 22 v 21, 14, 11 | +16 on the last turn with Radiance 10, Wild, 12, 13, 14. Keeping the Wild out of the Conjuration and an idle round 5 had cost up to 4.5 points each |
 
 - **The computers were weaker than intended in sessions 10 to 14.** A fault kept them from learning on most casting turns. It was fixed on 2027-01-01 (31d3563), so don't compare those scores directly with later games.
 - By seat, today's rules, four players: the first seat comes last 15% of the time in simulations, the last seat 39%.
-- "Card taken" has been costly in three separate games (10, 13, 14), so it counts as a habit. "Card bound" was on this list too, but the better replay finds session 14's too close to call, which leaves two games.
+- "Card taken" has been costly in four separate games (10, 13, 14, 16), so it counts as a habit. "Card bound" was on this list too, but the better replay finds session 14's too close to call, which leaves two games.
 - Breaking a 3-card Enchantment to extend a Perfect Transmutation in one turn needs 3 counters: Unlearn 1, lose 1, Empower 1.
 
 ## What the simulations say

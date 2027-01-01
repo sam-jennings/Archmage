@@ -19,7 +19,14 @@ One row for each choice that cost at least 1 point or 3 percentage points of win
 | 14 (test rules) | 4p, 4th seat, 10 (third) | 3 | card taken | drew from the Source instead of Void 11 | 2.3 points, 8% win |
 | 14 (test rules) | 4p, 4th seat, 10 (third) | 2 | card taken | drew from the Source instead of Void 11 | 1.8 points, 6% win |
 | 14 (test rules) | 4p, 4th seat, 10 (third) | 4 | card taken | drew from the Source instead of Aether 12 | 1.2 points, 2% win |
+| 15 | 6p, 6th, 8 (joint last) | | none | no costly choice in 9 | |
+| 16 (test rules) | 4p, 4th, 22 (won) | 5 | counter left unused | nothing learned with two counters left; Radiance 8 and 10 could come back to leave a Perfect Transmutation (Radiance 12, 13, 14) | 4.5 points, 24% win |
+| 16 (test rules) | 4p, 4th, 22 (won) | 4 | Wild kept out of the Conjuration | 3-card Enchantment with the Wild instead of adding Radiance 4 and the Wild to the Radiance Conjuration | 4.2 points, 20% win |
+| 16 (test rules) | 4p, 4th, 22 (won) | 3 | Wild kept out of the Conjuration | Radiance 10 and 13 added without the Wild | 2.6 points, 4% win |
+| 16 (test rules) | 4p, 4th, 22 (won) | 4 | card taken | Radiance 4 instead of Flux 3 | 2.2 points, 4% win |
 
 **Re-checked on 2027-01-01** with the second version of the replay, where a Strong player finishes the game instead of a quick one. Every cost above is from that check. Two choices were taken out: the bound card in session 14 (Radiance 10 or Aether 6, too close to call) and the second Conjuration in session 13 (not costly). One was added: keeping the opening Enchantment in round 2 of session 10.
 
 After session 14 (5 games): "card taken" has been costly in 3 separate games (10, 13, 14), so it counts as a habit. In session 14 it was the same thing each time, drawing from the Source with a useful card in the Array. "Card bound" has been costly in 2 games (10, 13) and no longer counts. "Spell rebuilt or not" is at 2 games (10, 14). In all of these games the computers skipped Learning after casting (a table fault).
+
+After session 16 (7 games): "card taken" has been costly in 4 separate games (10, 13, 14, 16). "Counter left unused" is at 2 games (14, 16), both in round 5 under the test rules. "Wild kept out of the Conjuration" is new, in 1 game.
