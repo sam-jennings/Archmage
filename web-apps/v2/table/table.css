@@ -70,8 +70,13 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-how ul, .ct-help ul { margin: 0; padding-left: 1.1em; }
 .ct-guide { display: grid; gap: 6px; padding-bottom: var(--ax-sp-3); border-bottom: 1px solid var(--ax-line); }
 
-/* Shared row */
-.ct-shared { --gap: 6px; --w: calc((100cqw - 6 * var(--gap) - 10px) / 7); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--gap); padding: 10px 5px; margin: 0; border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); }
+/* Shared row: the frame holds what you can collect from, and the Reserve stands outside it */
+.ct-supply { --aside: 50px; --off: 8px; display: grid; grid-template-columns: minmax(0, 1fr) var(--aside); column-gap: var(--off); align-items: center; }
+.ct-aside { --w: 32px; display: grid; justify-items: center; }
+.ct-aside .ct-pile { width: auto; }
+.ct-aside .ct-card { opacity: 0.6; }
+.ct-aside .ct-stack[data-deep] .ct-card { box-shadow: 0 0 0 1px var(--ax-card-line); }
+.ct-shared { --gap: 6px; --w: calc((100cqw - var(--aside, 0px) - var(--off, 0px) - 5 * var(--gap) - 12px) / 6); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--gap); padding: 10px 5px; margin: 0; border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); }
 .ct-pile, .ct-array { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; }
 .ct-pile { width: var(--w); }
 .ct-array-cards { display: flex; gap: var(--gap); }
@@ -80,7 +85,7 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-stack:has(> .ct-card) { display: block; }
 .ct-stack[data-deep] .ct-card { box-shadow: 0 0 0 1px var(--ax-card-line), 2px 2px 0 var(--ax-card-bg), 2px 2px 0 1px var(--ax-card-line); }
 .ct-pile[aria-pressed='true'] .ct-card { box-shadow: 0 0 0 2px var(--ax-card-bg), 0 0 0 4px var(--ax-gold-bright); transform: translateY(-3px); }
-.ct-shared-dry { grid-template-columns: 1fr; justify-items: center; }
+.ct-shared-dry { --w: 48px; grid-template-columns: 1fr; justify-items: center; }
 .ct-shared-dry .ct-pile { width: auto; }
 
 /* The Schism: the Rift */
@@ -251,6 +256,10 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-dock .ct-card[data-fresh]::after { right: 3px; top: 3px; width: 6px; height: 6px; }
   .ct-playing .ct-page { min-height: 100dvh; padding-top: calc(var(--ax-sp-2) + env(safe-area-inset-top)); }
 }
+@media (max-width: 359px) {
+  .ct-supply .ct-pile-name { font-size: 0.625rem; }
+  .ct-supply .ct-pile-n { font-size: 0.75rem; }
+}
 @media (min-width: 720px) {
   .ct-page { max-width: 60rem; padding: var(--ax-sp-3) var(--ax-sp-5) 0; }
   .ct-table { --w: 60px; }
@@ -264,7 +273,9 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) .ct-rival { --w: 34px; padding: 6px 8px; }
   .ct-solo:is([data-n='4'], [data-n='5'], [data-n='6']) { display: flex; }
   .ct-hand { --w: 62px; gap: 10px 8px; }
-  .ct-shared { --w: 72px; --gap: 10px; grid-template-columns: auto auto auto; justify-content: center; column-gap: var(--ax-sp-5); }
+  .ct-supply { --aside: 84px; --off: var(--ax-sp-4); }
+  .ct-aside { --w: 48px; }
+  .ct-shared { --w: 72px; --gap: 10px; grid-template-columns: auto auto; justify-content: center; column-gap: var(--ax-sp-5); }
   .ct-shared-dry { grid-template-columns: 1fr; --w: 56px; }
   .ct-bar { margin: 0 calc(-1 * var(--ax-sp-5)); padding-inline: var(--ax-sp-5); }
   .ct-buttons > .ax-btn { flex: 0 1 auto; }

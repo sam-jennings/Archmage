@@ -135,3 +135,10 @@ Sam asked for a computer opponent to test alone with while planning remote sessi
 From Sam's first game against the computer (session 10). One person playing against the computer can choose their place in the order of play, or leave it random; the choice only sets `first` in the `start` move. Before a learning action is confirmed, the table shows what it does to the score ("Your score: +6, from 20 to 26"), for Learn, Empower, Unlearn and Reshape. It is worked out by making the move on a copy of the table, so it can't disagree with the result.
 
 The copied log also gives the table's code and which game at that table it was, at Sam's request, so a game can be replayed without asking for the code. **Leave the code out of session notes in this repository:** it is public, and anyone with a code can open that table.
+
+## The Reserve stands apart from the Array (2027-01-01)
+
+Sam, after a solo game: "Separate the reserve from the array so players aren't tempted to collect from there". This changes the table's layout, not a rule.
+
+- The frame, which turns gold when it's time to collect, now holds only the Source and the Array.
+- The Reserve stands outside it on the right, smaller and dimmed. It still shows its top card and count, and still can't be tapped.

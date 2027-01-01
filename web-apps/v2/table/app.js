@@ -498,10 +498,11 @@ function shared(s, mine) {
   const slot = (id) => (id
     ? face(id, { fk: 'array-' + id, on: sel.pile === id, onclick: mine ? () => { sel = { ...none(), pile: sel.pile === id ? null : id }; paint(); } : null })
     : h('span', { class: 'ct-card ct-none' }));
-  return h('section', { class: 'ct-shared', dataset: { ...glow(collect), array: next && s.trade && !s.trade.discard ? '' : null }, 'aria-label': S.array },
+  // The frame holds what you can collect from. The Reserve stands outside it.
+  return h('div', { class: 'ct-supply' }, h('section', { class: 'ct-shared', dataset: { ...glow(collect), array: next && s.trade && !s.trade.discard ? '' : null }, 'aria-label': S.array },
     pile('source', S.source, s.source.length, null, mine),
-    h('div', { class: 'ct-array' }, h('span', { class: 'ct-pile-name' }, S.array), h('div', { class: 'ct-array-cards' }, s.array.map(slot))),
-    pile('reserve', S.reserve, s.reserve.length, s.reserve[0], false));
+    h('div', { class: 'ct-array' }, h('span', { class: 'ct-pile-name' }, S.array), h('div', { class: 'ct-array-cards' }, s.array.map(slot)))),
+    h('div', { class: 'ct-aside' }, pile('reserve', S.reserve, s.reserve.length, s.reserve[0], false)));
 }
 const schoolBadge = (s, p) => (s.players[p].school ? h('button', { type: 'button', class: 'ct-badge', onclick: showSchools }, S.schools[s.players[p].school].short) : null);
 /** Cards someone has been shown and must choose from. Only that player sees them. */
