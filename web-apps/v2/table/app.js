@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
+import { VARIANTS, handSizeFor, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { LEVELS, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
@@ -190,7 +190,7 @@ function logLine(e, name = null) {
     if (e.k === 'unlearn') v.back = t('cards', { n: e.back });
     return fill(e.k === 'unlearn' && !e.made.length ? S.log.unlearnAll : S.log[e.k], v) + (e.soon > 0 ? fill(S.log.soon, { n: e.soon }) : '') + (e.loss ? fill(S.log.loss, { n: e.loss }) : '');
   }
-  return fill(S.log[e.k], v);
+  return fill(e.left ? S.log.endedShort : S.log[e.k], v);
 }
 /** The latest move; or, when a turn has just begun, everything the other player did in theirs. */
 function latest(log) {
@@ -254,6 +254,7 @@ function showMore() {
     h('details', { class: 'ct-help' }, h('summary', null, S.howTitle), howList()),
     solo() ? null : [h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons())],
     s.expansion === 'schism' ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
+    s.variant ? h('details', { class: 'ct-help' }, h('summary', null, S.variant.title), h('ul', null, variantLines(s.players.length).map((x) => h('li', null, x)))) : null,
     s.phase !== 'over' ? [
       h('h3', null, S.more.counters), h('p', { class: 'ax-note' }, S.more.countersNote),
       h('div', { class: 'ct-stepper' }, btn('−', () => cap(-1), '', { 'aria-label': S.more.less }), h('b', null, s.players[p].counters), btn('+', () => cap(1), '', { 'aria-label': S.more.plus })),
@@ -808,6 +809,9 @@ const gameFor = (seats) => (bots().length || setup.game === 'schism' && seats !=
 /** Against the computer: your place in the order of play, or null for a random one. */
 const placeNow = (seats) => (alone() && setup.place >= 1 && setup.place <= seats ? setup.place : null);
 const firstSeat = (seats, seed) => { const place = placeNow(seats); return place ? (mySeats()[0] - (place - 1) + seats) % seats : seed % seats; };
+/** The rules on trial, for the plain game only; null for today's rules. */
+const variantNow = (seats) => (!gameFor(seats) && Object.hasOwn(VARIANTS, setup.variant || '') ? setup.variant : null);
+const variantLines = (seats) => [fill(seats < VARIANTS.deal5.from ? S.variant.dealTwo : S.variant.deal, { n: handSizeFor(seats, 'deal5'), keep: handSizeFor(seats, 'deal5') - 1 }), ...S.variant.rules];
 const levelNow = () => (LEVELS.includes(setup.level) ? setup.level : 'steady');
 const placeSay = (seats) => (placeNow(seats) ? fill(S.computer.placeNote, { place: S.computer.places[placeNow(seats) - 1] }) : S.computer.placeRandom);
 function setupForm(done = () => {}) {
@@ -816,7 +820,7 @@ function setupForm(done = () => {}) {
     const seats = game.seats.length;
     const chosen = gameFor(seats);
     const note = h('p', { class: 'ax-note', role: 'status' }, placeSay(seats));
-    const value = { game: chosen, ending: setup.ending, level: levelNow() };
+    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: variantNow(seats) };
     const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([v, name, note]) => h('label', { class: 'ct-option' },
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
@@ -824,6 +828,7 @@ function setupForm(done = () => {}) {
     put(clear(box), bots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly),
       alone() ? [h('p', { class: 'ax-label' }, S.computer.place), h('div', { class: 'ct-place' }, segmented({ label: S.computer.place, options: [{ value: 0, label: S.computer.random }, ...S.computer.places.slice(0, seats).map((label, i) => ({ value: i + 1, label }))], value: placeNow(seats) || 0, onChange: (v) => { setup = { ...setup, place: Number(v) }; store.set('table:setup', setup); note.textContent = placeSay(seats); } }))] : null] : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
+      chosen ? null : [pick(S.variant.which, 'variant', [[null, S.variant.today, S.variant.todayNote], ['deal5', S.variant.test, S.variant.testNote]]), variantNow(seats) ? h('ul', { class: 'ct-variant-rules' }, variantLines(seats).map((x) => h('li', null, x))) : null],
       alone() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !bots().length ? ' ' + S.schismTwo : '')),
       btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary'));
   };
@@ -831,9 +836,9 @@ function setupForm(done = () => {}) {
   return box;
 }
 function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
-const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : S.setup.plain);
+const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : s.variant ? S.variant.name : S.setup.plain);
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
-const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(bots().length ? { level: levelNow() } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen, variantNow(seats)), ...(variantNow(seats) ? { variant: variantNow(seats) } : {}), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(bots().length ? { level: levelNow() } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
 const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
@@ -957,6 +962,7 @@ function resultText(s) {
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
     fill(S.over.code, { code, n: game.deals.length }),
     gameName(s), solo() ? S.solo.log : bots().length ? fill(S.computer.log, { names: joined(bots().filter((p) => p < names.length).map((p) => names[p])), level: S.computer.levels[game.level || 'steady'][0] }) : null,
+    s.variant ? S.variant.title + ': ' + variantLines(s.players.length).join(' ') : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds, H.droughtAt ? S.detail.droughtAt + ': ' + fill(O.minutes, { n: H.droughtAt }) : null, S.detail.leads + ': ' + H.leads,
@@ -1053,7 +1059,8 @@ function table(s) {
       h('div', { class: 'ct-turn' },
         h('h1', null, !live ? (s.expansion ? S.setup[s.expansion] : S.title) : s.peek && s.peek.p !== s.turn ? (isYou(s.peek.p) ? S.yourChoice : fill(S.theirChoice, { name: who(s.peek.p) })) : isYou(s.turn) ? S.yourTurn : fill(S.theirTurn, { name: who(s.turn) })),
         !live && s.expansion === 'schism' ? h('span', null, S.setup.short[s.ending]) : null,
-        live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : '')) : null,
+        live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : finalRound(s) ? ' · ' + S.variant.last : '')) : null,
+        live && s.variant ? h('span', { class: 'ct-variant' }, S.variant.tag) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log)),
       h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !undoable() || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),

@@ -67,7 +67,7 @@ button.ct-card[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ax-card-bg), 0
 .ct-solo [data-next] { border-style: dashed; border-color: var(--ax-gold); }
 .ct-how { padding: var(--ax-sp-3); border: 1px solid var(--ax-gold-line); border-radius: var(--ax-r-md); background: var(--ax-surface); display: grid; gap: var(--ax-sp-2); }
 .ct-how h2 { font-size: 1.0625rem; }
-.ct-how ul, .ct-help ul { margin: 0; padding-left: 1.1em; }
+.ct-how ul, .ct-help ul, .ct-variant-rules { margin: 0; padding-left: 1.1em; }
 .ct-guide { display: grid; gap: 6px; padding-bottom: var(--ax-sp-3); border-bottom: 1px solid var(--ax-line); }
 
 /* Shared row: the frame holds what you can collect from, and the Reserve stands outside it */

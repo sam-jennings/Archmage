@@ -8,8 +8,8 @@ import { apply, check, deal, fullDeck, pastGames, replay, score, totalCards, ver
 const play = await loadPlayer(readFileSync(new URL('../table/computer.wasm', import.meta.url)));
 const numbers = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed; };
 
-async function game(seats, seed, levels) {
-  let s = deal({ seed, first: seed % seats, at: 1 }, seats);
+async function game(seats, seed, levels, variant = null) {
+  let s = deal({ seed, first: seed % seats, at: 1, variant }, seats);
   const steps = [{ n: 0, s }];
   const lost = [];
   const players = s.players.map(() => createComputer(async (x) => play(x), numbers(seed + 1), (_, want) => lost.push(want)));
@@ -31,6 +31,22 @@ test('plays whole games within the rules, at every level and table size', async 
   for (const seats of [2, 3, 4, 5, 6]) for (let seed = 1; seed <= 4; seed++) await game(seats, seed * 31 + seats, ['gentle', 'steady']);
   await game(2, 7, ['strong', 'steady']);
   await game(3, 8, ['strong']);
+});
+
+test('plays the test rules too, and everyone gets the same number of turns', async () => {
+  for (const seats of [2, 3, 4, 5, 6]) for (let seed = 1; seed <= 3; seed++) {
+    const { s } = (await game(seats, seed * 57 + seats, ['gentle', 'steady'], 'deal5')).at(-1);
+    const turns = s.players.map((_, p) => s.log.filter((e) => e.p === p && (e.k === 'turn' || e.k === 'begins')).length);
+    assert.equal(new Set(turns).size, 1, turns.join());
+  }
+});
+
+test('is told when the game has the end check, and nothing else changes', () => {
+  const steps = [{ n: 0, s: deal({ seed: 4, first: 0, at: 1 }, 2) }];
+  const told = describe(steps, 0, 'bind', 'strong', [1, 2]);
+  const test = describe([{ n: 0, s: { ...steps[0].s, variant: 'deal5' } }], 0, 'bind', 'strong', [1, 2]);
+  assert.deepEqual([told[0], test[0]], [2, 12]);
+  assert.deepEqual(test.slice(1), told.slice(1));
 });
 
 test('steady beats gentle', async () => {

@@ -13,11 +13,18 @@ import { RULES, deckSize, enchantmentMax, points, castTier } from '../data/curre
  * moves would give a different table. Three seats, four or more (`many`) and the later expansions have their own numbers, so that
  * a page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id };
 export const TABLE_VERSION = VERSIONS[2];
-export const versionFor = (seats, game = null) => (seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
+export const versionFor = (seats, game = null, variant = null) => (variant ? VERSIONS[variant] : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
 export const MAX_SEATS = RULES.players.max;
+
+// Rules on trial in the plain game: the `start` move names the set as `variant`. Nothing here is in the rulebook.
+// 'deal5' (four-player length and fairness, 2027-01-01): three or more players are dealt `hand` cards, no wild
+// starts in the Array, and a Drought round begins only if there is a card for everyone.
+export const VARIANTS = { deal5: { hand: 5, from: 3 } };
+/** How many cards each player is dealt, before one goes to the Arcane Reserve. */
+export const handSizeFor = (seats, variant = null) => (variant && seats >= VARIANTS[variant].from ? VARIANTS[variant].hand : RULES.setup.handSize);
 
 // The Schism v0.1, Tier 1 (expansion/the-schism/). What happens in its Drought is still open, so
 // the `start` move says which version this game tries: 'rift' keeps splitting, 'draw' drops it.
@@ -177,14 +184,21 @@ export function lean(s, p) {
 export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.players[p].ritePts;
 
 // ── The table ───────────────────────────────────────────────────────────────────────
-export function deal({ seed, first, at, game = null, ending = null }, seats = 2) {
-  const deck = shuffle(fullDeck(seats), seed);
+export function deal({ seed, first, at, game = null, ending = null, variant = null }, seats = 2) {
+  let deck = shuffle(fullDeck(seats), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, S.handSize), book: [], counters: groupFor(seats).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, handSizeFor(seats, variant)), book: [], counters: groupFor(seats).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
+  const array = deck.splice(0, S.arraySize);
+  if (variant && array.some(isWild)) { // replace each from the Source, then shuffle the wilds in
+    const out = array.filter(isWild);
+    array.forEach((id, i) => { if (isWild(id)) array[i] = deck.splice(deck.findIndex((x) => !isWild(x)), 1)[0]; });
+    deck = shuffle([...deck, ...out], seed + 202);
+  }
   return {
     seed, first, startedAt: at, endedAt: null,
     phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
-    players, array: deck.splice(0, S.arraySize), source: deck, reserve: [], released: null,
+    players, array, source: deck, reserve: [], released: null,
+    ...(variant ? { variant } : {}),
     expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
     market: game === 'schools' ? shuffle(SCHOOLS, seed + 101).slice(0, seats + 2) : null,
     rites: game === 'rites' ? {} : null, banished: [], riteDone: false, dryTurn: false,
@@ -647,6 +661,7 @@ function endTurn(s, p, at) {
   const roundOver = schism ? s.turn !== s.lead : (s.turn + 1) % s.players.length === s.first;
   // A Rift hands both players the last cards, so both get their Learning phase.
   if (s.lastTurn && (roundOver || !schism || s.ending === 'draw')) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended' }); return; }
+  if (s.variant && roundOver && s.phase === 'drought' && s.released.length < s.players.length) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended', left: s.released.length }); return; }
   if (roundOver) s.round += 1;
   if (schism && roundOver) openRound(s); else startTurn(s, (s.turn + 1) % s.players.length);
 }
@@ -655,6 +670,14 @@ function endTurn(s, p, at) {
 export const drawsInstead = (s) => s.expansion === 'schism' && s.phase === 'drought' && s.ending === 'draw';
 /** How many cards one Collection draws. */
 export const drawSize = (s) => (s.released && s.players[s.turn].aside) ? 1 : Math.min(drawsInstead(s) ? SCHISM.droughtDraw : 1, (s.released || s.source).length);
+
+/** With the end check: will the game end after this round, because the next one would be a card short for someone? */
+export function finalRound(s) {
+  if (!s.variant || s.phase !== 'drought') return false;
+  const n = s.players.length;
+  const toDraw = n - 1 - ((s.turn - s.first + n) % n) + (s.collected ? 0 : 1);
+  return s.released.length - toDraw < n;
+}
 
 function startTurn(s, p) {
   s.turn = p; s.casts = []; s.used = 0;
@@ -919,8 +942,8 @@ export function replay(moves) {
     if (m.t === 'sit') { const seat = seats.findIndex((x) => x.id === m.id); if (seat >= 0) seats[seat].name = m.name; else if (canSit(seats, stack.at(-1)?.s)) seats.push({ id: m.id, name: m.name, ...(m.bot ? { bot: true } : {}) }); return; }
     if (m.t === 'start') {
       // Only a `many` deal has more than three, even if more have sat down by now.
-      const players = m.v === VERSIONS[2] ? 2 : Math.min(seats.length, m.v === VERSIONS.many ? MAX_SEATS : 3);
-      if (seats.length < 2 || (m.game === 'schism' && players !== 2)) return;
+      const players = m.v === VERSIONS[2] ? 2 : Math.min(seats.length, m.v === VERSIONS.many || m.v === VERSIONS.deal5 ? MAX_SEATS : 3);
+      if (seats.length < 2 || (m.game === 'schism' && players !== 2) || (m.variant && !Object.hasOwn(VARIANTS, m.variant))) return;
       version = m.v; level = m.level || null; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }]; deals.push({ n, v: m.v });
       return;
     }

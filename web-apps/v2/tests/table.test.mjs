@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { finalRound, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -825,6 +825,41 @@ for (const [name, extra, seats = 2] of [['plain', {}], ['Schism, Rift ending', {
   if (name.startsWith('The Schools')) assert.deepEqual([...powers].sort(), SCHOOLS.filter((k) => k !== 'depthseekers').sort());
   if (name.startsWith('The Schools')) assert.deepEqual([...seen].sort(), ['archive', 'aside', 'late', 'refill', 'swap']);
   if (name.startsWith('The Last Rites')) assert.deepEqual([...seen].sort(), [...Object.keys(RITES).filter((k) => k !== 'dusk'), 'dusk', 'song'].sort());
+});
+
+test('test rules: five cards from three players up, no wild in the opening Array, and no card lost', () => {
+  for (let seats = 2; seats <= 6; seats++) {
+    let replaced = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const now = deal({ seed, first: 0, at: T0 }, seats);
+      const s = deal({ seed, first: 0, at: T0, variant: 'deal5' }, seats);
+      assert.ok(s.players.every((p) => p.hand.length === (seats > 2 ? 5 : 7)));
+      assert.ok(s.array.length === 5 && !s.array.some((id) => id.startsWith('wild')));
+      const all = [...s.players.flatMap((p) => p.hand), ...s.array, ...s.source];
+      assert.deepEqual(all.sort(), fullDeck(seats).sort());
+      if (seats === 2) { const wild = now.array.some((id) => id.startsWith('wild')); replaced += wild; if (!wild) assert.deepEqual({ ...s, variant: undefined }, { ...now, variant: undefined }); }
+    }
+    if (seats === 2) assert.ok(replaced > 10);
+  }
+});
+
+test('test rules: a Drought round begins only with a card for everyone', () => {
+  const at = (released, turn, variant = 'deal5') => { const s = rig({ phase: 'drought' }); return Object.assign(s, { players: [0, 1, 2].map(() => structuredClone(s.players[0])), first: 0, turn, variant, source: [], array: [], reserve: [], released: fullDeck().slice(0, released), stats: { ...s.stats, dryTurns: [0, 0, 0] } }); };
+  const end = (s) => apply(s, { t: 'end', p: s.turn, at: T0 }, 9);
+  assert.equal(end(at(2, 2)).phase, 'over');
+  assert.deepEqual(end(at(2, 2)).log.at(-1), { p: 2, k: 'ended', left: 2 });
+  assert.equal(end(at(3, 2)).phase, 'drought');
+  assert.equal(end(at(2, 1)).phase, 'drought', 'the round is finished first');
+  assert.equal(end(at(2, 2, null)).phase, 'drought', 'today’s rules play on');
+  assert.deepEqual([finalRound(at(3, 1)), finalRound(at(4, 1)), finalRound(at(3, 1, null))], [true, false, false]);
+});
+
+test('test rules: an older page asks to be reloaded, and up to six are dealt in', () => {
+  const sit = ['a', 'b', 'c', 'd'].map((id) => ({ t: 'sit', id, name: id }));
+  const v = versionFor(4, null, 'deal5');
+  assert.ok(![2, 3, 4].some((n) => versionFor(n) === v) && canReplay(v));
+  const { table } = replay([...sit, { t: 'start', v, seed: 3, first: 0, at: T0, variant: 'deal5' }]);
+  assert.deepEqual([table.players.length, table.variant, table.players[0].hand.length], [4, 'deal5', 5]);
 });
 
 test('the story of a game: scores by round, what each player did, and moves taken back left out', () => {

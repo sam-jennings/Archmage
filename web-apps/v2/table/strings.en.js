@@ -29,6 +29,13 @@ export const S = {
     log: '{names}: played by the computer, {level} level', stuck: 'The computer couldn’t make its move. Check your connection and try again.',
     undo: 'Take back your last move, and everything the computer has done since?', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
   },
+  // Rules on trial in the plain game
+  variant: {
+    which: 'Which rules?', today: 'Today’s rules', todayNote: 'As in the rulebook.', test: 'Test rules', testNote: 'Three changes being tried: the deal, the opening Array and how the game ends.',
+    title: 'Test rules', tag: 'Test rules', name: 'Plain game, test rules', last: 'Last round',
+    deal: 'You’re each dealt {n} cards instead of 7. You still put 1 in the Arcane Reserve, so you start with {keep}.', dealTwo: 'With two players you’re still dealt {n} cards.',
+    rules: ['The Array never starts with a wild.', 'Before each Drought round, if there isn’t a card left for everyone, the game ends.'],
+  },
   you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
   hand: 'Your hand', theirHand: '{n} in hand', book: 'Your Spellbook', theirBook: 'No spells yet', openBook: 'Show or hide {name}’s Spellbook', bookEmpty: 'Your spells will appear here.', handEmpty: 'No cards in hand.',
@@ -244,7 +251,7 @@ export const S = {
     severance: '{who} started with the Severance', rift: 'Round {round}: a Rift of {n} opened', severed: '{who} put {card} in the Reserve and split the rest {split}', severedOnly: '{who} split the Rift {split}', claimed: '{who} chose {cards}', given: '{who} got {cards}',
     took: '{who} took {card}', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',
     learn: '{who} learned {spell}', empower: '{who} grew a spell into {spell}', unlearn: '{who} took back {back} from {a} {was}, leaving {spell}', unlearnAll: '{who} took back a whole {was}', reshape: '{who} reshaped {broke} into {spell}',
-    soon: ', +{n} capacity next turn', loss: ', −{n} capacity', drought: 'The Source ran dry. The Drought began', ended: 'The Released Reserve ran out', finish: '{who} ended the game', cap: '{who} set their counters to {n}',
+    soon: ', +{n} capacity next turn', loss: ', −{n} capacity', drought: 'The Source ran dry. The Drought began', ended: 'The Released Reserve ran out', endedShort: 'The game ended, a card short of another full round', finish: '{who} ended the game', cap: '{who} set their counters to {n}',
   },
   spells: ['{n} spell', '{n} spells'],
 
