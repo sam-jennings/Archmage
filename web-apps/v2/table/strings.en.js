@@ -40,7 +40,7 @@ export const S = {
     table: 'Rules chosen for this table', none: 'Today’s rules, as in the rulebook.', inGame: 'Rules being tried in this game',
     log: 'Rule switches', on: 'on', off: 'off', noEffect: 'no effect with {n} players',
     // Only for the designer
-    title: 'Designer options', lobby: 'Designer options are on. Open a table, and you can choose its rules there.',
+    title: 'Designer options', show: 'Designer options', lobby: 'Designer options are on. Open a table, and you can choose its rules there.',
     note: 'Turn on any mix of the rules you’re testing. They’re for the plain game. Send people the table’s link with the Share or Copy button. They’ll play the rules you choose here and won’t see these switches.',
     open: 'Let players choose', openNote: 'Nothing is fixed yet. Whoever deals gets the usual choices.', fixedNote: 'Fixed for every deal at this table until you change it.',
     idle: 'No effect with {n} players.',

@@ -177,6 +177,7 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-say { font-size: 1.0625rem; line-height: 1.25; }
 /* Kept from the last game, shown while the next one is being set up */
 .ct-kept { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--ax-sp-3); padding: 6px var(--ax-sp-3); border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
+.ct-designer-open { margin: 0; text-align: center; font-size: var(--ax-fs-small); }
 .ct-notice { padding: 6px 10px; border-radius: var(--ax-r-sm); font-size: var(--ax-fs-small); line-height: 1.3; color: var(--ax-text); border: 1px solid var(--ax-gold); }
 .ct-place .ax-seg { display: flex; }
 .ct-place .ax-seg button { flex: 1 1 auto; padding-inline: 4px; letter-spacing: 0.02em; }
