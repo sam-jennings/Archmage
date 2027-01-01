@@ -67,6 +67,7 @@ purposes:
   art/energy-symbols-export/light/: dark-ink energy symbols for parchment print (derived from ../*_simple.svg by make-light-symbols.mjs; see README)
   web-apps/: player-facing tools + React/Vite 2-player digital build
   simulation/: Python deck/economy rig with ASSUMPTIONS/RESULTS
+  simulation/look-ahead/: C++ simulated players that plan ahead, and the replay of a real game from the online card table (review.mjs); no table codes here, the repo is public
   ascension-trials/: everything Ascension Trials — the advanced endgame variant. Consolidated 2026-07-13 (was split across simulation/ and _review/); rulebook/Ascension Trials.md (rules) and .kiro/specs/ascension-trials-* (Kiro specs) stay in their own conventional homes, referenced not copied.
   ascension-trials/ascension_trials_model/: Ascension Trials analysis package — approved layout is pyproject.toml, requirements.lock, src/ascension_trials, tests, configs, fixtures, docs, README (outputs generated and gitignored); canonical spec in .kiro/specs/ascension-trials-configuration-model; docs/ holds the current normative model + Kiro-implementation-spec snapshots + VS1-3 completion reports
   ascension-trials/design-history/: proposals, critiques, audits, selection plans and shortlists (the numbered ASCENSION_TRIALS_01..08 docs, formerly in _review/) — moved here since they're a dedicated, ongoing design trail, not generic pending-decision material

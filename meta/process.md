@@ -132,10 +132,12 @@ even without notes.
 ## 8 — Tool adapters (change here, point there)
 
 - **Cowork:** `skills/aa-system.skill` — trigger description plus "read this file,
-  run the checker, follow the matching section". Domain skills (rulebook manager,
-  card designer, board-game designer) stay, but their side-effect duties are §1–§5
-  here.
+  run the checker, follow the matching section". Domain skills (board-game
+  designer, playtest organiser, game-log review) stay, but their side-effect duties
+  are §1–§5 here. The rulebook manager and card designer were retired on 2027-01-01.
 - **Kiro:** `.kiro/steering/working-system.md` (same pointer),
-  `.kiro/hooks/` (checker on demand and after rulebook edits).
+  `.kiro/hooks/` (checker on demand and after rulebook edits). The domain skills are
+  installed as personal Kiro Crew skills from the packages in `skills/`; change the
+  package first, then the installed copy.
 - Neither adapter may restate rules. If an adapter grows logic, that is drift —
   move it here.

@@ -8,7 +8,7 @@ thread: expansions
 
 # 2026-12-27 — Remote playtests: build a shared card table
 
-Source: Sam, 2026-12-27, choosing "Build a shared card table" (Lauren suggested a digital
+Source: Sam, 2026-12-27, choosing "Build a shared card table" (Player 2 suggested a digital
 version so they can playtest remotely).
 
 ## Decision

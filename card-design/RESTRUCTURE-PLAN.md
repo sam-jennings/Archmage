@@ -53,7 +53,7 @@ step; works from `file://`.
   returned "operation not permitted" on those folders.
 - [ ] **Remove stray `test_perm_file.txt`** at the card-design root (same
       reason — permission denied from the sandbox).
-- [ ] **Update the `archmage-card-designer` skill**: copy
+- [x] **Update the `archmage-card-designer` skill** (no longer needed: skill retired 2027-01-01): copy
       `SKILL-UPDATE-FOR-archmage-card-designer.md` over the top of
       `.claude/skills/archmage-card-designer/SKILL.md`, then delete the
       staging file. The skill folder is read-only from the sandbox.
