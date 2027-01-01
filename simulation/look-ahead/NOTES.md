@@ -15,10 +15,12 @@ All four players, on the online card table, Sam against three Strong computer pl
 | 12 | 4th | Last, 10 v 20, 17, 12 | Every choice within 0.5 points. A Strong player with the same deal averages 16 and wins about 7% |
 | 13 | 1st | Won, 21 v 18, 11, 8 | 13 of 16 choices fine. Won by drawing Void 15 on the last turn, after passing it up in round 5 |
 | 14 (test rules) | 4th | Third, 10 v 19, 16, 8 | Learned nothing in round 5 with one Source card left (3.3 points), and drew from the Source instead of Void cards in rounds 1 to 4 |
+| 15 (test rules, fixed computers) | 1st | Last, 10 v 27, 23, 17 | A poor deal for this seat: a Strong player with it averages 13 and wins 7%. Computer 1 built a 9-card Radiance Conjuration from the Array. Sam's costly choices were all cards taken, about 4 points in rounds 1 to 4 |
 
 - **The computers were weaker than intended in sessions 10 to 14.** A fault kept them from learning on most casting turns. It was fixed on 2027-01-01 (31d3563), so don't compare those scores directly with later games.
 - By seat, today's rules, four players: the first seat comes last 15% of the time in simulations, the last seat 39%.
-- "Card taken" and "card bound" have each been costly in three separate games (10, 13, 14), so both count as habits.
+- "Card taken" has been costly in four separate games (10, 13, 14, 15) and "card bound" in three (10, 13, 14), so both count as habits.
+- Session 15, the first game with the fixed computers: two of the four players reached the Drought with 0 points, and for Sam leaving the counter unused was the best choice in rounds 2 to 4.
 - Breaking a 3-card Enchantment to extend a Perfect Transmutation in one turn needs 3 counters: Unlearn 1, lose 1, Empower 1.
 
 ## What the simulations say

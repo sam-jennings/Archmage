@@ -21,4 +21,11 @@ One row for each choice that cost at least 1 point or 3 percentage points of win
 | 14 (test rules) | 4p, 4th seat, 10 (third) | 4 | card taken | drew from the Source instead of Void 11 | 0.7 points, 4% win |
 | 14 (test rules) | 4p, 4th seat, 10 (third) | Bind | card bound | Radiance 10 instead of Aether 6 | 1.1 points, 2% win |
 
+| 15 (test rules) | 4p, 1st seat, 10 (last) | 4 | card taken | drew from the Source instead of Flux 2 | 1.1 points |
+| 15 (test rules) | 4p, 1st seat, 10 (last) | 3 | card taken | drew from the Source instead of Aether 6 or Flux 1 | 1.1 points |
+| 15 (test rules) | 4p, 1st seat, 10 (last) | 2 | card taken | Aether 15 instead of Aether 6 or 11 | 1.0 point, 2.6% win |
+| 15 (test rules) | 4p, 1st seat, 10 (last) | 1 | card taken | Aether 2 instead of Aether 6 | 0.7 points, 3.8% win |
+
+After session 15 (6 games): "card taken" has now been costly in 4 separate games (10, 13, 14, 15). In sessions 14 and 15 it was mostly drawing from the Source, or taking a card that fits nothing, while a card on the table fitted a spell in hand. Session 15 is the first game with the fixed computers.
+
 After session 14 (5 games): "card taken" and "card bound" have each been costly in 3 separate games (10, 13, 14), so both now count as habits. In all of these games the computers skipped Learning after casting (a table fault).
