@@ -61,7 +61,7 @@ test('is told which rules on trial change how to play, and nothing else changes'
   const steps = [{ n: 0, s: deal({ seed: 4, first: 0, at: 1 }, 2) }];
   const told = (rules) => describe([{ n: 0, s: { ...steps[0].s, rules } }], 0, 'bind', 'strong', [1, 2]);
   const none = describe(steps, 0, 'bind', 'strong', [1, 2]);
-  assert.deepEqual([[], ['five', 'nowild'], ['endcheck'], ['echo4'], ['newtrade'], ['counter'], Object.keys(SWITCHES)].map((x) => told(x)[0]), [2, 2, 12, 22, 42, 82, 152]);
+  assert.deepEqual([[], ['five', 'nowild'], ['endcheck'], ['echo4'], ['newtrade'], ['counter'], ['echo3'], ['echo3', 'fewwilds'], Object.keys(SWITCHES)].map((x) => told(x)[0]), [2, 2, 12, 22, 42, 82, 162, 482, 632]);
   assert.deepEqual(told(Object.keys(SWITCHES)).slice(1), none.slice(1));
 });
 
@@ -71,6 +71,7 @@ test('plays every mix of the switches within the rules, at every table size', { 
     const able = rulesFor(keys, seats);
     for (let mix = 0; mix < 2 ** able.length; mix++) await game(seats, mix * 7 + seats, ['gentle', 'steady'], able.filter((_, i) => mix >> i & 1));
   }
+  for (const few of [[], ['fewwilds']]) await game(3, 21, ['strong', 'steady'], [...TEST_RULES, 'echo3', ...few]);
   for (const seats of [3, 4]) await game(seats, 5, ['strong', 'steady'], keys);
 });
 

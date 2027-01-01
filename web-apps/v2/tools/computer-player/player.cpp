@@ -22,10 +22,10 @@ static void putState(const Book& b, const Hand& h) { *out++ = b.n; for (int i = 
 // Returns how many numbers it wrote, or 0 if the description doesn't add up.
 extern "C" __attribute__((export_name("decide"))) int decide() {
     in = IO; static bool ready = false; if (!ready) { tables(); ready = true; }
-    int level = get(); int trial = level / 10; level %= 10; bool endCheck = trial & 1, echo = trial & 2, exchange = trial & 4, oneCounter = trial & 8; u64 seed = (u64)(unsigned)get() << 32; seed |= (unsigned)get(); int n = get(); setPlayers(n); if (echo) NE = EMAX = 5, NWILD = 4;   // Echo at four players, still with one starting counter
+    int level = get(); int trial = level / 10; level %= 10; bool endCheck = trial & 1, echo = trial & (2 | 16), fewWilds = trial & 32, exchange = trial & 4, oneCounter = trial & 8; u64 seed = (u64)(unsigned)get() << 32; seed |= (unsigned)get(); int n = get(); setPlayers(n); if (echo) NE = EMAX = 5, NWILD = fewWilds ? 2 : 4;   // Echo at three or four players, still with one starting counter
     if (oneCounter) START = 1;
     setRules(string(endCheck ? "whole" : "now") + (exchange ? "+swap" : ""));   // whole: a Drought round begins only with a card for everyone; swap: T and PT discard 1 and take 1, or 2 from four cards
-    static int was = 0; if (was != n + 10 * echo) { was = n + 10 * echo; std::fill(PC.begin(), PC.end(), Prom()); }   // what a hand is worth depends on the number of players and the deck
+    static int was = 0; if (int now = n + 10 * echo + 100 * fewWilds; was != now) { was = now; std::fill(PC.begin(), PC.end(), Prom()); }   // what a hand is worth depends on the number of players and the deck
     FAST = parseCfg("blind=3/depth=3/width=4/big=0/w=3"); LIGHT = FAST; LIGHT.depth = LIGHT.width = 2; TEMP = n == 2 ? 16 : n == 3 ? 8 : 6;
     Cfg c = parseCfg(LEVELS[level]); static Game g; g = Game(); g.n = n; g.rng.s = mix(seed); g.pol.s = mix(seed ^ 0x5bd1e995);
     int phase = get(); int me = g.pos = g.cur = get(); g.round = get(); g.order(g.round, g.ord); g.drought = get(); int counters = get(); g.casts = get(); g.used = get(); g.kd = get(); g.kt = get(); g.phase = phase == BIND ? COLLECT : phase;

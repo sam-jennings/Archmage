@@ -13,35 +13,42 @@ import { RULES, deckSize, enchantmentMax, points, castTier } from '../data/curre
  * moves would give a different table. Three seats, four or more (`many`) and the later expansions have their own numbers, so that
  * a page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id, echo: '8/' + RULES.id, computers: '9/' + RULES.id, rules: '10/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id, echo: '8/' + RULES.id, computers: '9/' + RULES.id, rules: '10/' + RULES.id, decks: '11/' + RULES.id };
 /** Deals that can have more than three players; the others stop at three, even if more have sat down. */
-const MANY = [VERSIONS.many, VERSIONS.deal5, VERSIONS.echo, VERSIONS.computers, VERSIONS.rules];
+const MANY = [VERSIONS.many, VERSIONS.deal5, VERSIONS.echo, VERSIONS.computers, VERSIONS.rules, VERSIONS.decks];
 export const TABLE_VERSION = VERSIONS[2];
 /**
  * `rules`: some rules on trial are on. `computers`: the computer plays a seat, or a seat was given up since the
  * table opened; a page from before that was possible would count the seats, or take moves back, differently.
+ * `decks`: the same, with a deck that a page from before it existed would deal wrongly.
  * Numbers 7 and 8 are only in games from before each rule had its own switch.
  */
-export const versionFor = (seats, game = null, { rules = [], computers = false } = {}) => (rules.length ? VERSIONS.rules : computers ? VERSIONS.computers : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
+export const versionFor = (seats, game = null, { rules = [], computers = false } = {}) => (rules.some((k) => ['echo3', 'fewwilds'].includes(k)) ? VERSIONS.decks : rules.length ? VERSIONS.rules : computers ? VERSIONS.computers : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
 export const MAX_SEATS = RULES.players.max;
 
 // Rules on trial in the plain game, each with its own switch. Nothing here is in the rulebook. `from` and `to`: the
-// player counts a rule changes anything for. The `start` move lists the ones that are on as `rules`.
+// player counts a rule changes anything for; `needs`: it only matters with one of these. The `start` move lists the ones that are on as `rules`.
 export const SWITCHES = {
   five: { from: 3, to: MAX_SEATS }, // deal 5 cards; two players are still dealt 7
   nowild: { from: 2, to: MAX_SEATS }, // a wild in the opening Array is replaced
   endcheck: { from: 2, to: MAX_SEATS }, // a Drought round begins only if there is a card for everyone
-  echo4: { from: 4, to: 4 }, // the deck of five and six players, with four players' one starting counter
+  echo3: { from: 3, to: 3 }, // the deck of five and six players, still with one starting counter
+  echo4: { from: 4, to: 4 }, // the same with four players
+  fewwilds: { from: 3, to: 4, needs: ['echo3', 'echo4'] }, // that deck without its 2 extra wilds
   newtrade: { from: 2, to: MAX_SEATS }, // Transfigurations discard 1 and take 1, or take 2 with four or more cards; Perfect Transmutations too
   counter: { from: 5, to: MAX_SEATS }, // one starting counter at five and six players
 };
 /** The set testers are offered as "Test rules" (four-player length and fairness, 2027-01-01). */
 export const TEST_RULES = ['five', 'nowild', 'endcheck'];
+/** The rules that change which cards are in the deck. */
+export const DECKS = ['echo3', 'echo4', 'fewwilds'];
 const FIVE = 5;
 const NEW_TRADE = { discard: 1, take: 1, more: 2, from: 4 };
+/** Can this rule do something with this many players? */
+export const worksAt = (key, seats) => seats >= SWITCHES[key].from && seats <= SWITCHES[key].to;
 /** Those of these rules that do something with this many players, always in the same order. */
-export const rulesFor = (list, seats) => Object.keys(SWITCHES).filter((k) => list.includes(k) && seats >= SWITCHES[k].from && seats <= SWITCHES[k].to);
+export const rulesFor = (list, seats) => Object.keys(SWITCHES).filter((k) => list.includes(k) && worksAt(k, seats) && (!SWITCHES[k].needs || SWITCHES[k].needs.some((x) => list.includes(x) && worksAt(x, seats))));
 /** The rules a `start` move names. Older games have `variant` and `echo` instead. */
 const rulesIn = (m, seats) => rulesFor([...(Array.isArray(m.rules) ? m.rules : []), ...(m.variant === 'deal5' ? TEST_RULES : []), ...(m.echo ? ['echo4'] : [])], seats);
 /** Is this rule on trial on at this table? */
@@ -75,10 +82,14 @@ export const FORMS = { flare: 'radiance', dampen: 'void', displace: 'flux', impr
 const rulebookGroup = (seats) => RULES.players.groups.find((g) => seats >= g.min && seats <= g.max);
 const ONE_COUNTER = 4; // what up to four players start with
 export function groupFor(seats, rules = []) {
-  const group = rulebookGroup(rules.includes('echo4') ? 5 : seats);
-  return rules.includes('echo4') || rules.includes('counter') ? { ...group, startingCounters: rulebookGroup(ONE_COUNTER).startingCounters } : group;
+  const echo = rules.includes('echo3') || rules.includes('echo4');
+  const group = rulebookGroup(echo ? 5 : seats);
+  return echo || rules.includes('counter') ? { ...group, startingCounters: rulebookGroup(ONE_COUNTER).startingCounters } : group;
 }
-export const deckFor = (seats, rules = []) => RULES.decks[groupFor(seats, rules).deck];
+export function deckFor(seats, rules = []) {
+  const deck = RULES.decks[groupFor(seats, rules).deck];
+  return rules.includes('fewwilds') ? { ...deck, wilds: RULES.decks[rulebookGroup(seats).deck].wilds } : deck;
+}
 /** The most cards an Enchantment can hold. */
 export const enchMaxFor = (seats, rules = []) => enchantmentMax(groupFor(seats, rules).deck);
 /** Every energy there is, in the order they are laid out; and the lowest and highest numbers, the same in both decks. */

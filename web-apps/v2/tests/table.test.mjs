@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SWITCHES, TEST_RULES, rulesFor, hasRule, finalRound, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { SWITCHES, TEST_RULES, rulesFor, groupFor, hasRule, finalRound, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -877,7 +877,7 @@ test('rule switches: each changes only its own rule, and nothing at player count
       const want = today.slice();
       if (key === 'five' && seats > 2) want[0] = 5;
       if (key === 'counter' && seats > 4) want[1] = 1;
-      if (key === 'echo4' && seats === 4) want[2] = 79;
+      if ((key === 'echo4' && seats === 4) || (key === 'echo3' && seats === 3)) want[2] = 79;
       assert.deepEqual(facts(s), want, key + ' at ' + seats);
       const idle = !rulesFor([key], seats).length;
       if (idle) assert.deepEqual(s, at([], seats), key + ' at ' + seats);
@@ -885,6 +885,24 @@ test('rule switches: each changes only its own rule, and nothing at player count
     }
   }
   assert.deepEqual(at(['counter', 'nonsense', 'five'], 6).rules, ['five', 'counter'], 'known rules only, in one order');
+});
+
+test('Echo at three and four players, with 2 more wilds or without them', () => {
+  const wilds = (rules, seats) => fullDeck(seats, rulesFor(rules, seats)).filter((id) => id.startsWith('wild')).length;
+  for (const seats of [3, 4]) {
+    const echo = 'echo' + seats;
+    assert.deepEqual([[], [echo], [echo, 'fewwilds'], ['fewwilds']].map((x) => [fullDeck(seats, rulesFor(x, seats)).length, wilds(x, seats), enchMaxFor(seats, rulesFor(x, seats)), groupFor(seats, rulesFor(x, seats)).startingCounters]),
+      [[62, 2, 4, 1], [79, 4, 5, 1], [77, 2, 5, 1], [62, 2, 4, 1]]);
+  }
+  assert.deepEqual([2, 3, 4, 5].map((n) => rulesFor(['echo3', 'echo4', 'fewwilds'], n)), [[], ['echo3', 'fewwilds'], ['echo4', 'fewwilds'], []]);
+  // A page from before these decks asks to be reloaded; Echo at four as it was still plays on it.
+  const v = (rules, seats) => versionFor(seats, null, { rules });
+  assert.equal(v(['echo4'], 4), v(['five'], 4));
+  for (const other of [v(['echo3'], 3), v(['echo4', 'fewwilds'], 4)]) { assert.notEqual(other, v(['five'], 4)); assert.ok(canReplay(other)); }
+  const sit = ['a', 'b', 'c', 'd'].map((id) => ({ t: 'sit', id, name: id }));
+  const rules = ['echo4', 'fewwilds'];
+  const { table } = replay([...sit, { t: 'start', v: v(rules, 4), rules, seed: 3, first: 0, at: T0 }]);
+  assert.deepEqual([table.players.length, totalCards(table), table.rules], [4, 77, rules]);
 });
 
 test('the new trade: discard 1 and take 1, or 2 from four cards, and the Array refills in between', () => {

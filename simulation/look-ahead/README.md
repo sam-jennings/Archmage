@@ -47,7 +47,8 @@ Each choice is played out against the alternatives from the same random deals, w
 | Five-card deal (3 to 6 players) | five | hand5 |
 | No wild in the opening Array | nowild | nowild |
 | End check | endcheck | whole |
-| Echo at four players | echo4 | echo |
+| Echo at three or four players | echo3, echo4 | echo |
+| Echo without 2 more wilds | fewwilds | w2 (after echo) |
 | New Transfiguration trade | newtrade | swap |
 | One starting counter (5 and 6 players) | counter | start1 |
 

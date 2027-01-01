@@ -62,7 +62,7 @@ const ui = {
 };
 const net = { api: null, code: null, me: table && table.me ? table.me : seat.get(KEY.me, null), room: null };
 
-/** Do these Spellbooks come from a deck with Echo in it? The card table can try Echo with four players. */
+/** Do these Spellbooks come from a deck with Echo in it? The card table can try Echo with three or four players. */
 const needsEcho = (books) => {
   const spells = Object.values(books || {}).flatMap((list) => list || []);
   const cards = spells.flatMap((sp) => sp.cards || []);
@@ -81,7 +81,7 @@ function context() {
     config: ruleset && ruleset.config,
     counts: ruleset ? playableCounts(ruleset) : [],
     states: ruleset ? tableStates(session, ruleset) : {},
-    deck: deckProfile(n === 4 && needsEcho(session.books) ? RULES.players.groups.at(-1).id : group.id),
+    deck: deckProfile((n === 3 || n === 4) && needsEcho(session.books) ? RULES.players.groups.at(-1).id : group.id),
     me: session.mode === 'net' ? net.me : null,
     isHost: session.mode !== 'net' || (session.net && session.net.host === net.me),
     domainName,

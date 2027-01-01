@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { SWITCHES, TEST_RULES, rulesFor, hasRule, staying, handSizeFor, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
+import { SWITCHES, TEST_RULES, rulesFor, hasRule, staying, handSizeFor, DECKS, worksAt, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { LEVELS, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
@@ -849,14 +849,18 @@ const gameFor = (seats) => (comingBots().length || game.fixed || setup.game === 
 /** Against the computer: your place in the order of play, or null for a random one. */
 const placeNow = (seats) => (aloneNext() && setup.place >= 1 && setup.place <= seats ? setup.place : null);
 const firstSeat = (seats, seed) => { const place = placeNow(seats); return place ? (coming().findIndex((x) => x.id === me) - (place - 1) + seats) % seats : seed % seats; };
+/** The deck picked in the form: no Echo, Echo with the usual wilds ('two'), or with 2 more (true). */
+const echoRules = (pick) => (pick ? DECKS.filter((k) => k !== 'fewwilds' || pick === 'two') : []);
 /** The rules on trial for the next deal: the ones fixed for this table, or what was picked in the form below. */
-const picked = () => game.fixed || [...(setup.variant ? TEST_RULES : []), ...(setup.echo ? ['echo4'] : [])];
+const picked = () => game.fixed || [...(setup.variant ? TEST_RULES : []), ...echoRules(setup.echo)];
 const rulesNow = (seats) => (gameFor(seats) ? [] : rulesFor(picked(), seats));
-const ruleLines = (rules) => rules.map((k) => h('li', null, ruleSay(k)));
-const ruleSay = (k) => fill(S.switches.rules[k].say, { n: handSizeFor(MAX_SEATS, ['five']), keep: handSizeFor(MAX_SEATS, ['five']) - 1 });
+/** A table's rules in words. Without the 2 extra wilds, the line about Echo says so itself. */
+const ruleWords = (rules) => { const few = rules.includes('fewwilds'); return rules.filter((k) => k !== 'fewwilds').map((k) => ruleSay(k, few)); };
+const ruleLines = (rules) => ruleWords(rules).map((x) => h('li', null, x));
+const ruleSay = (k, few = false) => fill((few && S.switches.rules[k].few) || S.switches.rules[k].say, { n: handSizeFor(MAX_SEATS, ['five']), keep: handSizeFor(MAX_SEATS, ['five']) - 1 });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/** Is this exactly the set testers are offered, apart from Echo? */
-const isTest = (rules, seats) => same(rules.filter((k) => k !== 'echo4'), rulesFor(TEST_RULES, seats));
+/** Is this exactly the set testers are offered, apart from the deck? */
+const isTest = (rules, seats) => same(rules.filter((k) => !DECKS.includes(k)), rulesFor(TEST_RULES, seats));
 /** What was chosen for this table, for everyone at it. */
 function rulesNote(seats = null) {
   if (!game.fixed) return null;
@@ -875,11 +879,11 @@ function designerPanel(redraw = () => {}) {
   const preset = (name, rules) => btn(name, () => choose(rules), '', { 'aria-pressed': String(same(was, rules)), 'data-fk': 'preset-' + name, disabled: busy });
   return h('fieldset', { class: 'ct-options ct-designer' }, h('legend', { class: 'ax-label' }, W.title),
     h('p', { class: 'ax-note' }, W.note),
-    h('div', { class: 'ct-buttons' }, preset(W.open, null), preset(W.today, []), preset(W.test, TEST_RULES)),
+    h('div', { class: 'ct-buttons' }, preset(W.open, null), preset(W.today, []), preset(W.test, TEST_RULES), preset(W.testEcho, Object.keys(SWITCHES).filter((k) => TEST_RULES.includes(k) || DECKS.includes(k)))),
     h('p', { class: 'ax-note', role: 'status' }, was ? W.fixedNote : W.openNote),
     Object.keys(SWITCHES).map((k) => h('label', { class: 'ct-option' },
       h('input', { type: 'checkbox', checked: on.includes(k), 'data-fk': 'switch-' + k, disabled: busy, onchange: (e) => choose(Object.keys(SWITCHES).filter((x) => (x === k ? e.target.checked : on.includes(x)))) }),
-      h('span', null, h('b', null, W.rules[k].name), h('small', null, ruleSay(k) + (seats > 1 && !rulesFor([k], seats).length ? ' ' + fill(W.idle, { n: seats }) : ''))))));
+      h('span', null, h('b', null, W.rules[k].name), h('small', null, ruleSay(k, on.includes('fewwilds')) + (seats > 1 && !worksAt(k, seats) ? ' ' + fill(W.idle, { n: seats }) : ''))))));
 }
 const levelNow = () => (LEVELS.includes(setup.level) ? setup.level : 'steady');
 const placeSay = (seats) => (placeNow(seats) ? fill(S.computer.placeNote, { place: S.computer.places[placeNow(seats) - 1] }) : S.computer.placeRandom);
@@ -905,7 +909,7 @@ function setupForm(done = () => {}) {
     const seats = coming().length;
     const chosen = gameFor(seats);
     const note = h('p', { class: 'ax-note', role: 'status' }, placeSay(seats));
-    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: setup.variant || null, echo: !!setup.echo };
+    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: setup.variant || null, echo: setup.echo || false };
     const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([v, name, note]) => h('label', { class: 'ct-option' },
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
@@ -917,7 +921,7 @@ function setupForm(done = () => {}) {
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
       chosen || game.fixed ? null : [
         pick(W.which, 'variant', [[null, W.today, W.todayNote], ['deal5', W.test, W.testNote]]), setup.variant ? h('ul', { class: 'ct-variant-rules' }, seats < SWITCHES.five.from ? h('li', null, fill(W.dealTwo, { n: handSizeFor(seats) })) : null, ruleLines(rulesFor(TEST_RULES, seats))) : null,
-        seats === SWITCHES.echo4.from ? [pick(W.deck, 'echo', [[false, W.plain, W.plainNote], [true, W.add, W.addNote]]), setup.echo ? h('ul', { class: 'ct-variant-rules' }, ruleLines(['echo4'])) : null] : null],
+        rulesFor(DECKS, seats).length ? [pick(W.deck, 'echo', [[false, W.plain, W.plainNote], ['two', W.add, W.addNote], [true, W.addWilds, W.addWildsNote]]), setup.echo ? h('ul', { class: 'ct-variant-rules' }, ruleLines(rulesFor(echoRules(setup.echo), seats))) : null] : null],
       aloneNext() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !comingBots().length ? ' ' + S.schismTwo : '')),
       seats > 1 ? btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary') : null, designerOffer(draw));
     if (focus) box.querySelector(`[data-fk="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
@@ -926,12 +930,13 @@ function setupForm(done = () => {}) {
   return box;
 }
 async function again() { if (!(await remind())) return; const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
-const gameName = (s) => (hasRule(s, 'echo4') ? fill(S.switches.withEcho, { game: plainName(s) }) : plainName(s));
+const hasEcho = (s) => hasRule(s, 'echo3') || hasRule(s, 'echo4');
+const gameName = (s) => (hasEcho(s) ? fill(S.switches.withEcho, { game: plainName(s) }) : plainName(s));
 const plainName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : ruleTag(s) ? fill(S.switches.game, { rules: ruleTag(s).toLowerCase() }) : S.setup.plain);
-/** What to call the rules on trial in this game, Echo aside: null if there are none. */
-const ruleTag = (s) => (!(s.rules || []).some((k) => k !== 'echo4') ? null : isTest(s.rules, s.players.length) ? S.switches.test : S.switches.chosen);
+/** What to call the rules on trial in this game, the deck aside: null if there are none. */
+const ruleTag = (s) => (!(s.rules || []).some((k) => !DECKS.includes(k)) ? null : isTest(s.rules, s.players.length) ? S.switches.test : S.switches.chosen);
 /** Every switch and how it was set, for the log: what a game was played with is never left to guess. */
-const switchLine = (s) => S.switches.log + ': ' + Object.keys(SWITCHES).map((k) => S.switches.rules[k].name + ' ' + (hasRule(s, k) ? S.switches.on : rulesFor([k], s.players.length).length ? S.switches.off : fill(S.switches.noEffect, { n: s.players.length }))).join('; ');
+const switchLine = (s) => S.switches.log + ': ' + Object.keys(SWITCHES).map((k) => S.switches.rules[k].name + ' ' + (hasRule(s, k) ? S.switches.on : worksAt(k, s.players.length) ? S.switches.off : fill(S.switches.noEffect, { n: s.players.length }))).join('; ');
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
 const start = (seats) => {
   const chosen = gameFor(seats); const rules = rulesNow(seats); const { fixed } = game;
@@ -1063,7 +1068,7 @@ function resultText(s) {
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
     fill(S.over.code, { code, n: game.deals.length }),
     gameName(s), solo() ? S.solo.log : bots().length ? fill(S.computer.log, { names: joined(bots().filter((p) => p < names.length).map((p) => names[p])), level: S.computer.levels[game.level || 'steady'][0] }) : null,
-    switchLine(s), s.rules ? S.switches.inGame + ': ' + s.rules.map(ruleSay).join(' ') : null,
+    switchLine(s), s.rules ? S.switches.inGame + ': ' + ruleWords(s.rules).join(' ') : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds, H.droughtAt ? S.detail.droughtAt + ': ' + fill(O.minutes, { n: H.droughtAt }) : null, S.detail.leads + ': ' + H.leads,
@@ -1212,7 +1217,7 @@ function table(s) {
         !live && s.expansion === 'schism' ? h('span', null, S.setup.short[s.ending]) : null,
         live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : finalRound(s) ? ' · ' + S.switches.last : '')) : null,
         live && ruleTag(s) ? h('span', { class: 'ct-variant' }, ruleTag(s)) : null,
-        live && hasRule(s, 'echo4') ? h('span', { class: 'ct-variant' }, S.switches.echo) : null,
+        live && hasEcho(s) ? h('span', { class: 'ct-variant' }, S.switches.echo) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log)),
       h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !undoable() || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),

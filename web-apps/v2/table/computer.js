@@ -7,8 +7,8 @@
 import { ENERGIES, actor, apply, card, check, countersLeft, hasRule, inPlay, step } from './game.js';
 
 export const LEVELS = ['gentle', 'steady', 'strong'];
-/** Rules on trial that change how to play, in player.cpp's order: 10 more on the level for the first, then 20, 40 and 80. The others only change the deal. */
-export const TOLD = ['endcheck', 'echo4', 'newtrade', 'counter'];
+/** Rules on trial that change how to play, in player.cpp's order: 10 more on the level for the first, then 20, 40 and so on. The others only change the deal. */
+export const TOLD = ['endcheck', 'echo4', 'newtrade', 'counter', 'echo3', 'fewwilds'];
 /** The levels' own numbers in player.cpp. */
 const PHASE = { collect: 0, cast: 1, discard: 2, take: 3, learn: 4, bind: 9 };
 const KINDS = ['conjuration', 'transfiguration', 'perfect', 'enchantment'];

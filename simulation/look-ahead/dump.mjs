@@ -4,7 +4,7 @@ const [, , dir, file, seat] = process.argv; const P = +seat;
 const G = await import(resolve(dir, 'game.js')), C = await import(resolve(dir, 'computer.js'));
 const raw = JSON.parse(readFileSync(file)).m; const moves = Object.keys(raw).sort().map((k) => JSON.parse(raw[k]));
 const { steps } = G.replay(moves);
-const KNOWN = ['five', 'nowild', 'endcheck', 'echo4', 'newtrade', 'counter'], odd = (steps[0].s.rules || []).filter((r) => !KNOWN.includes(r)); if (odd.length) throw new Error(`judge.cpp doesn't know the rule switch ${odd}`);
+const KNOWN = ['five', 'nowild', 'endcheck', 'echo4', 'newtrade', 'counter', 'echo3', 'fewwilds'], odd = (steps[0].s.rules || []).filter((r) => !KNOWN.includes(r)); if (odd.length) throw new Error(`judge.cpp doesn't know the rule switch ${odd}`);
 const code = (id) => id.startsWith('wild') ? 75 : G.ENERGIES.indexOf(G.card(id).e) * 15 + G.card(id).v - 1;
 const out = (label, kind, phase, i, choice) => console.log([label, kind, C.describe(steps.slice(0, i + 1), P, phase, 'strong', [1, 1]).join(' '), choice.join(' ')].join('|'));
 // book and hand in describe's own numbers
