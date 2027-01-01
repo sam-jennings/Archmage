@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { ECHO_SEATS, staying, VARIANTS, handSizeFor, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
+import { SWITCHES, TEST_RULES, rulesFor, hasRule, staying, handSizeFor, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { LEVELS, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
@@ -18,8 +18,10 @@ const btn = (text, onclick, kind = '', extra = {}) => h('button', { type: 'butto
 const me = store.get('table:me', null) || newId();
 store.set('table:me', me);
 let code = cleanCode(location.hash);
+/** Opened with ?designer: this page can choose which rules on trial a table uses. The links it shares don't have it. */
+const designer = new URLSearchParams(location.search).has('designer');
 let room = null;
-let game = { seats: [], notes: [], table: null, undo: null };
+let game = { seats: [], notes: [], table: null, undo: null, fixed: null };
 let moves = [];
 let live = game; // the game on the table…
 let viewing = null; // …while `game` may be an earlier one whose scores are open: when it started
@@ -68,7 +70,7 @@ const others = (s, p) => s.players.map((_, i) => (p + i) % s.players.length).sli
 /** "Ana", "Ana & Ben", or "Ana, Ben & Cy". */
 const joined = (list) => (list.length > 2 ? list.slice(0, -1).join(', ') + S.and + list.at(-1) : list.join(S.and));
 const names = (list) => joined(list.map(who));
-const enchMax = () => enchMaxFor(game.table.players.length, game.table.echo);
+const enchMax = () => enchMaxFor(game.table.players.length, game.table.rules);
 const isYou = (p) => p === seat() && !solo(); // alone, everyone goes by name
 const who = (p) => (isYou(p) ? S.you : (game.seats[p] || { name: '?' }).name);
 
@@ -227,16 +229,26 @@ function showLog() {
 function effectOf(sp, school, words = S.effectShort) {
   if (!sp.kind) return '';
   if (sp.kind === 'enchantment') return fill(words.always, { n: castTier('enchantment', sp.cards.length).counters });
-  const fx = castEffect(sp, school);
-  return fill(fx.draw && fx.take ? words.both : fx.draw ? words.draw : words.trade, { n: fx.draw, d: fx.discard });
+  return effectSay(castEffect(sp, school, { rules: game.table.rules }), words);
+}
+const effectSay = (fx, words) => fill(fx.draw && fx.take ? words.both : fx.draw ? words.draw : words.trade, { n: fx.draw, d: fx.discard, t: fx.take });
+/** The effect at each size when a rule on trial changes it; otherwise the rulebook's own rows. */
+function effectsNow(kind, group) {
+  const { rules = [] } = game.table;
+  const at = (n) => castEffect({ kind, cards: Array(n) }, null, { rules });
+  const { maxSize } = RULES.spells[kind];
+  if (!rules.includes('newtrade') || !at(maxSize).take) return effectRows(kind, group);
+  const tiers = [];
+  for (let n = RULES.limits.minSpellSize; n <= maxSize; n++) { const fx = at(n); const last = tiers.at(-1); if (last && JSON.stringify(last.fx) === JSON.stringify(fx)) last.max = n; else tiers.push({ min: n, max: n, fx }); }
+  return h('dl', { class: 'ax-effect' }, tiers.map(({ fx, ...size }) => [h('dt', null, t('effect.sizes.' + (size.min === size.max ? 'exact' : size.max >= maxSize ? 'open' : 'range'), size) + ' ' + t('effect.sizeUnit')), h('dd', null, t(fx.draw ? 'effect.both' : 'effect.trade', fx))]));
 }
 function showSpells() {
-  const group = groupFor(game.table.players.length, game.table.echo).id;
+  const group = groupFor(game.table.players.length, game.table.rules).id;
   const box = dialog(S.spellsTitle, [
     RULES.spellOrder.map((k) => {
       const spell = RULES.spells[k];
       return h('section', { class: 'ct-guide' }, h('h3', null, spell.name), h('p', null, spell.pattern + '. ', h('span', { class: 'ax-note' }, fill(S.guide[k], { n: enchMax() }))),
-        h('span', { class: 'ct-share-cards', 'aria-hidden': 'true' }, spell.example.slice(0, 4).map((c) => face(c.e + '-' + String(c.v).padStart(2, '0')))), effectRows(k, group));
+        h('span', { class: 'ct-share-cards', 'aria-hidden': 'true' }, spell.example.slice(0, 4).map((c) => face(c.e + '-' + String(c.v).padStart(2, '0')))), effectsNow(k, group));
     }),
     h('h3', null, S.points), scoreTable(group), btn(S.close, () => box.close(''), 'primary')]);
 }
@@ -272,8 +284,7 @@ function showMore() {
     h('details', { class: 'ct-help' }, h('summary', null, S.howTitle), howList()),
     solo() ? null : [h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons())],
     s.expansion === 'schism' ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
-    s.variant ? h('details', { class: 'ct-help' }, h('summary', null, S.variant.title), h('ul', null, variantLines(s.players.length).map((x) => h('li', null, x)))) : null,
-    s.echo ? h('details', { class: 'ct-help' }, h('summary', null, S.echo.title), h('ul', null, S.echo.rules.map((x) => h('li', null, x)))) : null,
+    s.rules ? h('details', { class: 'ct-help' }, h('summary', null, S.switches.inGame), h('ul', null, ruleLines(s.rules))) : null,
     s.phase !== 'over' ? [
       h('h3', null, S.more.counters), h('p', { class: 'ax-note' }, S.more.countersNote),
       h('div', { class: 'ct-stepper' }, btn('−', () => cap(-1), '', { 'aria-label': S.more.less }), h('b', null, s.players[p].counters), btn('+', () => cap(1), '', { 'aria-label': S.more.plus })),
@@ -706,10 +717,10 @@ function bar(s, p) {
         if (left.length) lay({ t: 'unlearn', spell: spell.id, cards }, left, stay.length); else act({ t: 'unlearn', spell: spell.id, cards });
       };
       const canCastNow = s.phase === 'main' && spell.kind && spell.kind !== 'enchantment' && !s.used && !s.recalled && !sel.part.length;
-      const fx = castEffect(spell, m.school);
+      const fx = castEffect(spell, m.school, { rules: s.rules });
       if (canCastNow && canDrawThree(spell, m.school)) buttons.push(btn(fill(S.do.cast, { effect: fill(S.effect.draw, { n: 3 }) }), () => act({ t: 'cast', spell: spell.id, extra: true }), 'primary'));
       if (canCastNow && spell.kind === 'conjuration' && holdsSeal(s, p, 'symmetry')) buttons.push(btn(S.seals.symmetry, () => pickCard(sealName('symmetry'), s.array.filter(Boolean), fill(S.seals.symmetrySay, { n: fx.draw - 1 }), S.seals.symmetryGo, (id) => act({ t: 'cast', spell: spell.id, from: id }))));
-      if (canCastNow) buttons.push(btn(fill(S.do.cast, { effect: fill(fx.draw && fx.take ? S.effect.both : fx.draw ? S.effect.draw : S.effect.trade, { n: fx.draw, d: fx.discard }) }), () => act({ t: 'cast', spell: spell.id }), 'primary'));
+      if (canCastNow) buttons.push(btn(fill(S.do.cast, { effect: effectSay(fx, S.effect) }), () => act({ t: 'cast', spell: spell.id }), 'primary'));
       buttons.push(btn(sel.part.length ? fill(S.do.unlearnSome, { n: sel.part.length }) : S.do.unlearn, back, sel.part.length ? 'primary' : ''));
       buttons.push(btn(S.do.reshape, () => showReshape(spell.id)));
       const stay = readings(spell.cards.filter((id) => !sel.part.includes(id)), spell, enchMax())[0];
@@ -749,7 +760,7 @@ function bar(s, p) {
     s.trade && s.trade.look ? (s.trade.discard ? btn(S.seals.look, () => { const box = dialog(sealName('breadth'), [h('p', null, S.seals.lookSay), h('div', { class: 'ct-share-cards' }, s.trade.look.map((id) => face(id))), btn(S.close, () => box.close(''), 'primary')]); })
       : btn(S.seals.breadth, () => showSwap(s.trade.look, S.seals.breadthTake, (x) => act({ t: 'breadth', card: x.give, out: x.take }), s.array.filter(Boolean), S.seals.breadthOut, sealName('breadth')))) : null,
   ];
-  const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }) }) : S.say.tradeTake)
+  const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }), t: t('cards', { n: s.trade.take }) }) : fill(S.say.tradeTake, { n: s.trade.take }))
     : s.swap ? S.say.swap : s.delayed && !s.collected && s.phase === 'main' ? S.say.delayed
     : canContinue(s, p) ? S.seals.offer : now === 'collection' ? (s.released && m.aside ? S.say.aside : s.released && m.song === 'now' ? S.say.song : s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
       : s.lastTurn ? (s.expansion && s.ending === 'rift' ? S.say.lastRift : S.say.lastTurn)
@@ -773,6 +784,7 @@ function lobby() {
   const codeInput = h('input', { class: 'ct-input ct-code', id: 'ct-code', maxlength: 6, autocapitalize: 'characters', autocomplete: 'off', 'data-fk': 'code' });
   const last = store.get('table:last', null);
   return panel(h('h1', null, S.title), h('p', null, fill(S.intro, { title: SITE.title })),
+    designer ? h('p', { class: 'ct-notice' }, S.switches.lobby) : null,
     error ? h('p', { class: 'ct-error' }, error) : null,
     last ? btn(fill(S.rejoin, { code: last }), () => { location.hash = last; }) : null,
     nameForm((name) => open([{ id: me, name }]), busy ? S.creating : S.create),
@@ -813,42 +825,67 @@ function waiting() {
   const sitForm = () => nameForm((name) => send({ t: 'sit', id: me, name }, () => canSit(game.seats, game.table)), S.sit);
   const claim = () => h('div', { class: 'ct-choices' }, seats.filter((x) => !x.bot).map((x) => btn(fill(S.am, { name: x.name }), () => { store.set('table:me', x.id); location.reload(); })));
   if (seat() < 0 && free) {
-    return panel(h('h1', null, fill(S.sitTitle, { name: joined(seats.map((x) => x.name)) })), h('p', null, fill(S.intro, { title: SITE.title })), error ? h('p', { class: 'ct-error' }, error) : null, sitForm(),
+    return panel(h('h1', null, fill(S.sitTitle, { name: joined(seats.map((x) => x.name)) })), h('p', null, fill(S.intro, { title: SITE.title })), rulesNote(), error ? h('p', { class: 'ct-error' }, error) : null, sitForm(),
       h('p', { class: 'ax-label' }, S.wasHere), claim());
   }
   if (seat() < 0) {
     return panel(h('h1', null, S.who), h('p', null, seats.length < MAX_SEATS ? S.whoPlaying : S.whoNote), claim());
   }
-  if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote), error ? h('p', { class: 'ct-error' }, error) : null, computerPicker());
+  if (seats.length < 2) return panel(h('h1', null, S.wait), h('p', { class: 'ct-bigcode' }, code), h('div', { class: 'ct-buttons' }, shareButtons()), h('p', { class: 'ax-note' }, S.waitNote), error ? h('p', { class: 'ct-error' }, error) : null, designer ? designerPanel() : rulesNote(), computerPicker());
   if (game.table && game.table.phase !== 'over') return panel(h('h1', null, S.nextDeal), h('p', null, S.nextDealNote));
   return panel(h('h1', null, joined(seats.map((x) => x.name))), solo() ? h('p', null, S.solo.how) : aloneNext() ? [h('p', null, S.computer.how), seats.length < MAX_SEATS ? [h('p', { class: 'ax-note' }, S.computer.invite), h('div', { class: 'ct-buttons' }, shareButtons())] : null] : seats.length < MAX_SEATS ? [h('p', null, fill(S.more_, { n: seats.length, max: MAX_SEATS })), h('div', { class: 'ct-buttons' }, shareButtons())] : null, error ? h('p', { class: 'ct-error' }, error) : null, setupForm());
 }
-/** The Schism is for two, so with more seats that choice falls back to the plain game. */
-const gameFor = (seats) => (comingBots().length || setup.game === 'schism' && seats !== 2 ? null : setup.game);
+/** The Schism is for two, so with more seats that choice falls back to the plain game, which is also the only one with rules on trial. */
+const gameFor = (seats) => (comingBots().length || game.fixed || setup.game === 'schism' && seats !== 2 ? null : setup.game);
 /** Against the computer: your place in the order of play, or null for a random one. */
 const placeNow = (seats) => (aloneNext() && setup.place >= 1 && setup.place <= seats ? setup.place : null);
 const firstSeat = (seats, seed) => { const place = placeNow(seats); return place ? (coming().findIndex((x) => x.id === me) - (place - 1) + seats) % seats : seed % seats; };
-/** The rules on trial, for the plain game only; null for today's rules. */
-const variantNow = (seats) => (!gameFor(seats) && Object.hasOwn(VARIANTS, setup.variant || '') ? setup.variant : null);
-/** Echo at four players, also for the plain game only. */
-const echoNow = (seats) => seats === ECHO_SEATS && !gameFor(seats) && !!setup.echo;
-const variantLines = (seats) => [fill(seats < VARIANTS.deal5.from ? S.variant.dealTwo : S.variant.deal, { n: handSizeFor(seats, 'deal5'), keep: handSizeFor(seats, 'deal5') - 1 }), ...S.variant.rules];
+/** The rules on trial for the next deal: the ones fixed for this table, or what was picked in the form below. */
+const picked = () => game.fixed || [...(setup.variant ? TEST_RULES : []), ...(setup.echo ? ['echo4'] : [])];
+const rulesNow = (seats) => (gameFor(seats) ? [] : rulesFor(picked(), seats));
+const ruleLines = (rules) => rules.map((k) => h('li', null, ruleSay(k)));
+const ruleSay = (k) => fill(S.switches.rules[k].say, { n: handSizeFor(MAX_SEATS, ['five']), keep: handSizeFor(MAX_SEATS, ['five']) - 1 });
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Is this exactly the set testers are offered, apart from Echo? */
+const isTest = (rules, seats) => same(rules.filter((k) => k !== 'echo4'), rulesFor(TEST_RULES, seats));
+/** What was chosen for this table, for everyone at it. */
+function rulesNote(seats = null) {
+  if (!game.fixed) return null;
+  const rules = seats ? rulesFor(game.fixed, seats) : game.fixed;
+  return h('section', { class: 'ct-how' }, h('h2', null, S.switches.table), rules.length ? h('ul', null, ruleLines(rules)) : h('p', null, S.switches.none));
+}
+/** The designer's switches. Each tap is saved at the table, so everyone who joins gets the same rules. `redraw` is for a dialog. */
+function designerPanel(redraw = () => {}) {
+  const W = S.switches;
+  const seats = coming().length;
+  const was = game.fixed;
+  const choose = async (rules) => { await send({ t: 'rules', rules }, () => same(game.fixed, was)); redraw(); };
+  const on = was || [];
+  const preset = (name, rules) => btn(name, () => choose(rules), '', { 'aria-pressed': String(same(was, rules)), 'data-fk': 'preset-' + name, disabled: busy });
+  return h('fieldset', { class: 'ct-options ct-designer' }, h('legend', { class: 'ax-label' }, W.title),
+    h('p', { class: 'ax-note' }, W.note),
+    h('div', { class: 'ct-buttons' }, preset(W.open, null), preset(W.today, []), preset(W.test, TEST_RULES)),
+    h('p', { class: 'ax-note', role: 'status' }, was ? W.fixedNote : W.openNote),
+    Object.keys(SWITCHES).map((k) => h('label', { class: 'ct-option' },
+      h('input', { type: 'checkbox', checked: on.includes(k), 'data-fk': 'switch-' + k, disabled: busy, onchange: (e) => choose(Object.keys(SWITCHES).filter((x) => (x === k ? e.target.checked : on.includes(x)))) }),
+      h('span', null, h('b', null, W.rules[k].name), h('small', null, ruleSay(k) + (seats > 1 && !rulesFor([k], seats).length ? ' ' + fill(W.idle, { n: seats }) : ''))))));
+}
 const levelNow = () => (LEVELS.includes(setup.level) ? setup.level : 'steady');
 const placeSay = (seats) => (placeNow(seats) ? fill(S.computer.placeNote, { place: S.computer.places[placeNow(seats) - 1] }) : S.computer.placeRandom);
 /** Computer players who fill empty seats: one more, or one fewer. `redraw` is for a dialog, which paint() doesn't touch. */
 function computerPicker(redraw = () => {}) {
   if (solo()) return null;
   const list = comingBots();
-  const change = async (move, still) => { await send(move, still); redraw(); };
+  const change = async (move, when) => { await send(move, when); redraw(); };
   const names = game.seats.map((x) => x.name);
   const name = () => { for (let n = 1; ; n++) if (!names.includes(fill(S.computer.nameOf, { n }))) return fill(S.computer.nameOf, { n }); };
   const has = list.length;
-  const same = () => comingBots().length === has;
+  const still = () => comingBots().length === has;
   return h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, S.computer.add),
     h('div', { class: 'ct-stepper' },
-      btn('−', () => change({ t: 'leave', id: list.at(-1).id }, same), '', { 'aria-label': S.computer.removeOne, 'data-fk': 'bot-less', disabled: busy || !has }),
+      btn('−', () => change({ t: 'leave', id: list.at(-1).id }, still), '', { 'aria-label': S.computer.removeOne, 'data-fk': 'bot-less', disabled: busy || !has }),
       h('b', { 'aria-label': fill(S.computer.count, { n: has }) }, has),
-      btn('+', () => change({ t: 'sit', id: me + '!' + newId(), name: name(), bot: true }, () => same() && canSit(game.seats, game.table)), '', { 'aria-label': S.computer.addOne, 'data-fk': 'bot-more', disabled: busy || !canSit(game.seats, game.table) })),
+      btn('+', () => change({ t: 'sit', id: me + '!' + newId(), name: name(), bot: true }, () => still() && canSit(game.seats, game.table)), '', { 'aria-label': S.computer.addOne, 'data-fk': 'bot-more', disabled: busy || !canSit(game.seats, game.table) })),
     h('p', { class: 'ax-note' }, S.computer.addNote));
 }
 function setupForm(done = () => {}) {
@@ -857,27 +894,41 @@ function setupForm(done = () => {}) {
     const seats = coming().length;
     const chosen = gameFor(seats);
     const note = h('p', { class: 'ax-note', role: 'status' }, placeSay(seats));
-    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: variantNow(seats), echo: echoNow(seats) };
+    const value = { game: chosen, ending: setup.ending, level: levelNow(), variant: setup.variant || null, echo: !!setup.echo };
     const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([v, name, note]) => h('label', { class: 'ct-option' },
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), computerPicker(draw), comingBots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly),
-      aloneNext() ? [h('p', { class: 'ax-label' }, S.computer.place), h('div', { class: 'ct-place' }, segmented({ label: S.computer.place, options: [{ value: 0, label: S.computer.random }, ...S.computer.places.slice(0, seats).map((label, i) => ({ value: i + 1, label }))], value: placeNow(seats) || 0, onChange: (v) => { setup = { ...setup, place: Number(v) }; store.set('table:setup', setup); note.textContent = placeSay(seats); } }))] : null] : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
+    const W = S.switches;
+    const focus = box.contains(document.activeElement) ? document.activeElement.dataset.fk : null;
+    put(clear(box), designer ? designerPanel(draw) : rulesNote(seats), computerPicker(draw), comingBots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly),
+      aloneNext() ? [h('p', { class: 'ax-label' }, S.computer.place), h('div', { class: 'ct-place' }, segmented({ label: S.computer.place, options: [{ value: 0, label: S.computer.random }, ...S.computer.places.slice(0, seats).map((label, i) => ({ value: i + 1, label }))], value: placeNow(seats) || 0, onChange: (v) => { setup = { ...setup, place: Number(v) }; store.set('table:setup', setup); note.textContent = placeSay(seats); } }))] : null] : game.fixed ? null : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
-      chosen ? null : [pick(S.variant.which, 'variant', [[null, S.variant.today, S.variant.todayNote], ['deal5', S.variant.test, S.variant.testNote]]), variantNow(seats) ? h('ul', { class: 'ct-variant-rules' }, variantLines(seats).map((x) => h('li', null, x))) : null],
-      seats === ECHO_SEATS && !chosen ? [pick(S.echo.which, 'echo', [[false, S.echo.plain, S.echo.plainNote], [true, S.echo.add, S.echo.addNote]]), echoNow(seats) ? h('ul', { class: 'ct-variant-rules' }, S.echo.rules.map((x) => h('li', null, x))) : null] : null,
+      chosen || game.fixed ? null : [
+        pick(W.which, 'variant', [[null, W.today, W.todayNote], ['deal5', W.test, W.testNote]]), setup.variant ? h('ul', { class: 'ct-variant-rules' }, seats < SWITCHES.five.from ? h('li', null, fill(W.dealTwo, { n: handSizeFor(seats) })) : null, ruleLines(rulesFor(TEST_RULES, seats))) : null,
+        seats === SWITCHES.echo4.from ? [pick(W.deck, 'echo', [[false, W.plain, W.plainNote], [true, W.add, W.addNote]]), setup.echo ? h('ul', { class: 'ct-variant-rules' }, ruleLines(['echo4'])) : null] : null],
       aloneNext() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !comingBots().length ? ' ' + S.schismTwo : '')),
       seats > 1 ? btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary') : null);
+    if (focus) box.querySelector(`[data-fk="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
   };
   draw();
   return box;
 }
 async function again() { if (!(await remind())) return; const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
-const gameName = (s) => (s.echo ? fill(S.echo.name, { game: plainName(s) }) : plainName(s));
-const plainName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : s.variant ? S.variant.name : S.setup.plain);
+const gameName = (s) => (hasRule(s, 'echo4') ? fill(S.switches.withEcho, { game: plainName(s) }) : plainName(s));
+const plainName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : ruleTag(s) ? fill(S.switches.game, { rules: ruleTag(s).toLowerCase() }) : S.setup.plain);
+/** What to call the rules on trial in this game, Echo aside: null if there are none. */
+const ruleTag = (s) => (!(s.rules || []).some((k) => k !== 'echo4') ? null : isTest(s.rules, s.players.length) ? S.switches.test : S.switches.chosen);
+/** Every switch and how it was set, for the log: what a game was played with is never left to guess. */
+const switchLine = (s) => S.switches.log + ': ' + Object.keys(SWITCHES).map((k) => S.switches.rules[k].name + ' ' + (hasRule(s, k) ? S.switches.on : rulesFor([k], s.players.length).length ? S.switches.off : fill(S.switches.noEffect, { n: s.players.length }))).join('; ');
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
-const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen, variantNow(seats), { echo: echoNow(seats), computers: comingBots().length > 0 || game.reseated }), ...(variantNow(seats) ? { variant: variantNow(seats) } : {}), ...(echoNow(seats) ? { echo: true } : {}), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(comingBots().length ? { level: levelNow() } : {}) }, () => coming().length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+const start = (seats) => {
+  const chosen = gameFor(seats); const rules = rulesNow(seats); const { fixed } = game;
+  const before = game.table && game.table.seed; const seed = newSeed();
+  send({ t: 'start', v: versionFor(seats, chosen, { rules, computers: comingBots().length > 0 || game.reseated }), ...(rules.length ? { rules } : {}), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(comingBots().length ? { level: levelNow() } : {}) },
+    () => coming().length === seats && same(game.fixed, fixed) && (game.table ? game.table.seed : undefined) === (before ?? undefined));
+  lookBack = false; sel = none();
+};
 
 const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
@@ -1001,8 +1052,7 @@ function resultText(s) {
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
     fill(S.over.code, { code, n: game.deals.length }),
     gameName(s), solo() ? S.solo.log : bots().length ? fill(S.computer.log, { names: joined(bots().filter((p) => p < names.length).map((p) => names[p])), level: S.computer.levels[game.level || 'steady'][0] }) : null,
-    s.variant ? S.variant.title + ': ' + variantLines(s.players.length).join(' ') : null,
-    s.echo ? S.echo.title + ': ' + S.echo.rules.join(' ') : null,
+    switchLine(s), s.rules ? S.switches.inGame + ': ' + s.rules.map(ruleSay).join(' ') : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
     firstLabel(s) + ': ' + names[r.first], O.rounds + ': ' + r.rounds, O.droughtRounds + ': ' + r.droughtRounds, H.droughtAt ? S.detail.droughtAt + ': ' + fill(O.minutes, { n: H.droughtAt }) : null, S.detail.leads + ': ' + H.leads,
@@ -1149,14 +1199,15 @@ function table(s) {
       h('div', { class: 'ct-turn' },
         h('h1', null, !live ? (s.expansion ? S.setup[s.expansion] : S.title) : s.peek && s.peek.p !== s.turn ? (isYou(s.peek.p) ? S.yourChoice : fill(S.theirChoice, { name: who(s.peek.p) })) : isYou(s.turn) ? S.yourTurn : fill(S.theirTurn, { name: who(s.turn) })),
         !live && s.expansion === 'schism' ? h('span', null, S.setup.short[s.ending]) : null,
-        live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : finalRound(s) ? ' · ' + S.variant.last : '')) : null,
-        live && s.variant ? h('span', { class: 'ct-variant' }, S.variant.tag) : null,
-        live && s.echo ? h('span', { class: 'ct-variant' }, S.echo.tag) : null,
+        live ? h('span', null, fill(S.round, { n: s.round }) + (s.phase === 'drought' ? ' · ' + S.drought : '') + (s.lastTurn ? ' · ' + S.last : finalRound(s) ? ' · ' + S.switches.last : '')) : null,
+        live && ruleTag(s) ? h('span', { class: 'ct-variant' }, ruleTag(s)) : null,
+        live && hasRule(s, 'echo4') ? h('span', { class: 'ct-variant' }, S.switches.echo) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
       h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log)),
       h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !undoable() || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
     solo() ? soloTabs(s, p) : null,
     ['binding', 'schools'].includes(s.phase) && earlier().length ? h('section', { class: 'ct-kept' }, h('p', null, S.past.kept), btn(S.past.last, () => look(earlier().at(-1).table.startedAt), 'quiet')) : null,
+    s.phase === 'binding' && s.rules ? h('section', { class: 'ct-how' }, h('h2', null, S.switches.inGame), h('ul', null, ruleLines(s.rules))) : null,
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
     h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [narrow.matches ? null : rivals, h('div', { class: 'ct-mid' }, s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, book, narrow.matches ? rivals : hand)]),
     narrow.matches ? h('div', { class: 'ct-dock' }, hand, under) : under);
@@ -1175,7 +1226,7 @@ function paint() {
   const s = game.table;
   const playing = !!s && seat() >= 0 && seat() < s.players.length;
   const at = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null;
-  if (!playing && at && document.activeElement.tagName === 'INPUT' && document.activeElement.value) return; // never wipe what is being typed
+  if (!playing && at && document.activeElement.tagName === 'INPUT' && document.activeElement.type !== 'checkbox' && document.activeElement.value) return; // never wipe what is being typed
   if (playing) {
     const m = s.players[seat()];
     sel.hand = sel.hand.filter((id) => m.hand.includes(id));
@@ -1206,7 +1257,7 @@ let seen = 0; // how many moves the page has shown
 /** Connect to the room in `code`. */
 async function enter() {
   if (room) room.close();
-  loaded = false; seen = 0; view = 0; viewing = null; past = null; moves = []; live = game = { seats: [], notes: [], answers: {}, trials: [], steps: [], table: null, undo: null };
+  loaded = false; seen = 0; view = 0; viewing = null; past = null; moves = []; live = game = { seats: [], notes: [], answers: {}, trials: [], steps: [], table: null, undo: null, fixed: null };
   room = await openRoom(code, {
     onMoves(all) {
       const old = live.table;

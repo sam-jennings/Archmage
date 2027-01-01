@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createComputer, describe, known, loadPlayer } from '../table/computer.js';
-import { apply, check, deal, fullDeck, pastGames, replay, score, totalCards, versionFor } from '../table/game.js';
+import { SWITCHES, TEST_RULES, rulesFor, apply, check, deal, fullDeck, pastGames, replay, score, totalCards, versionFor } from '../table/game.js';
 
 const play = await loadPlayer(readFileSync(new URL('../table/computer.wasm', import.meta.url)));
 const numbers = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed; };
 
-async function game(seats, seed, levels, variant = null, echo = false) {
-  let s = deal({ seed, first: seed % seats, at: 1, variant, echo }, seats);
+async function game(seats, seed, levels, rules = []) {
+  let s = deal({ seed, first: seed % seats, at: 1, rules }, seats);
   const steps = [{ n: 0, s }];
   const lost = [];
   const players = s.players.map(() => createComputer(async (x) => play(x), numbers(seed + 1), (_, want) => lost.push(want)));
@@ -21,7 +21,7 @@ async function game(seats, seed, levels, variant = null, echo = false) {
     const next = apply(s, m, n);
     assert.notEqual(next, s, 'possible: ' + JSON.stringify(m));
     s = next; steps.push({ n, s, p, t: m.t });
-    assert.equal(totalCards(s), fullDeck(seats, echo).length);
+    assert.equal(totalCards(s), fullDeck(seats, rulesFor(rules, seats)).length);
   }
   assert.deepEqual(lost, [], 'every planned step could be made');
   return steps;
@@ -35,7 +35,7 @@ test('plays whole games within the rules, at every level and table size', async 
 
 test('plays the test rules too, and everyone gets the same number of turns', async () => {
   for (const seats of [2, 3, 4, 5, 6]) for (let seed = 1; seed <= 3; seed++) {
-    const { s } = (await game(seats, seed * 57 + seats, ['gentle', 'steady'], 'deal5')).at(-1);
+    const { s } = (await game(seats, seed * 57 + seats, ['gentle', 'steady'], TEST_RULES)).at(-1);
     const turns = s.players.map((_, p) => s.log.filter((e) => e.p === p && (e.k === 'turn' || e.k === 'begins')).length);
     assert.equal(new Set(turns).size, 1, turns.join());
   }
@@ -57,12 +57,27 @@ test('has every counter back for learning after it casts', async () => {
   assert.ok(both > 0, 'some turn both casts and learns');
 });
 
-test('is told when the game has the end check, and nothing else changes', () => {
+test('is told which rules on trial change how to play, and nothing else changes', () => {
   const steps = [{ n: 0, s: deal({ seed: 4, first: 0, at: 1 }, 2) }];
-  const told = describe(steps, 0, 'bind', 'strong', [1, 2]);
-  const test = describe([{ n: 0, s: { ...steps[0].s, variant: 'deal5' } }], 0, 'bind', 'strong', [1, 2]);
-  assert.deepEqual([told[0], test[0]], [2, 12]);
-  assert.deepEqual(test.slice(1), told.slice(1));
+  const told = (rules) => describe([{ n: 0, s: { ...steps[0].s, rules } }], 0, 'bind', 'strong', [1, 2]);
+  const none = describe(steps, 0, 'bind', 'strong', [1, 2]);
+  assert.deepEqual([[], ['five', 'nowild'], ['endcheck'], ['echo4'], ['newtrade'], ['counter'], Object.keys(SWITCHES)].map((x) => told(x)[0]), [2, 2, 12, 22, 42, 82, 152]);
+  assert.deepEqual(told(Object.keys(SWITCHES)).slice(1), none.slice(1));
+});
+
+test('plays every mix of the switches within the rules, at every table size', { concurrency: true }, async () => {
+  const keys = Object.keys(SWITCHES);
+  for (const seats of [2, 3, 4, 5, 6]) {
+    const able = rulesFor(keys, seats);
+    for (let mix = 0; mix < 2 ** able.length; mix++) await game(seats, mix * 7 + seats, ['gentle', 'steady'], able.filter((_, i) => mix >> i & 1));
+  }
+  for (const seats of [3, 4]) await game(seats, 5, ['strong', 'steady'], keys);
+});
+
+test('uses the new trade: Transfigurations get cast, which they hardly are today', async () => {
+  const casts = async (rules) => { let n = 0; for (let seed = 1; seed <= 8; seed++) n += (await game(3, seed, ['steady'], rules)).at(-1).s.log.filter((e) => e.k === 'cast' && e.kind === 'transfiguration').length; return n; };
+  const [today, tried] = [await casts([]), await casts(['newtrade'])];
+  assert.ok(tried >= 8 && tried > 2 * today, `${today} today, ${tried} with the new trade`);
 });
 
 test('steady beats gentle', async () => {
@@ -97,28 +112,29 @@ test('a room remembers which seats the computer plays, and each game its level',
 
 test('plays Echo at four players, with the test rules and without', async () => {
   let used = 0;
-  for (const variant of [null, 'deal5']) for (let seed = 1; seed <= 4; seed++) {
-    const steps = await game(4, seed * 77, ['gentle', 'steady'], variant, true);
-    assert.deepEqual(describe(steps.slice(0, 1), 0, 'bind', 'steady', [1, 2])[0], variant ? 31 : 21);
+  for (const more of [[], TEST_RULES]) for (let seed = 1; seed <= 4; seed++) {
+    const steps = await game(4, seed * 77, ['gentle', 'steady'], [...more, 'echo4']);
+    assert.deepEqual(describe(steps.slice(0, 1), 0, 'bind', 'steady', [1, 2])[0], more.length ? 31 : 21);
     used += steps.at(-1).s.players.flatMap((x) => x.book.flatMap((sp) => sp.cards)).filter((id) => id.startsWith('echo')).length;
   }
-  await game(4, 9, ['strong', 'steady'], 'deal5', true);
+  await game(4, 9, ['strong', 'steady'], [...TEST_RULES, 'echo4']);
   assert.ok(used > 20, 'Echo cards end up in spells: ' + used);
 });
 
 const sit = (id, name, bot) => ({ t: 'sit', id, name, ...(bot ? { bot } : {}) });
-const begin = (seats, seed, more = {}) => ({ t: 'start', v: versionFor(seats, null, more.variant, { echo: more.echo, computers: true }), seed, first: 0, at: seed, level: 'steady', ...more });
+const begin = (seats, seed, more = {}) => ({ t: 'start', v: versionFor(seats, null, { rules: more.rules, computers: true }), seed, first: 0, at: seed, level: 'steady', ...more });
 
 test('Echo at four: 79 cards, one counter, five-card Enchantments; only at four, and only in the plain game', () => {
   const four = [sit('a', 'Ana'), sit('b', 'Ben'), sit('a!x', 'Computer 1', true), sit('a!y', 'Computer 2', true)];
-  const { table } = replay([...four, begin(4, 5, { echo: true, variant: 'deal5' })]);
+  const { table } = replay([...four, begin(4, 5, { rules: [...TEST_RULES, 'echo4'] })]);
+  assert.deepEqual(replay([...four, begin(4, 5, { echo: true, variant: 'deal5' })]).table, table, 'a game from before the switches');
   assert.deepEqual([totalCards(table), table.players.map((x) => x.counters).join(), table.players[0].hand.length], [79, '1,1,1,1', 5]);
   const ids = ['radiance-07', 'void-07', 'flux-07', 'aether-07', 'echo-07'];
   const rigged = { ...table, phase: 'main', turn: 0, collected: true, players: table.players.map((x, i) => (i ? x : { ...x, hand: ids })) };
   const made = (s) => apply(s, { t: 'learn', p: 0, cards: ids }, 9).players[0].book[0].kind;
-  assert.deepEqual([made(rigged), made({ ...rigged, echo: undefined })], ['enchantment', null]);
+  assert.deepEqual([made(rigged), made({ ...rigged, rules: [] })], ['enchantment', null]);
   assert.equal(replay([...four.slice(0, 3), begin(3, 5, { echo: true })]).table, null);
-  assert.equal(replay([...four, begin(4, 5, { echo: true, game: 'duels' })]).table, null);
+  assert.equal(replay([...four, begin(4, 5, { rules: ['echo4'], game: 'duels' })]).table, null);
   assert.equal(totalCards(replay([...four, begin(4, 5)]).table), 62);
 });
 

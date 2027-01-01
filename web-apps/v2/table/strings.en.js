@@ -32,17 +32,26 @@ export const S = {
     invite: 'Someone else can join too. Send the link and wait for them before you deal.', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
   },
   // Rules on trial in the plain game
-  variant: {
+  switches: {
     which: 'Which rules?', today: 'Today’s rules', todayNote: 'As in the rulebook.', test: 'Test rules', testNote: 'Three changes being tried: the deal, the opening Array and how the game ends.',
-    title: 'Test rules', tag: 'Test rules', name: 'Plain game, test rules', last: 'Last round',
-    deal: 'You’re each dealt {n} cards instead of 7. You still put 1 in the Arcane Reserve, so you start with {keep}.', dealTwo: 'With two players you’re still dealt {n} cards.',
-    rules: ['The Array never starts with a wild.', 'Before each Drought round, if there isn’t a card left for everyone, the game ends.'],
-  },
-  // On trial: Echo at four players
-  echo: {
-    which: 'Which deck?', plain: 'Four energies', plainNote: 'The usual deck for four players, 62 cards.', add: 'With Echo', addNote: 'On trial at four players: a fifth energy and 2 more wilds, 79 cards.',
-    title: 'Echo at four players', tag: 'Echo', name: '{game}, with Echo',
-    rules: ['The deck also has the 15 Echo cards and 2 more wilds, 79 cards in all.', 'You still start with one counter.', 'An Enchantment can have up to 5 cards.'],
+    dealTwo: 'With two players you’re still dealt {n} cards.',
+    deck: 'Which deck?', plain: 'Four energies', plainNote: 'The usual deck for four players, 62 cards.', add: 'With Echo', addNote: 'On trial at four players: a fifth energy and 2 more wilds, 79 cards.',
+    chosen: 'Chosen rules', echo: 'Echo', game: 'Plain game, {rules}', withEcho: '{game}, with Echo', last: 'Last round',
+    table: 'Rules chosen for this table', none: 'Today’s rules, as in the rulebook.', inGame: 'Rules being tried in this game',
+    log: 'Rule switches', on: 'on', off: 'off', noEffect: 'no effect with {n} players',
+    // Only for the designer
+    title: 'Designer options', lobby: 'Designer options are on. Open a table, and you can choose its rules there.',
+    note: 'Turn on any mix of the rules you’re testing. They’re for the plain game. Send people the table’s link with the Share or Copy button. They’ll play the rules you choose here and won’t see these switches.',
+    open: 'Let players choose', openNote: 'Nothing is fixed yet. Whoever deals gets the usual choices.', fixedNote: 'Fixed for every deal at this table until you change it.',
+    idle: 'No effect with {n} players.',
+    rules: {
+      five: { name: 'Five-card deal', say: 'With three or more players, you’re each dealt {n} cards instead of 7. You still put 1 in the Arcane Reserve, so you start with {keep}.' },
+      nowild: { name: 'No wild in the opening Array', say: 'The Array never starts with a wild.' },
+      endcheck: { name: 'End check', say: 'Before each Drought round, if there isn’t a card left for everyone, the game ends.' },
+      echo4: { name: 'Echo at four players', say: 'With four players, the deck also has the 15 Echo cards and 2 more wilds, 79 cards in all. You still start with one counter. An Enchantment can have up to 5 cards.' },
+      newtrade: { name: 'New Transfiguration trade', say: 'When you cast a Transfiguration, discard 1 card and take 1 from the Array. With 4 or more cards in the spell, take 2, one at a time. A Perfect Transmutation does the same after it draws.' },
+      counter: { name: 'One starting counter', say: 'With five or six players, you start with one counter instead of two.' },
+    },
   },
   you: 'You', youObject: 'you', yourTurn: 'Your turn', yourChoice: 'Your choice', theirChoice: '{name}’s choice', theirTurn: '{name}’s turn', round: 'Round {n}', drought: 'Drought', last: 'Last turn',
   source: 'Source', array: 'Array', reserve: 'Reserve', released: 'Released Reserve', reserveFull: 'Arcane Reserve', empty: 'empty',
@@ -186,7 +195,7 @@ export const S = {
     castingNone: 'Pick cards from your hand to learn a spell, or end your turn.',
     learning: 'Pick cards to learn, or tap a spell to change it.',
     spent: 'Your counters are used. End your turn when you’re ready.',
-    trade: 'Discard {d}, then take 1 card from the Array.', tradeTake: 'Now take 1 card from the Array.',
+    trade: 'Discard {d}, then take {t} from the Array.', tradeTake: ['Now take {n} card from the Array.', 'Now take {n} cards from the Array, one at a time.'],
     swap: 'You may swap one of the cards that came back for a card in the Array.', delayed: 'Cast your spells first, then collect 1 card. After you collect, you can’t cast.',
     aside: 'Collect the card you set aside: tap the Released Reserve.', song: 'Grave-Song: tap the Released Reserve to look at the top 3 cards and take 1.',
     waiting: 'Plan ahead: pick cards to see what they would make.',
@@ -198,8 +207,8 @@ export const S = {
     empower: 'Add to make {spell}', empowerAnyway: 'Add these anyway', cast: 'Cast: {effect}', unlearnSome: ['Take back {n} card', 'Take back {n} cards'], unlearn: 'Take back the whole spell',
     reshape: 'Reshape', end: 'End turn', undo: 'Undo', log: 'All moves so far', notes: 'Notes', more: 'More', clear: 'Clear', spells: 'Spells', schools: 'Schools', rites: 'Rites', rite: 'Perform a Rite', duel: 'Duel', duels: 'Duels', rituals: 'Rituals', swap: 'Swap a card', delay: 'Cast first, collect later',
   },
-  effect: { draw: 'draw {n}', trade: 'discard {d}, take 1', both: 'draw {n}, then discard {d} and take 1' },
-  effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for 1', both: 'Draw {n}, trade {d} for 1', always: ['+{n} counter', '+{n} counters'] },
+  effect: { draw: 'draw {n}', trade: 'discard {d}, take {t}', both: 'draw {n}, then discard {d} and take {t}' },
+  effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for {t}', both: 'Draw {n}, trade {d} for {t}', always: ['+{n} counter', '+{n} counters'] },
   canCast: 'Cast:', fits: 'fits', marked: 'Marked cards would fit.', noneFit: 'Nothing in your hand finishes this.',
   pickMore: ['Pick {n} more card to make a spell.', 'Pick {n} more cards to make a spell.'], noSpellYet: 'These don’t make a spell.',
   // What a change does to your score, before you make it

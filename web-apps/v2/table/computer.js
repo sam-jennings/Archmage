@@ -4,9 +4,11 @@
 // The thinking is done by computer.wasm, built from tools/computer-player/ (the simulated players
 // used to test rules). This file tells it what its seat can see, and turns its answer into moves.
 // It never gets another player's hand or the order of the Source: only what has been seen openly.
-import { ENERGIES, actor, apply, card, check, countersLeft, deckFor, inPlay, step } from './game.js';
+import { ENERGIES, actor, apply, card, check, countersLeft, hasRule, inPlay, step } from './game.js';
 
 export const LEVELS = ['gentle', 'steady', 'strong'];
+/** Rules on trial that change how to play, in player.cpp's order: 10 more on the level for the first, then 20, 40 and 80. The others only change the deal. */
+export const TOLD = ['endcheck', 'echo4', 'newtrade', 'counter'];
 /** The levels' own numbers in player.cpp. */
 const PHASE = { collect: 0, cast: 1, discard: 2, take: 3, learn: 4, bind: 9 };
 const KINDS = ['conjuration', 'transfiguration', 'perfect', 'enchantment'];
@@ -40,8 +42,8 @@ export function describe(steps, p, phase, level, seed) {
   const odd = s.players.flatMap((q) => q.book.filter((sp) => !sp.kind).flatMap((sp) => sp.cards)); // laid down, but not a spell: worth nothing
   const book = (q) => q.book.filter((sp) => sp.kind);
   const spell = (sp) => [KINDS.indexOf(sp.kind), sp.kind === 'conjuration' ? ENERGIES.indexOf(card(sp.cards.find((id) => !isWild(id))).e) : sp.kind === 'enchantment' ? card(sp.cards.find((id) => !isWild(id))).v - 1 : sp.lo - 1, ...list(sp.cards)];
-  return [ // ten more on the level: this game has the end check of the test rules; twenty more: Echo at four players
-    LEVELS.indexOf(level) + (s.variant ? 10 : 0) + (s.echo ? 20 : 0), ...seed, n, PHASE[phase], (p - s.first + n) % n, s.round - 1, dry ? 1 : 0,
+  return [
+    LEVELS.indexOf(level) + TOLD.reduce((n, key, i) => n + (hasRule(s, key) ? 10 << i : 0), 0), ...seed, n, PHASE[phase], (p - s.first + n) % n, s.round - 1, dry ? 1 : 0,
     phase === 'learn' ? learning(s, p) : countersLeft(s, p), countersLeft(s, p), book(me).reduce((mask, sp, i) => mask | (s.casts.includes(sp.id) ? 1 << i : 0), 0), s.trade?.discard || 0, s.trade?.take || 0,
     s.source.length, dry ? s.released.length : 0, ...list(s.array.filter(Boolean)), ...list([...s.reserve, ...odd]),
     ...s.players.flatMap((_, i) => {

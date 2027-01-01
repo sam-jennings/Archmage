@@ -13,24 +13,41 @@ import { RULES, deckSize, enchantmentMax, points, castTier } from '../data/curre
  * moves would give a different table. Three seats, four or more (`many`) and the later expansions have their own numbers, so that
  * a page loaded before they existed asks to be reloaded instead of dealing the wrong table.
  */
-const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id, echo: '8/' + RULES.id, computers: '9/' + RULES.id };
+const VERSIONS = { 2: '2/' + RULES.id, 3: '3/' + RULES.id, duels: '4/' + RULES.id, seals: '5/' + RULES.id, many: '6/' + RULES.id, deal5: '7/' + RULES.id, echo: '8/' + RULES.id, computers: '9/' + RULES.id, rules: '10/' + RULES.id };
 /** Deals that can have more than three players; the others stop at three, even if more have sat down. */
-const MANY = [VERSIONS.many, VERSIONS.deal5, VERSIONS.echo, VERSIONS.computers];
+const MANY = [VERSIONS.many, VERSIONS.deal5, VERSIONS.echo, VERSIONS.computers, VERSIONS.rules];
 export const TABLE_VERSION = VERSIONS[2];
 /**
- * `echo`: Echo at four players. `computers`: the computer plays a seat, or a seat was given up since the
+ * `rules`: some rules on trial are on. `computers`: the computer plays a seat, or a seat was given up since the
  * table opened; a page from before that was possible would count the seats, or take moves back, differently.
+ * Numbers 7 and 8 are only in games from before each rule had its own switch.
  */
-export const versionFor = (seats, game = null, variant = null, { echo = false, computers = false } = {}) => (computers ? VERSIONS.computers : echo ? VERSIONS.echo : variant ? VERSIONS[variant] : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
+export const versionFor = (seats, game = null, { rules = [], computers = false } = {}) => (rules.length ? VERSIONS.rules : computers ? VERSIONS.computers : seats > 3 ? VERSIONS.many : VERSIONS[game] || VERSIONS[seats]);
 export const canReplay = (version) => Object.values(VERSIONS).includes(version);
 export const MAX_SEATS = RULES.players.max;
 
-// Rules on trial in the plain game: the `start` move names the set as `variant`. Nothing here is in the rulebook.
-// 'deal5' (four-player length and fairness, 2027-01-01): three or more players are dealt `hand` cards, no wild
-// starts in the Array, and a Drought round begins only if there is a card for everyone.
-export const VARIANTS = { deal5: { hand: 5, from: 3 } };
+// Rules on trial in the plain game, each with its own switch. Nothing here is in the rulebook. `from` and `to`: the
+// player counts a rule changes anything for. The `start` move lists the ones that are on as `rules`.
+export const SWITCHES = {
+  five: { from: 3, to: MAX_SEATS }, // deal 5 cards; two players are still dealt 7
+  nowild: { from: 2, to: MAX_SEATS }, // a wild in the opening Array is replaced
+  endcheck: { from: 2, to: MAX_SEATS }, // a Drought round begins only if there is a card for everyone
+  echo4: { from: 4, to: 4 }, // the deck of five and six players, with four players' one starting counter
+  newtrade: { from: 2, to: MAX_SEATS }, // Transfigurations discard 1 and take 1, or take 2 with four or more cards; Perfect Transmutations too
+  counter: { from: 5, to: MAX_SEATS }, // one starting counter at five and six players
+};
+/** The set testers are offered as "Test rules" (four-player length and fairness, 2027-01-01). */
+export const TEST_RULES = ['five', 'nowild', 'endcheck'];
+const FIVE = 5;
+const NEW_TRADE = { discard: 1, take: 1, more: 2, from: 4 };
+/** Those of these rules that do something with this many players, always in the same order. */
+export const rulesFor = (list, seats) => Object.keys(SWITCHES).filter((k) => list.includes(k) && seats >= SWITCHES[k].from && seats <= SWITCHES[k].to);
+/** The rules a `start` move names. Older games have `variant` and `echo` instead. */
+const rulesIn = (m, seats) => rulesFor([...(Array.isArray(m.rules) ? m.rules : []), ...(m.variant === 'deal5' ? TEST_RULES : []), ...(m.echo ? ['echo4'] : [])], seats);
+/** Is this rule on trial on at this table? */
+export const hasRule = (s, key) => !!s.rules?.includes(key);
 /** How many cards each player is dealt, before one goes to the Arcane Reserve. */
-export const handSizeFor = (seats, variant = null) => (variant && seats >= VARIANTS[variant].from ? VARIANTS[variant].hand : RULES.setup.handSize);
+export const handSizeFor = (seats, rules = []) => (rules.includes('five') ? FIVE : RULES.setup.handSize);
 
 // The Schism v0.1, Tier 1 (expansion/the-schism/). What happens in its Drought is still open, so
 // the `start` move says which version this game tries: 'rift' keeps splitting, 'draw' drops it.
@@ -56,12 +73,14 @@ export const FORMS = { flare: 'radiance', dampen: 'void', displace: 'flux', impr
 
 /** The rulebook's group for this many players: five and six add Echo, two more wilds and a second starting counter. */
 const rulebookGroup = (seats) => RULES.players.groups.find((g) => seats >= g.min && seats <= g.max);
-/** On trial: Echo at four players (`echo` in the `start` move). The deck of five and six, with four players' one starting counter. */
-export const ECHO_SEATS = 4;
-export const groupFor = (seats, echo = false) => (echo && seats === ECHO_SEATS ? { ...rulebookGroup(5), startingCounters: rulebookGroup(ECHO_SEATS).startingCounters } : rulebookGroup(seats));
-export const deckFor = (seats, echo = false) => RULES.decks[groupFor(seats, echo).deck];
+const ONE_COUNTER = 4; // what up to four players start with
+export function groupFor(seats, rules = []) {
+  const group = rulebookGroup(rules.includes('echo4') ? 5 : seats);
+  return rules.includes('echo4') || rules.includes('counter') ? { ...group, startingCounters: rulebookGroup(ONE_COUNTER).startingCounters } : group;
+}
+export const deckFor = (seats, rules = []) => RULES.decks[groupFor(seats, rules).deck];
 /** The most cards an Enchantment can hold. */
-export const enchMaxFor = (seats, echo = false) => enchantmentMax(groupFor(seats, echo).deck);
+export const enchMaxFor = (seats, rules = []) => enchantmentMax(groupFor(seats, rules).deck);
 /** Every energy there is, in the order they are laid out; and the lowest and highest numbers, the same in both decks. */
 export const ENERGIES = RULES.decks.echo.energies;
 const { minValue: LOWEST, maxValue: HIGHEST } = deckFor(2);
@@ -89,9 +108,9 @@ export function card(id) {
 /** The card as printed. */
 export const printed = (id) => (id.includes('~') ? id.split('-')[0] + '-' + id.split('~')[1] : id);
 const isWild = (id) => id.startsWith('wild');
-export const fullDeck = (seats = 2, echo = false) => [
-  ...deckFor(seats, echo).energies.flatMap((e) => Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => e + '-' + String(LOWEST + i).padStart(2, '0'))),
-  ...Array.from({ length: deckFor(seats, echo).wilds }, (_, i) => 'wild-' + (i + 1)),
+export const fullDeck = (seats = 2, rules = []) => [
+  ...deckFor(seats, rules).energies.flatMap((e) => Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => e + '-' + String(LOWEST + i).padStart(2, '0'))),
+  ...Array.from({ length: deckFor(seats, rules).wilds }, (_, i) => 'wild-' + (i + 1)),
 ];
 
 function shuffle(list, seed) {
@@ -155,12 +174,13 @@ export const bookPoints = (book) => book.reduce((n, sp) => n + spellPoints(sp), 
 const grant = (sp) => (sp.kind === 'enchantment' ? castTier('enchantment', sp.cards.length).counters : 0);
 const grants = (book) => book.reduce((n, sp) => n + grant(sp), 0);
 
-/** What casting this spell does: { draw, discard, take }. A School can change it; `extra` is the Depthseekers' choice to draw 3. */
-export function castEffect(sp, school = null, extra = false) {
+/** What casting this spell does: { draw, discard, take }. A School or a rule on trial can change it; `extra` is the Depthseekers' choice to draw 3. */
+export function castEffect(sp, school = null, { extra = false, rules = [] } = {}) {
   const out = { draw: 0, discard: 0, take: 0 };
   if (!sp.kind) return out;
   const tier = castTier(sp.kind, sp.cards.length);
   for (const part of tier.parts || [tier]) { out.draw += part.draw || 0; out.discard += part.discard || 0; out.take += part.take || 0; }
+  if (out.take && rules.includes('newtrade')) { out.discard = NEW_TRADE.discard; out.take = sp.cards.length >= NEW_TRADE.from ? NEW_TRADE.more : NEW_TRADE.take; }
   if (school === 'ashbinders' && sp.kind === 'transfiguration') out.discard = Math.min(out.discard, 1);
   if (extra && canDrawThree(sp, school)) out.draw = 3;
   return out;
@@ -193,12 +213,14 @@ export function lean(s, p) {
 export const score = (s, p) => bookPoints(s.players[p].book) + lean(s, p) + s.players[p].ritePts;
 
 // ── The table ───────────────────────────────────────────────────────────────────────
-export function deal({ seed, first, at, game = null, ending = null, variant = null, echo = false }, seats = 2) {
-  let deck = shuffle(fullDeck(seats, echo), seed);
+export function deal(m, seats = 2) {
+  const { seed, first, at, game = null, ending = null } = m;
+  const rules = rulesIn(m, seats);
+  let deck = shuffle(fullDeck(seats, rules), seed);
   const S = RULES.setup;
-  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, handSizeFor(seats, variant)), book: [], counters: groupFor(seats, echo).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
+  const players = Array.from({ length: seats }, () => ({ hand: deck.splice(0, handSizeFor(seats, rules)), book: [], counters: groupFor(seats, rules).startingCounters, soon: 0, bound: null, school: null, aside: null, song: null, ritePts: 0, rites: [], warded: false, seals: [] }));
   const array = deck.splice(0, S.arraySize);
-  if (variant && array.some(isWild)) { // replace each from the Source, then shuffle the wilds in
+  if (rules.includes('nowild') && array.some(isWild)) { // replace each from the Source, then shuffle the wilds in
     const out = array.filter(isWild);
     array.forEach((id, i) => { if (isWild(id)) array[i] = deck.splice(deck.findIndex((x) => !isWild(x)), 1)[0]; });
     deck = shuffle([...deck, ...out], seed + 202);
@@ -207,7 +229,7 @@ export function deal({ seed, first, at, game = null, ending = null, variant = nu
     seed, first, startedAt: at, endedAt: null,
     phase: game === 'schools' ? 'schools' : 'binding', // 'schools' | 'binding' | 'main' | 'drought' | 'over'
     players, array, source: deck, reserve: [], released: null,
-    ...(variant ? { variant } : {}), ...(echo ? { echo } : {}),
+    ...(rules.length ? { rules } : {}), // rules on trial
     expansion: game, ending, // The Schism: `severance` chooses a share, `lead` plays first this round
     market: game === 'schools' ? shuffle(SCHOOLS, seed + 101).slice(0, seats + 2) : null,
     rites: game === 'rites' ? {} : null, banished: [], riteDone: false, dryTurn: false,
@@ -242,7 +264,7 @@ function change(player, before, after) {
 /** The Spellbook after a learning move, and what the move costs; null if it cannot be done. */
 function rebuilt(s, m, n) {
   const me = s.players[m.p];
-  const most = enchMaxFor(s.players.length, s.echo);
+  const most = enchMaxFor(s.players.length, s.rules);
   if (m.t === 'learn') {
     if (!holdsAll(me.hand, m.cards)) return null;
     return { cost: 1, hand: without(me.hand, m.cards), book: [...me.book, makeSpell('s' + n, m.cards, most, m.pick)] };
@@ -371,7 +393,7 @@ function objections(s, m) {
   if (m.t === 'cast') {
     const sp = me.book.find((x) => x.id === m.spell);
     if (!sp) return out;
-    const fx = castEffect(sp, me.school, m.extra);
+    const fx = castEffect(sp, me.school, { extra: m.extra, rules: s.rules });
     if (!s.collected && !s.delayed) out.push({ k: 'collectFirst' });
     if (s.used || s.recalled) out.push({ k: s.dueled && !s.used ? 'castAfterDuel' : 'castAfterLearning' });
     if (s.casts.includes(sp.id)) out.push({ k: 'castTwice' });
@@ -670,7 +692,7 @@ function endTurn(s, p, at) {
   const roundOver = schism ? s.turn !== s.lead : (s.turn + 1) % s.players.length === s.first;
   // A Rift hands both players the last cards, so both get their Learning phase.
   if (s.lastTurn && (roundOver || !schism || s.ending === 'draw')) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended' }); return; }
-  if (s.variant && roundOver && s.phase === 'drought' && s.released.length < s.players.length) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended', left: s.released.length }); return; }
+  if (hasRule(s, 'endcheck') && roundOver && s.phase === 'drought' && s.released.length < s.players.length) { s.phase = 'over'; s.endedAt = at; s.log.push({ p, k: 'ended', left: s.released.length }); return; }
   if (roundOver) s.round += 1;
   if (schism && roundOver) openRound(s); else startTurn(s, (s.turn + 1) % s.players.length);
 }
@@ -682,7 +704,7 @@ export const drawSize = (s) => (s.released && s.players[s.turn].aside) ? 1 : Mat
 
 /** With the end check: will the game end after this round, because the next one would be a card short for someone? */
 export function finalRound(s) {
-  if (!s.variant || s.phase !== 'drought') return false;
+  if (!hasRule(s, 'endcheck') || s.phase !== 'drought') return false;
   const n = s.players.length;
   const toDraw = n - 1 - ((s.turn - s.first + n) % n) + (s.collected ? 0 : 1);
   return s.released.length - toDraw < n;
@@ -832,7 +854,7 @@ export function apply(before, m, n) {
   } else if (m.t === 'cast') {
     const sp = me.book.find((x) => x.id === m.spell);
     if (!sp || s.phase !== 'main' || !sp.kind || sp.kind === 'enchantment') return before;
-    const fx = castEffect(sp, me.school, m.extra);
+    const fx = castEffect(sp, me.school, { extra: m.extra, rules: s.rules });
     const slot = m.from ? s.array.indexOf(m.from) : -1; // Symmetry
     if (m.from && (slot < 0 || sp.kind !== 'conjuration' || !holdsSeal(s, m.p, 'symmetry'))) return before;
     s.casts.push(sp.id); s.stats.spellsCast[m.p] += 1;
@@ -948,6 +970,7 @@ export function replay(moves) {
   let stack = [];
   let version = TABLE_VERSION;
   let level = null; // how well this game's computer players play
+  let fixed = null; // the rules chosen for every deal at this table (a list, perhaps empty), or null if whoever deals chooses
   const deals = [];
   let reseated = false; // a computer player has left: see versionFor
   moves.forEach((m, n) => {
@@ -959,10 +982,11 @@ export function replay(moves) {
       if (stack.length) seat.gone = true; else seats.splice(seats.indexOf(seat), 1);
       return;
     }
+    if (m.t === 'rules') { fixed = Array.isArray(m.rules) ? Object.keys(SWITCHES).filter((k) => m.rules.includes(k)) : null; return; }
     if (m.t === 'start') {
       const next = staying(seats);
       const players = m.v === VERSIONS[2] ? 2 : Math.min(next.length, MANY.includes(m.v) ? MAX_SEATS : 3);
-      if (next.length < 2 || (m.echo && (players !== ECHO_SEATS || m.game)) || (m.game === 'schism' && players !== 2) || (m.variant && !Object.hasOwn(VARIANTS, m.variant))) return;
+      if (next.length < 2 || (m.echo && players !== SWITCHES.echo4.from) || (m.game && rulesIn(m, players).length) || (m.game === 'schism' && players !== 2)) return;
       seats.splice(0, seats.length, ...next);
       version = m.v; level = m.level || null; notes = []; answers = {}; trials = []; stack = [{ n, s: deal(m, players) }]; deals.push({ n, v: m.v });
       return;
@@ -985,7 +1009,7 @@ export function replay(moves) {
     if (s !== top.s) stack.push({ n, s, p: m.p, t: m.t, at: m.at });
   });
   const top = stack.at(-1) || null;
-  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, level, deals, reseated };
+  return { seats, notes, answers, trials, steps: stack, table: top && top.s, undo: stack.length > 1 ? { n: top.n, p: top.p } : null, version, level, deals, reseated, fixed };
 }
 /**
  * The finished games before the one on the table, oldest first, each as replay() gives it. What was

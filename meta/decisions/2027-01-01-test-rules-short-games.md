@@ -22,6 +22,8 @@ Not chosen: reshuffling the Reserve to finish the round (full equal turns), whic
 
 ## How it is built
 
+Since later the same day, each rule has its own switch: see `2027-01-01-rule-switches.md`. Games from before keep the form below.
+
 - `variant: 'deal5'` in the `start` move, with its own version number, so an older open page asks to be reloaded. Games under today's rules replay exactly as before.
 - The computer player knows the end check (`describe()` adds 10 to the level; `player.cpp` then uses the rule `whole`).
 - The header says "Test rules", and "Last round" when the end check will stop the game. The copied log names the rules.

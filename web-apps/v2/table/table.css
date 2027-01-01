@@ -101,7 +101,7 @@ button.ct-badge::after { content: ''; position: absolute; inset: -7px 0; }
 .ct-share-cards { flex-wrap: wrap; }
 .ct-info { display: grid; gap: 6px; padding: var(--ax-sp-3); border: 1px solid var(--ax-line-strong); border-radius: var(--ax-r-md); background: var(--ax-surface); }
 .ct-info[data-done] > :not(.ax-note) { opacity: 0.55; }
-.ct-dialog [aria-pressed='true'].ax-btn { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); }
+.ct-dialog [aria-pressed='true'].ax-btn, .ct-designer [aria-pressed='true'].ax-btn { border-color: var(--ax-gold-bright); background: var(--ax-gold-wash); }
 .ct-card[data-shift]::after { content: '±'; position: absolute; right: 4px; bottom: 2px; font-weight: 700; color: var(--ax-gold-bright); }
 
 /* Spell Duels */

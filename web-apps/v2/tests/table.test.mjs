@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { finalRound, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { SWITCHES, TEST_RULES, rulesFor, hasRule, finalRound, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -832,34 +832,92 @@ test('test rules: five cards from three players up, no wild in the opening Array
     let replaced = 0;
     for (let seed = 1; seed <= 200; seed++) {
       const now = deal({ seed, first: 0, at: T0 }, seats);
-      const s = deal({ seed, first: 0, at: T0, variant: 'deal5' }, seats);
+      const s = deal({ seed, first: 0, at: T0, rules: TEST_RULES }, seats);
+      assert.deepEqual(s, deal({ seed, first: 0, at: T0, variant: 'deal5' }, seats), 'a game from before the switches is dealt the same');
       assert.ok(s.players.every((p) => p.hand.length === (seats > 2 ? 5 : 7)));
       assert.ok(s.array.length === 5 && !s.array.some((id) => id.startsWith('wild')));
       const all = [...s.players.flatMap((p) => p.hand), ...s.array, ...s.source];
       assert.deepEqual(all.sort(), fullDeck(seats).sort());
-      if (seats === 2) { const wild = now.array.some((id) => id.startsWith('wild')); replaced += wild; if (!wild) assert.deepEqual({ ...s, variant: undefined }, { ...now, variant: undefined }); }
+      if (seats === 2) { const wild = now.array.some((id) => id.startsWith('wild')); replaced += wild; if (!wild) assert.deepEqual({ ...s, rules: undefined }, { ...now, rules: undefined }); }
     }
     if (seats === 2) assert.ok(replaced > 10);
   }
 });
 
 test('test rules: a Drought round begins only with a card for everyone', () => {
-  const at = (released, turn, variant = 'deal5') => { const s = rig({ phase: 'drought' }); return Object.assign(s, { players: [0, 1, 2].map(() => structuredClone(s.players[0])), first: 0, turn, variant, source: [], array: [], reserve: [], released: fullDeck().slice(0, released), stats: { ...s.stats, dryTurns: [0, 0, 0] } }); };
+  const at = (released, turn, rules = ['endcheck']) => { const s = rig({ phase: 'drought' }); return Object.assign(s, { players: [0, 1, 2].map(() => structuredClone(s.players[0])), first: 0, turn, rules, source: [], array: [], reserve: [], released: fullDeck().slice(0, released), stats: { ...s.stats, dryTurns: [0, 0, 0] } }); };
   const end = (s) => apply(s, { t: 'end', p: s.turn, at: T0 }, 9);
   assert.equal(end(at(2, 2)).phase, 'over');
   assert.deepEqual(end(at(2, 2)).log.at(-1), { p: 2, k: 'ended', left: 2 });
   assert.equal(end(at(3, 2)).phase, 'drought');
   assert.equal(end(at(2, 1)).phase, 'drought', 'the round is finished first');
-  assert.equal(end(at(2, 2, null)).phase, 'drought', 'today’s rules play on');
-  assert.deepEqual([finalRound(at(3, 1)), finalRound(at(4, 1)), finalRound(at(3, 1, null))], [true, false, false]);
+  assert.equal(end(at(2, 2, [])).phase, 'drought', 'today’s rules play on');
+  assert.deepEqual([finalRound(at(3, 1)), finalRound(at(4, 1)), finalRound(at(3, 1, []))], [true, false, false]);
 });
 
-test('test rules: an older page asks to be reloaded, and up to six are dealt in', () => {
+test('rule switches: an older page asks to be reloaded, older games still replay, and only the plain game has them', () => {
   const sit = ['a', 'b', 'c', 'd'].map((id) => ({ t: 'sit', id, name: id }));
-  const v = versionFor(4, null, 'deal5');
-  assert.ok(![2, 3, 4].some((n) => versionFor(n) === v) && canReplay(v));
-  const { table } = replay([...sit, { t: 'start', v, seed: 3, first: 0, at: T0, variant: 'deal5' }]);
-  assert.deepEqual([table.players.length, table.variant, table.players[0].hand.length], [4, 'deal5', 5]);
+  const v = versionFor(4, null, { rules: TEST_RULES, computers: true });
+  assert.ok(![2, 3, 4].some((n) => versionFor(n) === v) && versionFor(4, null, { computers: true }) !== v && canReplay(v));
+  const start = (more) => replay([...sit, { t: 'start', v, seed: 3, first: 0, at: T0, ...more }]).table;
+  const now = start({ rules: TEST_RULES });
+  assert.deepEqual([now.players.length, now.rules, now.players[0].hand.length], [4, TEST_RULES, 5]);
+  assert.deepEqual(start({ variant: 'deal5', v: versionFor(4).replace(/^\d+/, '7') }), now);
+  assert.equal(start({ rules: TEST_RULES, game: 'duels' }), null);
+  assert.equal(start({}).rules, undefined);
+});
+
+test('rule switches: each changes only its own rule, and nothing at player counts it isn’t for', () => {
+  const at = (rules, seats) => deal({ seed: 11, first: 0, at: T0, rules }, seats);
+  const facts = (s) => [s.players[0].hand.length, s.players[0].counters, totalCards(s)];
+  for (let seats = 2; seats <= 6; seats++) {
+    const today = facts(at([], seats));
+    for (const key of Object.keys(SWITCHES)) {
+      const s = at([key], seats);
+      const want = today.slice();
+      if (key === 'five' && seats > 2) want[0] = 5;
+      if (key === 'counter' && seats > 4) want[1] = 1;
+      if (key === 'echo4' && seats === 4) want[2] = 79;
+      assert.deepEqual(facts(s), want, key + ' at ' + seats);
+      const idle = !rulesFor([key], seats).length;
+      if (idle) assert.deepEqual(s, at([], seats), key + ' at ' + seats);
+      assert.equal(hasRule(s, key), !idle);
+    }
+  }
+  assert.deepEqual(at(['counter', 'nonsense', 'five'], 6).rules, ['five', 'counter'], 'known rules only, in one order');
+});
+
+test('the new trade: discard 1 and take 1, or 2 from four cards, and the Array refills in between', () => {
+  const rules = ['newtrade'];
+  const fx = (kind, n, more) => castEffect({ kind, cards: Array(n) }, null, more);
+  assert.deepEqual([3, 4, 9].map((n) => fx('transfiguration', n, { rules })), [{ draw: 0, discard: 1, take: 1 }, { draw: 0, discard: 1, take: 2 }, { draw: 0, discard: 1, take: 2 }]);
+  assert.deepEqual([3, 4, 6].map((n) => fx('perfect', n, { rules })), [{ draw: 1, discard: 1, take: 1 }, { draw: 1, discard: 1, take: 2 }, { draw: 2, discard: 1, take: 2 }]);
+  for (const kind of ['conjuration', 'enchantment']) assert.deepEqual(fx(kind, 4, { rules }), fx(kind, 4));
+  const run = ['void-05', 'flux-06', 'void-07', 'aether-08'];
+  let s = rig({ hand: ['radiance-01', 'radiance-02'], book: [run], collected: true });
+  s.rules = rules;
+  const [first, , third] = s.array;
+  const go = (m) => { assert.deepEqual(check(s, { p: 0, ...m }), []); const next = apply(s, { p: 0, ...m }, 9); assert.notEqual(next, s); s = next; };
+  go({ t: 'cast', spell: s.players[0].book[0].id });
+  assert.deepEqual(s.trade, { discard: 1, take: 2 });
+  go({ t: 'discard', cards: ['radiance-01'] }); go({ t: 'take', card: first });
+  assert.deepEqual([s.trade.take, s.array.filter(Boolean).length], [1, 5]);
+  go({ t: 'take', card: third });
+  assert.deepEqual([s.trade, s.players[0].hand.length], [null, 3]);
+});
+
+test('rules fixed for a table last until changed, survive deals and Undo, and can be let go', () => {
+  const sit = ['a', 'b'].map((id) => ({ t: 'sit', id, name: id }));
+  const start = { t: 'start', v: versionFor(2, null, { rules: ['newtrade'] }), rules: ['newtrade'], seed: 3, first: 0, at: T0 };
+  assert.equal(replay(sit).fixed, null);
+  const moves = [...sit, { t: 'rules', rules: ['newtrade', 'five', 'nonsense'] }];
+  assert.deepEqual(replay(moves).fixed, ['five', 'newtrade']);
+  const bind = (p, s) => ({ t: 'bind', p, card: s.players[p].hand[0] });
+  const dealt = [...moves, start]; dealt.push(bind(0, replay(dealt).table));
+  const later = [...dealt, { t: 'rules', rules: [] }];
+  assert.deepEqual([replay(later).fixed, replay(later).table.rules, replay(later).undo], [[], ['newtrade'], replay(dealt).undo], 'the game under way keeps its rules');
+  assert.equal(replay([...later, { t: 'undo', n: 4, p: 0 }]).table.players[0].bound, null);
+  assert.equal(replay([...later, { t: 'rules', rules: null }]).fixed, null);
 });
 
 test('the story of a game: scores by round, what each player did, and moves taken back left out', () => {

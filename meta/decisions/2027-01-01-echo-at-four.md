@@ -20,6 +20,8 @@ Simulated with the test rules at four players: 6.7 turns before the Drought inst
 
 ## How it is built
 
+Since later the same day, each rule has its own switch: see `2027-01-01-rule-switches.md`. Games from before keep the form below.
+
 - `echo: true` in the `start` move, for the plain game at exactly four seats, with its own version number.
 - The computer player knows the deck (`describe()` adds 20 to the level).
 - The header says "Echo", and the copied log has a line "Echo at four players".
