@@ -24,6 +24,7 @@ export const S = {
   computer: {
     title: 'Or play against the computer', say: 'The plain game, against one to five computer players. They see only what a player in their seat would see. How many?', go: '{n}', goLabel: ['Play against {n} computer', 'Play against {n} computers'], human: 'Player 1', name: 'Computer', nameOf: 'Computer {n}',
     how: 'The computer plays its own turns, and you play yours. You can read what it did at the top, or open More to see every move.', plainOnly: 'The computer knows only the plain game.',
+    place: 'When do you play?', random: 'Random', places: ['1st', '2nd', '3rd', '4th', '5th', '6th'], placeNote: 'You play {place} in every round.', placeRandom: 'Your place is chosen at random.',
     level: 'How well should it play?', levels: { gentle: ['Gentle', 'Makes mistakes and doesn’t plan far.'], steady: ['Steady', 'Plays soundly and rarely takes a spell apart.'], strong: ['Strong', 'Plans ahead, and watches what you’re doing.'] },
     log: '{names}: played by the computer, {level} level', stuck: 'The computer couldn’t make its move. Check your connection and try again.',
     undo: 'Take back your last move, and everything the computer has done since?', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
@@ -186,6 +187,8 @@ export const S = {
   effectShort: { draw: 'Draw {n}', trade: 'Trade {d} for 1', both: 'Draw {n}, trade {d} for 1', always: ['+{n} counter', '+{n} counters'] },
   canCast: 'Cast:', fits: 'fits', marked: 'Marked cards would fit.', noneFit: 'Nothing in your hand finishes this.',
   pickMore: ['Pick {n} more card to make a spell.', 'Pick {n} more cards to make a spell.'], noSpellYet: 'These don’t make a spell.',
+  // What a change does to your score, before you make it
+  change: { now: 'Your score: ', all: 'If you take it all back: ', up: '+{n}, from {from} to {to}', down: '−{n}, from {from} to {to}', same: 'no change, still {to}' },
   spellsTitle: 'The four spells', points: 'Points by number of cards',
   guide: {
     conjuration: 'The numbers don’t matter.', transfiguration: 'Any energies, such as 5, 6, 7.',
@@ -268,5 +271,5 @@ export const S = {
     best: { say: 'What was the best moment?', short: 'Best moment' },
     confusing: { say: 'Was anything confusing or annoying?', short: 'Confusing or annoying' },
   },
-  over: { win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', duelsStarted: 'Duels started', duelsWon: 'Duels won', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', trials: 'Go on to the Ascension Trials', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log.', trialsNoteShared: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. Each of you opens them from this screen.', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
+  over: { code: 'Table code: {code}, game {n}', win: '{name} wins', youWin: 'You win', tie: 'A tie', facts: 'The game', time: 'Time', minutes: ['{n} minute', '{n} minutes'], first: 'Went first', lean: 'School bonus', rite: 'Rite: {rite}', dryTurns: 'Drought turns', duelsStarted: 'Duels started', duelsWon: 'Duels won', firstSchism: 'Started with the Severance', game: 'Game', byRift: 'A Rift', chose: 'Times choosing a share', tookMore: 'Times getting more cards', rounds: 'Rounds before the Drought', droughtRounds: 'Rounds in the Drought', emptied: 'Emptied the Source', cast: 'Spells cast', discards: 'Cards discarded by spells', cards: 'Cards in Spellbook', total: 'Total', none: 'None', copy: 'Copy for the playtest log', trials: 'Go on to the Ascension Trials', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log.', trialsNoteShared: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. Each of you opens them from this screen.', again: 'Play again', look: 'Look at the table', result: 'See the scores' },
 };

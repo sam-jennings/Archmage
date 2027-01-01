@@ -129,3 +129,9 @@ Sam asked for a computer opponent to test alone with while planning remote sessi
 - **The log** names the computer's seats and level. The table's code still replays every decision.
 - **Two or more wilds:** the table keeps a changed Conjuration a Conjuration, while the simulations let it turn into a Perfect Transmutation. The copy used here follows the table.
 - Base game only: the computer doesn't know any expansion.
+
+## Your place, and the points before you confirm (2027-01-01)
+
+From Sam's first game against the computer (session 10). One person playing against the computer can choose their place in the order of play, or leave it random; the choice only sets `first` in the `start` move. Before a learning action is confirmed, the table shows what it does to the score ("Your score: +6, from 20 to 26"), for Learn, Empower, Unlearn and Reshape. It is worked out by making the move on a copy of the table, so it can't disagree with the result.
+
+The copied log also gives the table's code and which game at that table it was, at Sam's request, so a game can be replayed without asking for the code. **Leave the code out of session notes in this repository:** it is public, and anyone with a code can open that table.

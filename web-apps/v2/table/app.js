@@ -440,11 +440,16 @@ async function showReshape(startWith) {
     const left = freed.filter((id) => !groups.some((g) => g.cards.includes(id)));
     const list = readings(picked, null, enchMax());
     const { hand } = game.table.players[seat()];
+    // Until every card is placed, count only the new spells made so far.
+    const total = score(game.table, seat());
+    const made = [...groups, ...(list[0] ? [{ kind: list[0].kind, cards: picked }] : [])].reduce((sum, g) => sum + spellPoints(g), 0);
+    const change = groups.length || list.length ? changeLine(total, total - book.filter((sp) => broken.includes(sp.id)).reduce((sum, sp) => sum + spellPoints(sp), 0) + made) : null;
     const canTrade = !traded && !groups.length && hand.length && holdsSeal(game.table, seat(), 'magnitude');
     put(body, h('p', null, S.reshape.sort),
       canTrade ? btn(S.seals.magnitude, () => showSwap(sorted(freed), S.seals.magnitudeGive, (x) => { traded = x; picked = []; draw(); }, sorted(hand), S.seals.magnitudeTake, sealName('magnitude'))) : traded ? h('p', { class: 'ax-note' }, fill(S.seals.magnitudeDone, { give: nameOf(traded.give), take: nameOf(traded.take) })) : null,
       groups.map((g, i) => h('div', { class: 'ct-group' }, spellView({ ...g, id: 'g' + i }), btn(S.reshape.drop, () => { groups.splice(i, 1); draw(); }, 'quiet'))),
       left.length ? [h('p', { class: 'ax-label' }, fill(S.reshape.left, { n: left.length })), h('div', { class: 'ct-hand' }, sorted(left).map((id) => face(id, { on: picked.includes(id), onclick: () => { picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]; draw(); } })))] : null,
+      change ? h('p', { role: 'status' }, change) : null,
       h('div', { class: 'ct-buttons' }, btn(S.ask.back, () => { if (groups.length || picked.length || traded) { groups = []; picked = []; traded = null; } else groups = null; draw(); }),
         left.length
           ? btn(list.length ? fill(S.reshape.make, { spell: spellShort(list[0], picked.length) }) : S.reshape.makeNone, async () => { const r = await choose(list, picked.length); if (!r) return; groups.push({ cards: picked, kind: r.kind, as: r.as, lo: r.lo, pick: pickOf(r) }); picked = []; draw(); }, 'primary', { disabled: !list.length })
@@ -614,6 +619,16 @@ function mine(s, p) {
 
 // ── The bar at the bottom: what you can do with what you have picked ─────────────────
 const tray = (spell, words, tap) => h('div', { class: 'ct-tray' }, h('p', { class: 'ct-say' }, words), h('div', { class: 'ct-tray-cards' }, spell.cards.map((id) => face(id, { fk: 'tray-' + id, covered: narrow.matches, as: spell.as[id], on: sel.part.includes(id), onclick: () => { tap(id); paint(); } }))));
+/** What this learning move would do to the player's score: "Your score: +7, 15 to 22". Works while planning in someone else's turn too. */
+function changeNote(s, move, before = S.change.now) {
+  const now = { ...s, turn: move.p, rift: null, peek: null };
+  const next = apply(now, move, 0);
+  return next === now ? null : changeLine(score(s, move.p), score(next, move.p), before);
+}
+function changeLine(from, to, before = S.change.now) {
+  const way = to > from ? 'up' : to < from ? 'down' : 'same';
+  return h('b', { class: 'ct-change', dataset: { way } }, before + fill(S.change[way], { n: Math.abs(to - from), from, to }));
+}
 /** Says which Seals this move would stop. */
 function stopNote(s, move) { const gone = sealsLost(s, move); return gone.length ? ' ' + fill(S.seals.stops, { seals: joined(gone.map(sealName)) }) : ''; }
 function bar(s, p) {
@@ -647,7 +662,8 @@ function bar(s, p) {
     const fits = fitting(s, p).length;
     const few = !spell && n < RULES.limits.minSpellSize;
     const made = (list[0] ? about(list[0]) : n ? (few ? fill(S.pickMore, { n: RULES.limits.minSpellSize - n }) : S.noSpellYet) : spell.kind ? about({ ...spell, pts: spellPoints(spell) }) : S.notSpell + '.') + (fits ? ' ' + S.marked : n >= RULES.limits.minSpellSize - 1 && few ? ' ' + S.noneFit : '');
-    if (!myTurn || s.rift) return out(made, clearBtn);
+    const change = list.length ? changeNote(s, { ...(spell ? { t: 'empower', spell: spell.id, ...(back ? { back } : {}) } : { t: 'learn' }), p, cards: sel.hand, pick: pickOf(list[0]) }) : null;
+    if (!myTurn || s.rift) return out([made, change], clearBtn);
     const buttons = [];
     let stops = '';
     const owed = s.trade && s.trade.discard > 0;
@@ -659,7 +675,7 @@ function bar(s, p) {
       const move = { t: 'empower', spell: spell.id, cards: sel.hand, ...(back ? { back } : {}) };
       stops = list.length ? stopNote(s, { ...move, p, pick: pickOf(list[0]) }) : '';
       buttons.push(list.length ? btn(fill(S.do.empower, { spell: RULES.spells[list[0].kind].name }), () => lay(move, list, all.length), 'primary') : btn(S.do.empowerAnyway, () => act({ ...move, pick: null })));
-      if (noting) return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made + stops), tray(spell, S.seals.note, (id) => { sel = { ...sel, part: sel.part.includes(id) ? [] : [id] }; }), h('div', { class: 'ct-buttons' }, buttons, clearBtn));
+      if (noting) return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made + stops, change), tray(spell, S.seals.note, (id) => { sel = { ...sel, part: sel.part.includes(id) ? [] : [id] }; }), h('div', { class: 'ct-buttons' }, buttons, clearBtn));
     } else {
       const back = async () => {
         const cards = sel.part.length ? sel.part : spell.cards;
@@ -677,9 +693,12 @@ function bar(s, p) {
       buttons.push(btn(S.do.reshape, () => showReshape(spell.id)));
       const stay = readings(spell.cards.filter((id) => !sel.part.includes(id)), spell, enchMax())[0];
       if (sel.part.length) stops = stopNote(s, { t: 'unlearn', p, spell: spell.id, cards: sel.part, pick: stay && pickOf(stay) });
-      return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made + stops), tray(spell, S.tray, (id) => { sel = { ...sel, part: toggle(sel.part, id) }; }), h('div', { class: 'ct-buttons' }, buttons, clearBtn));
+      // Taking all of it back is one tap away too, so say what that costs, unless casting comes first.
+      const casting = canCastNow && !check(s, { t: 'cast', p, spell: spell.id }).length;
+      const less = sel.part.length ? changeNote(s, { t: 'unlearn', p, spell: spell.id, cards: sel.part, pick: stay && pickOf(stay) }) : casting || !spell.kind ? null : changeNote(s, { t: 'unlearn', p, spell: spell.id, cards: spell.cards }, S.change.all);
+      return h('div', { class: 'ct-bar' }, h('p', { class: 'ct-say', role: 'status' }, made + stops, less), tray(spell, S.tray, (id) => { sel = { ...sel, part: toggle(sel.part, id) }; }), h('div', { class: 'ct-buttons' }, buttons, clearBtn));
     }
-    return out(made + stops, buttons, clearBtn);
+    return out([made + stops, change], buttons, clearBtn);
   }
 
   if (s.rift) {
@@ -785,20 +804,26 @@ function waiting() {
 }
 /** The Schism is for two, so with more seats that choice falls back to the plain game. */
 const gameFor = (seats) => (bots().length || setup.game === 'schism' && seats !== 2 ? null : setup.game);
+/** Against the computer: your place in the order of play, or null for a random one. */
+const placeNow = (seats) => (alone() && setup.place >= 1 && setup.place <= seats ? setup.place : null);
+const firstSeat = (seats, seed) => { const place = placeNow(seats); return place ? (mySeats()[0] - (place - 1) + seats) % seats : seed % seats; };
 const levelNow = () => (LEVELS.includes(setup.level) ? setup.level : 'steady');
+const placeSay = (seats) => (placeNow(seats) ? fill(S.computer.placeNote, { place: S.computer.places[placeNow(seats) - 1] }) : S.computer.placeRandom);
 function setupForm(done = () => {}) {
   const box = h('div', { class: 'ct-stack' });
   const draw = () => {
     const seats = game.seats.length;
     const chosen = gameFor(seats);
+    const note = h('p', { class: 'ax-note', role: 'status' }, placeSay(seats));
     const value = { game: chosen, ending: setup.ending, level: levelNow() };
     const pick = (legend, key, options) => h('fieldset', { class: 'ct-options' }, h('legend', { class: 'ax-label' }, legend), options.map(([v, name, note]) => h('label', { class: 'ct-option' },
       h('input', { type: 'radio', name: 'ct-' + key, checked: value[key] === v, onchange: () => { setup = { ...setup, [key]: v }; store.set('table:setup', setup); draw(); box.querySelector(`[name="ct-${key}"]:checked`).focus(); } }),
       h('span', null, h('b', null, name), h('small', null, note)))));
     const O = S.setup;
-    put(clear(box), bots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly)] : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
+    put(clear(box), bots().length ? [pick(S.computer.level, 'level', LEVELS.map((k) => [k, ...S.computer.levels[k]])), h('p', { class: 'ax-note' }, S.computer.plainOnly),
+      alone() ? [h('p', { class: 'ax-label' }, S.computer.place), h('div', { class: 'ct-place' }, segmented({ label: S.computer.place, options: [{ value: 0, label: S.computer.random }, ...S.computer.places.slice(0, seats).map((label, i) => ({ value: i + 1, label }))], value: placeNow(seats) || 0, onChange: (v) => { setup = { ...setup, place: Number(v) }; store.set('table:setup', setup); note.textContent = placeSay(seats); } }))] : null] : pick(O.game, 'game', [[null, O.plain, O.plainNote], ...(seats === 2 ? [['schism', O.schism, O.schismNote]] : []), ['schools', O.schools, O.schoolsNote], ['rites', O.rites, O.ritesNote], ['duels', O.duels, seats > 2 ? O.duelsNote : O.duelsNoteTwo], ['seals', O.seals, O.sealsNote]]),
       chosen === 'schism' ? pick(O.drought, 'ending', SCHISM.endings.map((k) => [k, ...O.endings[k]])) : null,
-      h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !bots().length ? ' ' + S.schismTwo : '')),
+      alone() ? note : h('p', { class: 'ax-note' }, chosen === 'schism' ? S.startSchism : S.startNote + (seats > 2 && !bots().length ? ' ' + S.schismTwo : '')),
       btn(fill(S.start, { n: seats }), () => { done(); start(seats); }, 'primary'));
   };
   draw();
@@ -807,7 +832,7 @@ function setupForm(done = () => {}) {
 function again() { const box = dialog(S.over.again, [setupForm(() => box.close('')), btn(S.ask.back, () => box.close(''), 'quiet')]); }
 const gameName = (s) => (s.expansion === 'schism' ? S.setup.schism + ', ' + S.setup.short[s.ending] : s.expansion ? S.setup[s.expansion] : S.setup.plain);
 /** Deal for this many. If someone sat down in the meantime, nothing is sent and the page shows the new choice. */
-const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen), seed, first: seed % seats, ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(bots().length ? { level: levelNow() } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
+const start = (seats) => { const chosen = gameFor(seats); const before = game.table && game.table.seed; const seed = newSeed(); send({ t: 'start', v: versionFor(seats, chosen), seed, first: firstSeat(seats, seed), ...(chosen ? { game: chosen, ending: chosen === 'schism' ? setup.ending : null } : {}), ...(bots().length ? { level: levelNow() } : {}) }, () => game.seats.length === seats && (game.table ? game.table.seed : undefined) === (before ?? undefined)); lookBack = false; sel = none(); };
 
 const firstLabel = (s) => (s.expansion === 'schism' ? S.over.firstSchism : S.over.first);
 const emptier = (r, name) => (r.emptiedBy === 'rift' ? S.over.byRift : name(r.emptiedBy));
@@ -929,6 +954,7 @@ function resultText(s) {
   const O = S.over;
   return [
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
+    fill(S.over.code, { code, n: game.deals.length }),
     gameName(s), solo() ? S.solo.log : bots().length ? fill(S.computer.log, { names: joined(bots().filter((p) => p < names.length).map((p) => names[p])), level: S.computer.levels[game.level || 'steady'][0] }) : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
