@@ -18,10 +18,11 @@ On the online card table, Sam against Strong computer players. Four players unle
 | 15 (six players) | 6th | Joint last, 8 v 30, 23, 22, 18, 8 | The seat and the deal. No costly choice, two turns before the Drought. A Strong player with the same deal averages 10 and won none of 300 |
 | 16 (test rules) | 4th | Won, 22 v 21, 14, 11 | +16 on the last turn with Radiance 10, Wild, 12, 13, 14. Keeping the Wild out of the Conjuration and an idle round 5 had cost up to 4.5 points each |
 | 17 (test rules) | 1st | Last, 10 v 27, 23, 17 | The deal: a Strong player with it averages 13 and wins 8%. Computer 1 built a 9-card Radiance Conjuration from the Array. Three choices cost 1 to 2 points each |
+| 18 (test rules, hints used) | 4th | Last, 5 v 20, 14, 9 | The deal and round 1: a Strong player with it averages 14 and wins 1%. A 4-card Transfiguration instead of a Void Conjuration cost 2.5 points. Sam took every card the computer suggested, and none of those was costly |
 
 - **The computers were weaker than intended in sessions 10 to 14.** A fault kept them from learning on most casting turns. It was fixed on 2027-01-01 (31d3563), so don't compare those scores directly with later games.
 - By seat, today's rules, four players: the first seat comes last 15% of the time in simulations, the last seat 39%.
-- "Card taken" has been costly in six separate games (10, 11, 13, 14, 16, 17) and "card bound" in three (10, 13, 17), so both count as habits. The simulated player's own binding is its weakest point, so trust "card bound" less.
+- "Card taken" has been costly in six separate games (10, 11, 13, 14, 16, 17) and "card bound" in three (10, 13, 17), so both count as habits. "Spell rebuilt or not" is at three (10, 14, 18). The simulated player's own binding is its weakest point, so trust "card bound" less.
 - Places where Sam's move beat the simulated player's own are in [blind-spots.md](blind-spots.md). Its binding looks weakest (sessions 11 and 16).
 - Breaking a 3-card Enchantment to extend a Perfect Transmutation in one turn needs 3 counters: Unlearn 1, lose 1, Empower 1.
 
