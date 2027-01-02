@@ -41,9 +41,8 @@ export const STUDIO = [
     items: [
       { title: 'Expansion designs', text: 'Every design with its stage, players and the rules for combining them.', href: DRAFT + 'index.html' },
       { title: 'Ascension Trials design page', text: 'Status and design notes.', href: DRAFT + 'ascension-trials.html' },
-      { title: 'Player interaction and conflict', text: 'Idea bank for interactive expansions.', href: DRAFT + 'expansion-concepts-player-interaction.html' },
       { title: 'Directions after Echo', text: 'Where expansions could go next.', href: DRAFT + 'future-directions-expansion-directions-post-echo-exploration.html' },
-      { title: 'Old expansion thread', text: 'What was kept from earlier work.', href: DRAFT + 'old-expansion-thread-review.html' },
+      { title: 'Expansion index', text: 'Every expansion’s stage, the ideas kept only there, and what was kept from the old brainstorm.', href: REPO + 'expansion/EXPANSION_INDEX.md' },
       { title: 'Schools and Last Rites playtest plans', text: 'Templates for the two expansions.', href: DRAFT + 'schools-and-last-rites-playtest-plans-schools-last-rites-templates.html' },
       { title: 'Vocabulary and metadata notes', text: 'Automated checks on the expansion pages.', href: DRAFT + 'lint.html' },
     ],

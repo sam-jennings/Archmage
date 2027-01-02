@@ -1,13 +1,29 @@
 ---
 thread: expansions
 status: active
-updated: 2026-12-27
+updated: 2027-01-02
 goal: Develop the expansion line — Ascension Trials locked in; everything else is ideas at different stages, no settled sequencing
-next: **Sam answers the 11 design questions in Schools v0.2 (Q1–6) and Last Rites v0.2 (Q7–11)** (`expansion/schools-and-last-rites/`; Sam picked this pair 2026-11-13, readiness 9 + 9 in `_review/EXPANSION_READINESS_REVIEW_2026-11.md`). Round 1 DONE: both refreshed to v0.2 against rulebook v3.2 (Menders/Gravewrights/Lucent Order rewritten; Final Pattern flat +5, Sundering +4, Transposition rewritten; matching interaction sections incl. Gravewright / Grave-Song). Then: update the shared playtest-plan templates, print paper aids, test each module ALONE, then together. Neither rides on the first v3.2 base-game playtest.
+next: **Sam answers the open expansion questions that now have table evidence: the two Schism changes (Drought Rift kept or draw 2 each; turn-order wording — `_review/SCHISM_CHANGES_AFTER_SESSION_6_2026-12.md`) and Schools v0.2 Q3, Q4 and Q6 (session 8).** The other Schools and Last Rites questions (`expansion/schools-and-last-rites/`, Q1–11) stay open. The Schism, The Schools, The Last Rites, Spell Duels and Rituals & Mastery Seals v0.2 are all playable on the online card table (`meta/decisions/2026-12-27-shared-card-table.md`). Order set after session 6 for games with Player 2: Last Rites, Schools, Spell Duels (optional at two); the first two-player Rituals & Mastery Seals test is queued too (QUEUE P2). Each module alone before any mix.
 hypothesis: The base loop stays light; strategic depth and audience breadth are delivered through modular expansions (Session-4 depth brief)
 ---
 
 # Expansions
+
+## Where this stands — 2027-01-02
+
+- **Played:** The Schism once live (session 6) and The Schools once solo (session 8). Not yet
+  played: The Last Rites, Spell Duels, Rituals & Mastery Seals v0.2. All five run on the card table,
+  which helps with the rules but doesn't enforce them, using working rules listed in
+  `meta/decisions/2026-12-27-shared-card-table.md` (not canon, not draft changes).
+- **Sessions 10–17 were base game only:** the computer players know no expansion.
+- **Filed here but base-game rules:** the rule-switch decisions of 2027-01-01
+  (`2027-01-01-rule-switches.md`, `2027-01-01-test-rules-short-games.md`,
+  `2027-01-01-echo-at-three.md`, `2027-01-01-echo-at-four.md`, all `experiment`) carry
+  `thread: expansions`. Their findings are tracked in `capacity-economy`.
+- The Ascension Trials have their own thread (`ascension-trials`); the card table hands a finished
+  game's Spellbooks to the Trials companion.
+- **Open for Sam:** the Schism changes, Schools Q3/Q4/Q6 (evidence below), and the readiness
+  review's Living Array reclassification (`_review/EXPANSION_READINESS_REVIEW_2026-11.md`).
 
 ## Session 8 — 2026-12-27 (The Schools, solo on the online card table)
 
@@ -29,8 +45,8 @@ lifted; only **Ascension Trials** is confirmed; no settled sequencing — "Schoo
 Rites first" is a recommendation on paper, nothing more.
 
 Work done 2026-07-16:
-- `expansion/old-expansion-thread.md` (Dec 2025 ChatGPT brainstorm) reviewed →
-  `expansion/old-expansion-thread-review.md`. Salvage: 4 combination-governance rules
+- The old expansion thread (Dec 2025 ChatGPT brainstorm) was reviewed; the review's salvage
+  now lives in `expansion/EXPANSION_INDEX.md`, section "Salvage from the old expansion thread". Salvage: 4 combination-governance rules
   added to EXPANSION_INDEX; social-deduction identified as the one unowned axis;
   base-game micro-tweaks (Round definition, Source-depth markers) noted for Convergence.
 - **Two new v0.1 modules developed from the salvage**, both with fit analyses,
@@ -134,8 +150,8 @@ Work done 2026-12-27 (Rituals & Mastery Seals v0.2):
   effects; Continuity stretched the game and now swaps a card.
 - 2-player desk check: `simulation/rituals_2p_sim.py`. Next for this module: first live 2p test.
 
-Concept inventory: Trials (locked), Spell Duels (reconciled + tiered), Schools (v0.1),
-Last Rites (v0.1), Rituals & Seals (v0.2), Null Cabal (v0.1), Foci & Conduits (v0.1),
+Concept inventory: Trials (locked), Spell Duels (reconciled + tiered), Schools (v0.2),
+Last Rites (v0.2), Rituals & Seals (v0.2), Null Cabal (v0.1), Foci & Conduits (v0.1),
 The Schism (v0.1, 2p-only), Overtones / Convergence (sketches), player-interaction
 concepts A/C (sketches).
 
@@ -146,10 +162,11 @@ the most direct answer to this brief.
 
 ## Context needed to resume
 
-- Playtest slots still compete with base-game P1s (v3.1 confirm/kill is the standing P1).
+- Playtest slots still compete with base-game P1s (the stranger playtest, the reference-card
+  redesign and the rules on trial; the v3.1 confirm/kill ended with v3.2's approval on 2026-11-13).
 - The Echo suit (part of the base 5–6p game via Option-2) came out of this exploration —
   expansion ideas can graduate into core when evidence demands.
 - Standing rules for all expansions live at the top of `expansion/EXPANSION_INDEX.md`:
   the Echo compatibility test + 4 combination-governance rules (2026-07-16).
-- Ascension Trials lives in `rulebook/Ascension Trials.md`; simulator at
-  `web-apps/trials-multiplayer.html`.
+- Ascension Trials lives in `rulebook/Ascension Trials.md`; companion at `web-apps/v2/trials/`
+  (the older simulator `web-apps/trials-multiplayer.html` is kept).

@@ -65,7 +65,7 @@ purposes:
   art/: raw offline art library; not referenced by the live renderer
   art/energy-symbols-export/light/: dark-ink energy symbols for parchment print (derived from ../*_simple.svg by make-light-symbols.mjs; see README)
   web-apps/: player-facing site (v2, incl. the online card table), classic reference pages, tests
-  simulation/: Python deck/economy rig with ASSUMPTIONS/RESULTS
+  simulation/: Python deck/economy rig with ASSUMPTIONS/RESULTS; SCORING_ANALYSIS_2026-07.md is the one historical note for the July 2026 scoring work behind the v3.1 table (merged 2027-01-02 from SCORING_EV*, PER_DECK_ANALYSIS and SCORING_REBALANCE); scoring_ev.py run reports go to results/
   simulation/look-ahead/: C++ simulated players that plan ahead, and the replay of a real game from the online card table (review.mjs); no table codes here, the repo is public
   ascension-trials/: everything Ascension Trials — the advanced endgame variant. Consolidated 2026-07-13 (was split across simulation/ and _review/); rulebook/Ascension Trials.md (rules) and .kiro/specs/ascension-trials-* (Kiro specs) stay in their own conventional homes, referenced not copied.
   ascension-trials/ascension_trials_model/: Ascension Trials analysis package — approved layout is pyproject.toml, requirements.lock, src/ascension_trials, tests, configs, fixtures, docs, README (outputs generated and gitignored); canonical spec in .kiro/specs/ascension-trials-configuration-model; docs/ holds the current normative model + Kiro-implementation-spec snapshots + VS1-3 completion reports
@@ -75,9 +75,9 @@ purposes:
   tools/game-write-up/: turns a finished online game into a session note and a row in playtests/results.md, from its table code (never written down here, the repo is public)
   skills/: .skill packages (Cowork adapter + domain skills)
   course-knowledge/: read-only course material
-  expansion/: expansion concepts at various stages (gate lifted 2026-07-16; only Ascension Trials confirmed, no settled sequencing); index EXPANSION_INDEX.md is the map
+  expansion/: expansion concepts at various stages (gate lifted 2026-07-16; only Ascension Trials confirmed, no settled sequencing); index EXPANSION_INDEX.md is the map (every expansion's stage and source doc, the Living Array and Conclave drafts, and the old-thread salvage, merged 2027-01-02)
   expansion/spell-duels/: canonical Reconciled & Tiered ruleset; source/ holds the three notes files it reconciles
-  expansion/schools-and-last-rites/: v0.1 rulesets (most-developed pair) + playtest-plan templates
+  expansion/schools-and-last-rites/: v0.2 rulesets (the pair Sam picked 2026-11-13) + playtest-plan templates
   expansion/future-directions/: Post-Echo Exploration candidate directions (not yet chosen)
   expansion/rituals-and-seals/: Rituals & Mastery Seals v0.2 (earned-identity module, salvaged from old thread 2026-07-16; refreshed against rulebook v3.3 2026-12-27; v0.1 in _archive/)
   expansion/null-cabal/: The Null Cabal v0.1 (hidden traitor 3-6p, salvaged from old thread 2026-07-16)

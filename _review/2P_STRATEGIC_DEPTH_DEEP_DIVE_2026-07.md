@@ -285,7 +285,7 @@ watch list, in priority order:
   (Array-contention half; scope note updated 2026-07-09).
 - `ascension-trials/design-history/ASCENSION_TRIALS_02_HYBRID_REBUILD_PROPOSAL_2026-07-06.md` + 03 critique
   — the AT baseline this package builds on.
-- `expansion/Expansion Concepts - Player Interaction.md` — module A (Living Array)
+- `expansion/EXPANSION_INDEX.md` — module A (Living Array), merged there 2027-01-02
   ruleset text.
 - capacity-economy thread; QUEUE P2 "2p strategic depth" (updated to point here).
 - Constraint: DR-HOOK (`meta/decisions/2026-07-06-protect-the-hook.md`).

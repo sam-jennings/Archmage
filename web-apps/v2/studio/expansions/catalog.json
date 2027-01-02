@@ -10,7 +10,7 @@
         "status": "locked-in",
         "originalStatus": "Locked in by expansion index",
         "base": "Not declared in expansion index",
-        "updated": "2026-07-19"
+        "updated": "2027-01-02"
       },
       "source": "expansion/EXPANSION_INDEX.md"
     },
@@ -70,7 +70,7 @@
         "status": "v0.2 ruleset",
         "originalStatus": "shelf-ready-untested",
         "version": "0.2",
-        "updated": "2026-11-13",
+        "updated": "2026-12-27",
         "updatedBasis": "front matter; later dated notes included",
         "base": "Not declared",
         "current": "v3.3"
@@ -102,7 +102,7 @@
         "status": "v0.1 ruleset",
         "originalStatus": "shelf-ready-untested",
         "version": "0.1",
-        "updated": "2026-07-17",
+        "updated": "2026-12-27",
         "updatedBasis": "latest date recorded in document/index (not filesystem time)",
         "base": "Not declared",
         "current": "v3.3"
@@ -118,7 +118,7 @@
         "status": "v0.2 ruleset",
         "originalStatus": "shelf-ready-untested",
         "version": "0.2",
-        "updated": "2026-11-13",
+        "updated": "2026-12-27",
         "updatedBasis": "front matter; later dated notes included",
         "base": "Not declared",
         "current": "v3.3"
@@ -151,12 +151,12 @@
         "status": "concept",
         "originalStatus": "draft-for-review",
         "version": null,
-        "updated": "2026-07-16",
+        "updated": "2026-06-04",
         "updatedBasis": "latest date recorded in document/index (not filesystem time)",
         "base": "Not declared",
         "current": "v3.3"
       },
-      "source": "expansion/Expansion Concepts - Player Interaction.md"
+      "source": "expansion/EXPANSION_INDEX.md"
     },
     {
       "title": "The Convergence",
@@ -183,12 +183,12 @@
         "status": "concept",
         "originalStatus": "draft-for-review",
         "version": null,
-        "updated": "2026-07-16",
+        "updated": "2026-06-04",
         "updatedBasis": "latest date recorded in document/index (not filesystem time)",
         "base": "Not declared",
         "current": "v3.3"
       },
-      "source": "expansion/Expansion Concepts - Player Interaction.md"
+      "source": "expansion/EXPANSION_INDEX.md"
     },
     {
       "title": "The Overtones",
@@ -208,17 +208,6 @@
     }
   ],
   "documents": [
-    {
-      "source": "expansion/Expansion Concepts - Player Interaction.md",
-      "href": "expansion-concepts-player-interaction.html",
-      "status": "concept",
-      "originalStatus": "draft-for-review",
-      "version": null,
-      "updated": "2026-07-16",
-      "updatedBasis": "latest date recorded in document/index (not filesystem time)",
-      "base": "Not declared",
-      "current": "v3.3"
-    },
     {
       "source": "expansion/foci-and-conduits/Expansion - Foci & Conduits (v0.1).md",
       "href": "foci-and-conduits-expansion-foci-conduits-v0-1.html",
@@ -253,17 +242,6 @@
       "current": "v3.3"
     },
     {
-      "source": "expansion/old-expansion-thread-review.md",
-      "href": "old-expansion-thread-review.html",
-      "status": "concept",
-      "originalStatus": "complete",
-      "version": null,
-      "updated": "2026-07-16",
-      "updatedBasis": "latest date recorded in document/index (not filesystem time)",
-      "base": "Not declared",
-      "current": "v3.3"
-    },
-    {
       "source": "expansion/rituals-and-seals/Expansion - Rituals & Mastery Seals (v0.2).md",
       "href": "rituals-and-seals-expansion-rituals-mastery-seals-v0-2.html",
       "status": "v0.2 ruleset",
@@ -280,7 +258,7 @@
       "status": "v0.2 ruleset",
       "originalStatus": "shelf-ready-untested",
       "version": "0.2",
-      "updated": "2026-11-13",
+      "updated": "2026-12-27",
       "updatedBasis": "front matter; later dated notes included",
       "base": "Not declared",
       "current": "v3.3"
@@ -291,7 +269,7 @@
       "status": "v0.2 ruleset",
       "originalStatus": "shelf-ready-untested",
       "version": "0.2",
-      "updated": "2026-11-13",
+      "updated": "2026-12-27",
       "updatedBasis": "front matter; later dated notes included",
       "base": "Not declared",
       "current": "v3.3"
@@ -301,8 +279,8 @@
       "href": "schools-and-last-rites-playtest-plans-schools-last-rites-templates.html",
       "status": "parked",
       "originalStatus": "template-gated",
-      "version": "0.1",
-      "updated": "2026-11-13",
+      "version": null,
+      "updated": "2026-12-27",
       "updatedBasis": "latest date recorded in document/index (not filesystem time)",
       "base": "Not declared",
       "current": "v3.3"
@@ -335,29 +313,29 @@
       "status": "v0.1 ruleset",
       "originalStatus": "shelf-ready-untested",
       "version": "0.1",
-      "updated": "2026-07-17",
+      "updated": "2026-12-27",
       "updatedBasis": "latest date recorded in document/index (not filesystem time)",
       "base": "Not declared",
       "current": "v3.3"
     },
     {
-      "source": "expansion/Expansion Concepts - Player Interaction.md",
+      "source": "expansion/EXPANSION_INDEX.md",
       "href": "the-living-array.html",
       "status": "concept",
       "originalStatus": "draft-for-review",
       "version": null,
-      "updated": "2026-07-16",
+      "updated": "2026-06-04",
       "updatedBasis": "latest date recorded in document/index (not filesystem time)",
       "base": "Not declared",
       "current": "v3.3"
     },
     {
-      "source": "expansion/Expansion Concepts - Player Interaction.md",
+      "source": "expansion/EXPANSION_INDEX.md",
       "href": "the-conclave.html",
       "status": "concept",
       "originalStatus": "draft-for-review",
       "version": null,
-      "updated": "2026-07-16",
+      "updated": "2026-06-04",
       "updatedBasis": "latest date recorded in document/index (not filesystem time)",
       "base": "Not declared",
       "current": "v3.3"
@@ -390,12 +368,12 @@
       "status": "locked-in",
       "originalStatus": "Locked in by expansion index",
       "base": "Not declared in expansion index",
-      "updated": "2026-07-19"
+      "updated": "2027-01-02"
     }
   ],
   "lint": {
-    "lines": 33,
-    "occurrences": 39
+    "lines": 18,
+    "occurrences": 23
   },
   "unresolvedLinks": []
 }

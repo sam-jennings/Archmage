@@ -6,7 +6,7 @@ version: 0.2
 created: 2026-07-16
 updated: 2026-12-27
 base_rules: rulebook v3.3
-salvaged_from: "[[old-expansion-thread-review]] §2d"
+salvaged_from: "[[EXPANSION_INDEX]] (Salvage from the old expansion thread)"
 relates_to:
   - "[[EXPANSION_INDEX]]"
   - "[[Expansion - The Schools (v0.2)]]"
