@@ -155,7 +155,7 @@ matches the root cause above (decongestion + perfect information with nothing to
 
 Ranked for 2p depth:
 
-1. **The Living Array (`Expansion Concepts - Player Interaction.md`, module A) — most
+1. **The Living Array (module A, now in `expansion/EXPANSION_INDEX.md`) — most
    on-target, cheapest.** This *is* the expansion-form of option 1 (base-scaling) in this
    brief: convert the Array from a vending machine into a dwindling contested market
    (takes don't refill until round start; casting claims still self-replace, protecting

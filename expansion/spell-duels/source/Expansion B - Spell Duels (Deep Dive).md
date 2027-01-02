@@ -4,13 +4,13 @@ type: design-exploration
 status: draft-for-review
 created: 2026-06-04
 relates_to:
-  - "[[Expansion Concepts - Player Interaction]]"
+  - "[[EXPANSION_INDEX]]"
   - "[[Archmage Ascension - Complete Rulebook]]"
 ---
 
 # Expansion B — Spell Duels (Deep Dive)
 
-A focused iteration on the direct-conflict module, rebuilt around **resonance frequency** (the 1–20 value on every component) as the source of duel power. This supersedes the Spell Duels sketch in [[Expansion Concepts - Player Interaction]].
+A focused iteration on the direct-conflict module, rebuilt around **resonance frequency** (the 1–20 value on every component) as the source of duel power. This supersedes the Spell Duels sketch in the June 2026 Player Interaction draft (in git history; its other two concepts are kept in [[EXPANSION_INDEX]]).
 
 ---
 

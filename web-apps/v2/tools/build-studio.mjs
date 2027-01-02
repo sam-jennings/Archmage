@@ -95,7 +95,6 @@ async function build() {
   const docs=[];
   for(const file of files) {
     const source=posix(path.relative(ROOT,file));
-    if(path.basename(file)==='old-expansion-thread.md')continue;
     const text=await readFile(file,'utf8'),parsed=frontMatter(text);
     const title=parsed.body.match(/^#\s+(.+)$/m)?.[1]||parsed.meta.title||path.basename(file,'.md');
     docs.push({source,text,...parsed,title:plain(title),sourceOnly:source.includes('/source/'),href:slug(source.slice(10,-3))+'.html'});
@@ -148,25 +147,27 @@ async function build() {
   const supporting=[];
   for(const doc of pages) {
     const filename=path.posix.basename(doc.source);
-    if(/^(old-expansion-thread-review|Playtest Plans|Expansion Concepts|Expansion Directions)/i.test(filename))supporting.push(doc);
+    if(/^(Playtest Plans|Expansion Directions)/i.test(filename))supporting.push(doc);
     else modules.push({title:doc.title.replace(/^(Expansion B|Expansion|Solo Mode)\s*[–—-]\s*/,'').replace(/\s*[–—-]\s*(?:v0\.\d+ Rules|Reconciled Ruleset & Complexity Tiers)$/,''),href:doc.href,
       pitch:doc.meta.pitch||pitches[doc.source.includes('The Schools')?'schools-and-last-rites/schools':doc.source.includes('The Last Rites')?'schools-and-last-rites/rites':doc.source.split('/')[1]]||pitchFrom(doc.body,doc.title),
       metadata:doc.metadata,players:/null-cabal\//.test(doc.source)?'3–6':/solo-attuned-rival\//.test(doc.source)?'1':/the-schism\//.test(doc.source)?'2':'2–4 / 5–6 with Echo (index compatibility rule)',source:doc.source});
   }
-  // Concepts embedded in overview documents retain their own cards; no rules are invented.
+  // Concepts embedded in overview documents (or the index itself) retain their own cards; no rules are invented.
   const bundled=[
-    ['Expansion Concepts - Player Interaction.md',/^Expansion A\s+.*The Living Array$/,'The Living Array','2–7 in legacy draft; check current deck'],
-    ['Expansion Concepts - Player Interaction.md',/^Expansion C\s+.*The Conclave$/,'The Conclave','2–7 in legacy draft; check current deck'],
+    ['EXPANSION_INDEX.md',/^The Living Array$/,'The Living Array','2–7 in legacy draft; check current deck'],
+    ['EXPANSION_INDEX.md',/^The Conclave$/,'The Conclave','2–7 in legacy draft; check current deck'],
     ['future-directions/Expansion Directions - Post-Echo Exploration.md',/^Direction 1\s+.*The Overtones$/,'The Overtones','2–4 / 5–6 with Echo'],
     ['future-directions/Expansion Directions - Post-Echo Exploration.md',/^Direction 4\s+.*The Convergence$/,'The Convergence','1–6 (co-op / solo concept)'],
   ];
   for(const [relative,pattern,title,players] of bundled) {
     const doc=docs.find(d=>d.source==='expansion/'+relative);if(!doc)continue;
-    const headings=rendered.get(doc.source).headings,heading=headings.find(h=>pattern.test(h.title));if(!heading)throw new Error('Missing bundled concept: '+title);
+    const headings=(rendered.get(doc.source)||renderMarkdown(doc.body,{resolveLink:resolveFor(doc),energy})).headings,heading=headings.find(h=>pattern.test(h.title));if(!heading)throw new Error('Missing bundled concept: '+title);
     const lines=doc.body.split('\n'),start=lines.findIndex(line=>/^#{1,6}\s/.test(line) && plain(line.replace(/^#+\s+/,''))===heading.title);
     let end=start+1;while(end<lines.length && !new RegExp('^#{1,'+heading.level+'}\\s').test(lines[end]))end++;
     const body=lines.slice(start,end).join('\n');
-    const concept={...doc,title,body,href:slug(title)+'.html',metadata:{...doc.metadata,status:'concept'},players};
+    // A concept kept in the index takes its dates from its own section, not from the whole index.
+    const metadata=doc===index?documentMetadata({...doc,meta:{status:'draft-for-review'},body},'',current):doc.metadata;
+    const concept={...doc,title,body,href:slug(title)+'.html',metadata:{...metadata,status:'concept'},players};
     concept.rendered=renderMarkdown(body,{resolveLink:resolveFor(doc),energy});
     pages.push(concept);
     modules.push({title,players,pitch:pitches[title]||pitchFrom(body,title).replace(/^Hook\.\s*/,''),href:concept.href,metadata:concept.metadata,source:doc.source});
@@ -198,7 +199,7 @@ async function build() {
   }
   const lint=docs.flatMap(d=>lintVocabulary(d.source,d.text,terms));
   const mdSafe=s=>s.replace(/\|/g,'\\|').replace(/\n/g,' ');
-  const lintMd=`# Expansion vocabulary lint\n\nDesigner notes · draft · not rules\n\nRetired terms are read from \`meta/canon.yml\`: ${terms.map(t=>'`'+t+'`').join(', ')}. Matches are case-sensitive whole terms, with original file line numbers. No source text is changed. A match is a review flag, including names of concepts and historical discussion; it is not an automatic correction.\n\nScanned ${docs.length} Markdown documents, including ${docs.filter(d=>d.sourceOnly).length} linked source-material files. Excluded \`old-expansion-thread.md\` entirely.\n\n${lint.length} matching source lines; ${lint.reduce((n,r)=>n+r.count,0)} occurrences.\n\n| File | Line | Term | Count | Context |\n|---|---:|---|---:|---|\n${lint.map(r=>`| ${mdSafe(r.source)} | ${r.line} | ${r.term} | ${r.count} | ${mdSafe(r.excerpt)} |`).join('\n')}\n\n## Base-rules version declarations\n\nCurrent canon is ${current}. ${pages.filter(d=>d.metadata.base==='Not declared').length} of ${pages.length} generated design documents do not declare a base-rules version. A mention of a version in a gate, rollback, or historical comparison is not treated as a declaration.\n\n## Link notes\n\nUnresolved or ambiguous wiki targets are displayed as dotted-underlined text instead of broken links. Historical brainstorm links are intentionally suppressed.\n\n${[...unresolved.values()].map(r=>'- '+r.source+': '+r.target).join('\n')||'None.'}\n\n## Metadata and governance\n\n- Player-count defaults use the expansion index’s compatibility rule and are labelled as such; source-specific count gates and legacy counts are retained.\n- Document dates use the latest recorded ISO date from front matter, document text, and the corresponding expansion-index section. They are not filesystem modification times.\n- The index’s parked front-matter status describes the index, not every module. Ascension Trials alone is locked in.\n- References to retired terms remain visible, especially the co-op concept name and historical comparisons. Review in context; do not blindly replace.\n`;
+  const lintMd=`# Expansion vocabulary lint\n\nDesigner notes · draft · not rules\n\nRetired terms are read from \`meta/canon.yml\`: ${terms.map(t=>'`'+t+'`').join(', ')}. Matches are case-sensitive whole terms, with original file line numbers. No source text is changed. A match is a review flag, including names of concepts and historical discussion; it is not an automatic correction.\n\nScanned ${docs.length} Markdown documents, including ${docs.filter(d=>d.sourceOnly).length} linked source-material files.\n\n${lint.length} matching source lines; ${lint.reduce((n,r)=>n+r.count,0)} occurrences.\n\n| File | Line | Term | Count | Context |\n|---|---:|---|---:|---|\n${lint.map(r=>`| ${mdSafe(r.source)} | ${r.line} | ${r.term} | ${r.count} | ${mdSafe(r.excerpt)} |`).join('\n')}\n\n## Base-rules version declarations\n\nCurrent canon is ${current}. ${pages.filter(d=>d.metadata.base==='Not declared').length} of ${pages.length} generated design documents do not declare a base-rules version. A mention of a version in a gate, rollback, or historical comparison is not treated as a declaration.\n\n## Link notes\n\nUnresolved or ambiguous wiki targets are displayed as dotted-underlined text instead of broken links. Historical brainstorm links are intentionally suppressed.\n\n${[...unresolved.values()].map(r=>'- '+r.source+': '+r.target).join('\n')||'None.'}\n\n## Metadata and governance\n\n- Player-count defaults use the expansion index’s compatibility rule and are labelled as such; source-specific count gates and legacy counts are retained.\n- Document dates use the latest recorded ISO date from front matter, document text, and the corresponding expansion-index section. They are not filesystem modification times.\n- The index’s front-matter status describes the index, not every module. Ascension Trials alone is locked in.\n- References to retired terms remain visible, especially the co-op concept name and historical comparisons. Review in context; do not blindly replace.\n`;
   outputs.set('LINT.md',lintMd);
   outputs.set('lint.html',shell('Vocabulary & metadata notes',`<header class="studio-hero"><a href="index.html">All expansion designs</a><h1>Vocabulary & metadata notes</h1><p>${lint.length} source lines flagged. The design documents have not been changed.</p><a href="LINT.md">Download the generated lint report</a></header><article class="studio-prose">${renderMarkdown(lintMd).html}</article>`));
   outputs.set('catalog.json',JSON.stringify({currentBase:current,modules,documents:pages.map(d=>({source:d.source,href:d.href,...d.metadata})),lint:{lines:lint.length,occurrences:lint.reduce((n,r)=>n+r.count,0)},unresolvedLinks:[...unresolved.values()]},null,2)+'\n');

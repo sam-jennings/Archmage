@@ -20,7 +20,8 @@ Design:
   Part A  static pricing audit — turns the hand-model reach-probabilities from
           scoring_rebalance_stats into a difficulty proxy and prices each family/
           size against a pooled rarity curve (price ~ rarity^-beta, the
-          convention from SCORING_REBALANCE.md), flagging cross-family inversions.
+          convention from SCORING_ANALYSIS_2026-07.md Part 1), flagging
+          cross-family inversions.
   Part B  end-game Reshape EV — reconstructs each player's realisable card pool
           at game end (exactly, using the conjuration-value tracking added to the
           rig) and compares four Reshape rules on the same seeded games:
@@ -33,7 +34,9 @@ Everything flows through seeded RNGs: identical seed => identical output.
 
 Usage:
     python scoring_ev.py analyze --trials 10000 --hand-trials 50000 --seed 42 \
-        --json results/scoring_ev.json --md SCORING_EV.md
+        --json results/scoring_ev.json --md results/scoring_ev.md
+    (The --md file is a raw run report. The July 2026 runs are summarised in
+    SCORING_ANALYSIS_2026-07.md; summarise any new run worth keeping there.)
     python scoring_ev.py selfcheck            # property + anchor checks
 """
 
@@ -763,7 +766,8 @@ def _recommendation(out: dict) -> str:
             "easier spell no longer scores more) — see the pricing rows above.")
 
     lines.append(
-        "Compare against the canon baseline in `SCORING_EV.md`. Candidate analysis "
+        "Compare against a run on the canon table (the same command without "
+        "`--score-table`). Candidate analysis "
         "only — nothing here is canon.")
     return "\n\n".join(lines)
 
@@ -1061,7 +1065,7 @@ def main():
     pa.add_argument("--score-table", type=str, default=None,
                     help="path to a candidate score-table JSON (default: canon)")
     pa.add_argument("--json", type=str, default="results/scoring_ev.json")
-    pa.add_argument("--md", type=str, default="SCORING_EV.md")
+    pa.add_argument("--md", type=str, default="results/scoring_ev.md")
     pa.set_defaults(func=cmd_analyze)
 
     pt = sub.add_parser("propose-table", help="generate a candidate re-priced table from the difficulty shape")
