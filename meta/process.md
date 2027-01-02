@@ -147,7 +147,10 @@ system), edit that file — never create a parallel copy.
 ## 7 — Playtests (`playtests/`)
 
 One file per session, named `YYYY-MM-DD-session-NN.md`, with `goal:` and `verdict:`
-in front-matter (the front-matter IS the index; there is no separate index file).
+in front-matter (the front-matter IS the index). `results.md` is the one generated page: a
+row for every logged game. `node tools/game-write-up/write-up.mjs CODE [GAME]` adds the row
+and writes the factual part of the note for a game on the online card table (Sam's own games
+only, never testers').
 When logging a session: findings go in the file, every actionable item follows the
 §2 routing rule, clear decision outcomes follow §3, and the relevant thread file
 gets a campsite update. Offer to log a session whenever Sam mentions having played,
