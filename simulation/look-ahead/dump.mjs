@@ -12,6 +12,7 @@ const K = ['conjuration', 'transfiguration', 'perfect', 'enchantment'];
 const state = (s) => { const q = s.players[P]; const sp = (x) => { const r = x.cards.find((id) => !id.startsWith('wild')); return [K.indexOf(x.kind), x.kind === 'conjuration' ? G.ENERGIES.indexOf(G.card(r).e) : x.kind === 'enchantment' ? G.card(r).v - 1 : x.lo - 1, x.cards.length, ...x.cards.map(code)]; }; const b = q.book.filter((x) => x.kind); return [b.length, ...b.flatMap(sp), q.hand.length, ...q.hand.map(code)]; };
 let learnAt = -1;
 for (let i = 1; i < steps.length; i++) { const { s } = steps[i - 1]; const m = moves[steps[i].n]; if (m.p !== P) continue; const R = `Round ${s.round}${s.phase === 'drought' ? ' Drought' : ''}`;
+  if (m.t === 'assist') continue; // asking the computer for a hint is not a choice
   if (m.t === 'bind') { const j = 0; out('Bind', 'bind', 'bind', j, [code(m.card)]); continue; }
   if (s.trade) { if (m.t === 'discard') out(R, 'discard', 'discard', i - 1, m.cards.map(code)); else out(R, 'take', 'take', i - 1, [code(m.card)]); continue; }
   if (!s.collected) { if (s.phase !== 'drought') out(R, 'collect', 'collect', i - 1, [m.t === 'draw' ? -1 : code(m.card)]); continue; }

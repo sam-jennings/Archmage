@@ -10,5 +10,8 @@ Add one row for each that held up. Same kind of choice, same wording in "Kind". 
 | 11 | 4p, 4th | Bind | card bound | bound Radiance 1 | bind Flux 9 | 0.8 points, 4% win | binds by a rule of thumb, without playing anything out |
 | 11 | 4p, 4th | last | last turn | Void 1 with Flux 2 and 3, which left Void 2, 5, 6, 15 for a Conjuration | Void 1 and 2 with Flux 3 | 1 point | never considered it: for a mixed run it picks one card per rank, without looking at what is left over |
 | 16 (test rules) | 4p, 4th | Bind | card bound | bound Aether 11 | bind Radiance 8 | 3.5 points, 12% win | binds by a rule of thumb, without playing anything out |
+| 19 (test rules, Echo) | 4p, 4th | Bind | card bound | bound Aether 2 | bind Radiance 8 | 5.2 points, 17% win | binds by a rule of thumb, without playing anything out |
 
 After session 16 (7 games): "card bound" is at 2 games (11, 16). Two more candidates, in sessions 14 and 16, faded with fresh games. Sessions 12, 13 and 15 had none.
+
+After session 19 (10 games): "card bound" is at 3 games (11, 16, 19), so it is worth fixing in the simulator.
