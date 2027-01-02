@@ -1,0 +1,42 @@
+
+3 players, all mixed (400 games); score at the Drought 16.9
+  greedy: mean 23.7, middle half 17-28, gained in Drought 6.8, winner 32.4, median gap 13, average seat at or below 31 in 90%
+      first / second / third place: 32.4 / 22.1 / 16.6
+  planner, acts at once: mean 32.3, middle half 22-39, gained in Drought 15.4, winner 45.5, median gap 22, average seat at or below 31 in 44%
+      first / second / third place: 45.5 / 30.0 / 21.4
+      against greedy: +8.6 per seat (s.e. 0.23), better 87%, same 12%, worse 2%; lone planner wins 56%
+  planner, waits if it can: mean 31.7, middle half 22-38, gained in Drought 14.8, winner 44.6, median gap 21, average seat at or below 31 in 48%
+      first / second / third place: 44.6 / 29.5 / 21.1
+      against greedy: +8.0 per seat (s.e. 0.23), better 84%, same 12%, worse 4%; lone planner wins 55%
+  planner, Learn and Empower only: mean 23.7, middle half 17-28, gained in Drought 6.8, winner 32.4, median gap 13, average seat at or below 31 in 90%
+      first / second / third place: 32.4 / 22.2 / 16.5
+      against greedy: +0.0 per seat (s.e. 0.03), better 2%, same 96%, worse 2%; lone planner wins 34%
+  points from PT: greedy 32%, planner 51%; planner's Drought turns with no change 27%
+
+3 players, all runs (400 games); score at the Drought 16.7
+  greedy: mean 25.3, middle half 17-31, gained in Drought 8.6, winner 35.8, median gap 18, average seat at or below 31 in 81%
+      first / second / third place: 35.8 / 23.8 / 16.3
+  planner, acts at once: mean 34.2, middle half 24-43, gained in Drought 17.5, winner 48.4, median gap 24, average seat at or below 31 in 33%
+      first / second / third place: 48.4 / 31.8 / 22.4
+      against greedy: +8.9 per seat (s.e. 0.22), better 90%, same 9%, worse 1%; lone planner wins 53%
+  planner, waits if it can: mean 33.6, middle half 23-42, gained in Drought 16.9, winner 47.4, median gap 24, average seat at or below 31 in 37%
+      first / second / third place: 47.4 / 31.3 / 21.9
+      against greedy: +8.3 per seat (s.e. 0.22), better 88%, same 10%, worse 2%; lone planner wins 52%
+  planner, Learn and Empower only: mean 26.0, middle half 18-32, gained in Drought 9.3, winner 36.0, median gap 16, average seat at or below 31 in 78%
+      first / second / third place: 36.0 / 24.5 / 17.4
+      against greedy: +0.7 per seat (s.e. 0.10), better 39%, same 46%, worse 16%; lone planner wins 35%
+  points from PT: greedy 50%, planner 60%; planner's Drought turns with no change 28%
+
+3 players, runs + mixed + mixed (400 games); score at the Drought 16.9
+  greedy: mean 24.4, middle half 17-29, gained in Drought 7.5, winner 34.2, median gap 16, average seat at or below 31 in 89%
+      first / second / third place: 34.2 / 22.5 / 16.4
+  planner, acts at once: mean 33.2, middle half 23-42, gained in Drought 16.2, winner 47.3, median gap 24, average seat at or below 31 in 36%
+      first / second / third place: 47.3 / 30.7 / 21.6
+      against greedy: +8.8 per seat (s.e. 0.23), better 87%, same 11%, worse 2%; lone planner wins 53%
+  planner, waits if it can: mean 32.5, middle half 22-40, gained in Drought 15.5, winner 46.1, median gap 23, average seat at or below 31 in 42%
+      first / second / third place: 46.1 / 30.3 / 21.1
+      against greedy: +8.1 per seat (s.e. 0.22), better 85%, same 12%, worse 4%; lone planner wins 52%
+  planner, Learn and Empower only: mean 24.7, middle half 17-29, gained in Drought 7.7, winner 34.3, median gap 15, average seat at or below 31 in 86%
+      first / second / third place: 34.3 / 23.0 / 16.8
+      against greedy: +0.3 per seat (s.e. 0.06), better 16%, same 78%, worse 6%; lone planner wins 35%
+  points from PT: greedy 40%, planner 57%; planner's Drought turns with no change 28%

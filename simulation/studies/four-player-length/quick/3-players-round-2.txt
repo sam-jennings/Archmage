@@ -1,0 +1,9 @@
+3-hand5+nowild+fair          3000 wins 35/34/31     gap    4±1 last-seat-bottom  37% before 7.1 (last seat 7.0) drought 2.4 total 9.5 (1st 9.5 last 9.5) score 34.9 margin 15.4 rebuilds 0.85 casts 5.9 leadwins 77%
+3-hand5+nowild+rotate+whole   3000 wins 38/34/28     gap   10±1 last-seat-bottom  36% before 6.8 (last seat 6.5) drought 3.3 total 10.1 (1st 10.1 last 10.1) score 35.5 margin 14.8 rebuilds 1.22 casts 5.5 leadwins 71%
+3-hand5+nowild+rotate        3000 wins 38/35/27     gap   11±1 last-seat-bottom  39% before 6.8 (last seat 6.5) drought 3.6 total 10.4 (1st 10.4 last 10.3) score 36.8 margin 15.1 rebuilds 1.33 casts 5.5 leadwins 70%
+3-hand5+nowild+whole         3000 wins 39/34/27     gap   13±1 last-seat-bottom  40% before 6.8 (last seat 6.4) drought 3.3 total 10.1 (1st 10.1 last 10.1) score 35.7 margin 15.3 rebuilds 1.20 casts 5.5 leadwins 71%
+3-hand5+nowild               3000 wins 43/34/23     gap   20±1 last-seat-bottom  44% before 6.8 (last seat 6.4) drought 3.6 total 10.4 (1st 10.7 last 10.1) score 37.0 margin 15.7 rebuilds 1.30 casts 5.5 leadwins 70%
+3-hand6+nowild+whole         3000 wins 38/34/28     gap   10±1 last-seat-bottom  38% before 6.2 (last seat 5.9) drought 3.2 total 9.3 (1st 9.3 last 9.3) score 34.8 margin 14.0 rebuilds 1.19 casts 5.1 leadwins 72%
+3-hand6+nowild               3000 wins 42/33/24     gap   18±1 last-seat-bottom  42% before 6.2 (last seat 5.9) drought 3.5 total 9.7 (1st 10.0 last 9.3) score 36.1 margin 14.3 rebuilds 1.31 casts 5.1 leadwins 72%
+3-now                        3000 wins 46/31/23     gap   22±1 last-seat-bottom  44% before 5.6 (last seat 5.3) drought 3.5 total 9.1 (1st 9.5 last 8.8) score 35.8 margin 14.0 rebuilds 1.32 casts 4.7 leadwins 71%
+3-nowild                     1000 wins 44/34/23     gap   21±2 last-seat-bottom  44% before 5.6 (last seat 5.3) drought 3.5 total 9.1 (1st 9.4 last 8.8) score 35.6 margin 13.7 rebuilds 1.33 casts 4.7 leadwins 71%

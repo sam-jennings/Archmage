@@ -1,0 +1,12 @@
+4-hand5+nowild+fair          6000 wins 25/26/25/24  gap    1±1 last-seat-bottom  27% before 5.3 (last seat 5.2) drought 1.8 total 7.1 (1st 7.1 last 7.1) score 18.9 margin 9.5 rebuilds 0.50 casts 3.9 leadwins 75%
+4-hand5+nowild+rotate+whole   6000 wins 26/29/25/20  gap    5±1 last-seat-bottom  29% before 5.0 (last seat 4.7) drought 2.5 total 7.5 (1st 7.5 last 7.5) score 19.3 margin 9.3 rebuilds 0.80 casts 3.5 leadwins 66%
+4-hand5+nowild+rotate        6000 wins 28/29/22/22  gap    6±1 last-seat-bottom  27% before 5.0 (last seat 4.7) drought 2.9 total 7.9 (1st 8.1 last 8.0) score 20.3 margin 9.5 rebuilds 0.90 casts 3.5 leadwins 64%
+4-hand5+nowild+whole         6000 wins 29/27/24/21  gap    8±1 last-seat-bottom  29% before 5.0 (last seat 4.6) drought 2.5 total 7.5 (1st 7.5 last 7.5) score 19.4 margin 9.2 rebuilds 0.79 casts 3.5 leadwins 67%
+4-hand5+nowild               6000 wins 33/28/22/18  gap   15±1 last-seat-bottom  34% before 5.0 (last seat 4.6) drought 2.9 total 7.8 (1st 8.2 last 7.5) score 20.5 margin 9.4 rebuilds 0.90 casts 3.5 leadwins 65%
+4-hand5                      4000 wins 35/27/21/17  gap   18±1 last-seat-bottom  36% before 5.0 (last seat 4.6) drought 2.9 total 7.8 (1st 8.2 last 7.5) score 20.5 margin 9.6 rebuilds 0.90 casts 3.5 leadwins 66%
+4-hand6+nowild+whole         6000 wins 30/27/22/21  gap    8±1 last-seat-bottom  29% before 4.4 (last seat 4.0) drought 2.4 total 6.8 (1st 6.8 last 6.8) score 18.8 margin 9.0 rebuilds 0.77 casts 3.2 leadwins 65%
+4-hand6+nowild               6000 wins 34/27/22/18  gap   16±1 last-seat-bottom  35% before 4.4 (last seat 4.0) drought 2.7 total 7.1 (1st 7.5 last 6.8) score 19.9 margin 9.2 rebuilds 0.90 casts 3.2 leadwins 64%
+4-now                        6000 wins 36/27/21/15  gap   20±1 last-seat-bottom  36% before 3.9 (last seat 3.5) drought 2.7 total 6.6 (1st 7.0 last 6.2) score 19.7 margin 8.9 rebuilds 0.88 casts 2.7 leadwins 66%
+4-nowild                     4000 wins 32/28/24/16  gap   16±1 last-seat-bottom  35% before 3.9 (last seat 3.5) drought 2.7 total 6.6 (1st 7.0 last 6.1) score 19.7 margin 8.8 rebuilds 0.88 casts 2.7 leadwins 66%
+4-rotate                     4000 wins 29/21/22/28  gap    1±1 last-seat-bottom  21% before 3.9 (last seat 4.0) drought 2.7 total 6.6 (1st 6.4 last 6.8) score 19.5 margin 8.8 rebuilds 0.88 casts 2.7 leadwins 65%
+4-whole                      4000 wins 31/27/23/19  gap   12±1 last-seat-bottom  30% before 3.9 (last seat 3.5) drought 2.3 total 6.2 (1st 6.2 last 6.2) score 18.5 margin 8.7 rebuilds 0.75 casts 2.7 leadwins 68%

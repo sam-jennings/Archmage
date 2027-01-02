@@ -55,9 +55,12 @@ sources_of_truth:
 # Folder purposes (for orientation; not machine-checked)
 purposes:
   meta/: all process state — agent-written, script-checked
+  meta/notes/: dated copies of what was only on Claude — the list of game changes worth testing, and project notes. Not a to-do list (meta/QUEUE.md is) and not decisions (meta/decisions/)
   playtests/: one detail file per session; front-matter goal/verdict is the index
   playtests/results.md: one row for every logged game and a tally by seat — written by tools/game-write-up/write-up.mjs; only its Note column is edited by hand
   playtests/plans/: forward-looking session plans (type: plan, status: draft|active|done) — not session logs, so outside the playtests/ filename pattern
+  playtests/expansion-pack/: the expansion playtest pack — phone version (source/phone/, current) and two older PDFs
+  playtests/inbox/: copy of the online table's playtest inbox (games and reviews) without its private key; the working one is in Sam's Claude project
   rulebook/: rules, glossary, scoring, trials variant, lore
   board/: physical components — A3 board PDF, printable reference cards
   card-design/: card visuals — renderer, procedural art (arcana), connector (beacon), exports
@@ -67,6 +70,7 @@ purposes:
   web-apps/: player-facing site (v2, incl. the online card table), classic reference pages, tests
   simulation/: Python deck/economy rig with ASSUMPTIONS/RESULTS; SCORING_ANALYSIS_2026-07.md is the one historical note for the July 2026 scoring work behind the v3.1 table (merged 2027-01-02 from SCORING_EV*, PER_DECK_ANALYSIS and SCORING_REBALANCE); scoring_ev.py run reports go to results/
   simulation/look-ahead/: C++ simulated players that plan ahead, and the replay of a real game from the online card table (review.mjs); no table codes here, the repo is public
+  simulation/studies/: one folder for each rules question simulated December 2026 to January 2027, with its code and results — a record, not maintained; README.md says which results are current or withdrawn
   ascension-trials/: everything Ascension Trials — the advanced endgame variant. Consolidated 2026-07-13 (was split across simulation/ and _review/); rulebook/Ascension Trials.md (rules) and .kiro/specs/ascension-trials-* (Kiro specs) stay in their own conventional homes, referenced not copied.
   ascension-trials/ascension_trials_model/: Ascension Trials analysis package — approved layout is pyproject.toml, requirements.lock, src/ascension_trials, tests, configs, fixtures, docs, README (outputs generated and gitignored); canonical spec in .kiro/specs/ascension-trials-configuration-model; docs/ holds the current normative model + Kiro-implementation-spec snapshots + VS1-3 completion reports
   ascension-trials/design-history/: proposals, critiques, audits, selection plans and shortlists (the numbered ASCENSION_TRIALS_01..08 docs, formerly in _review/) — moved here since they're a dedicated, ongoing design trail, not generic pending-decision material

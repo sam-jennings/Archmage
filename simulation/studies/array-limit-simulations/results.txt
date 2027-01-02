@@ -1,0 +1,217 @@
+Array limit ("Array Attunement"): simulated results, 31 December 2026
+Rulebook v3.3, 62-card deck, 2 to 4 players. Player: "eng" from engine_sim.py, plus a value on Array access (acc=0.5).
+
+Rules tested
+  now         v3.3
+  gate        Collection may take from the Array only with a Transfiguration or Perfect Transmutation (PT) in the Spellbook
+  gateT       the same, but only a Transfiguration counts
+  price       without either, an Array take also costs a discard
+  cheap       no limit; a 3-card Transfiguration discards 1 instead of 2
+  free        no limit; as cheap, and a Transfiguration of 4+ discards nothing
+  free4       no limit; only the 4+ part (3 cards: discard 2, 4+: discard nothing)
+  gate+...    both
+Access is checked when you take, so unlearning the spell loses it. Exchanges when casting are unchanged. The Drought has no Array.
+T = Transfiguration, P = Perfect Transmutation, E = Enchantment, C = Conjuration. "ban=T" never learns T before the Drought.
+Limits: the player looks one turn ahead, and learns spare Transfigurations for points more readily than people do
+(they are 15-20% of its points; about 5% in logged sessions 5 to 9). 5 and 6 players weren't run.
+"win rate by turn learned" shows what goes with winning, not what causes it.
+
+Run: python3 tables.py PLAYERS GAMES RULES ; python3 strat.py PLAYERS GAMES RULES ; python3 calib.py PLAYERS GAMES OPPONENT RULE PLAYERS_TO_TRY
+
+######## 3 players
+
+[now] 3 players, 1500 games
+  score 36.1; places 48.7 / 34.9 / 24.5; rounds pre 5.97; casts 4.65; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.50; paid 0.00
+  T: learned before Drought 61% (by turn 2 29%, mean turn 3.0); casts/player 0.08, ever cast 7%; in book at Drought 60%, at end 70%; points 20%
+  P: learned before Drought 54% (by turn 2 19%, mean turn 3.3); casts/player 0.72, ever cast 30%; in book at Drought 54%, at end 81%; points 60%
+  E: learned before Drought 24% (by turn 2 8%, mean turn 3.3); casts/player 0.00, ever cast 0%; in book at Drought 24%, at end 34%; points 7%
+  C: learned before Drought 93% (by turn 2 91%, mean turn 1.1); casts/player 3.86, ever cast 92%; in book at Drought 76%, at end 42%; points 14%
+  has had a T or PT by end of own turn: 1: 9%, 2: 46%, 3: 62%, 4: 74%, 5: 84%, 6: 86%, 7: 86%
+  win rate by turn the first T/PT is learned: 1: 56% (n 420), 2: 23% (n 1638), 3-4: 33% (n 1258), later/never: 40% (n 1184)
+  win rate by turn order: 46.3% / 31.8% / 21.9% (s.e. 1.3%)
+
+[gate] 3 players, 1500 games
+  score 31.8; places 43.8 / 30.8 / 20.8; rounds pre 6.22; casts 4.79; cards 20.7
+  Collection: Array 33%; wanted Array 83%; locked turns 58% (3.44 per player); edge/turn 2.96; paid 0.00
+  T: learned before Drought 66% (by turn 2 26%, mean turn 3.2); casts/player 0.17, ever cast 11%; in book at Drought 65%, at end 74%; points 27%
+  P: learned before Drought 48% (by turn 2 13%, mean turn 3.7); casts/player 0.55, ever cast 24%; in book at Drought 47%, at end 74%; points 53%
+  E: learned before Drought 20% (by turn 2 4%, mean turn 3.8); casts/player 0.00, ever cast 0%; in book at Drought 20%, at end 35%; points 8%
+  C: learned before Drought 93% (by turn 2 90%, mean turn 1.1); casts/player 4.08, ever cast 93%; in book at Drought 80%, at end 45%; points 12%
+  has had a T or PT by end of own turn: 1: 10%, 2: 37%, 3: 57%, 4: 71%, 5: 81%, 6: 85%, 7: 85%
+  win rate by turn the first T/PT is learned: 1: 42% (n 458), 2: 36% (n 1202), 3-4: 35% (n 1531), later/never: 26% (n 1309)
+  win rate by turn order: 45.8% / 28.8% / 25.4% (s.e. 1.3%)
+
+[gateT] 3 players, 1500 games
+  score 31.1; places 42.9 / 30.2 / 20.4; rounds pre 6.26; casts 4.84; cards 20.7
+  Collection: Array 28%; wanted Array 83%; locked turns 65% (3.84 per player); edge/turn 2.89; paid 0.00
+  T: learned before Drought 74% (by turn 2 31%, mean turn 3.1); casts/player 0.20, ever cast 14%; in book at Drought 72%, at end 76%; points 29%
+  P: learned before Drought 40% (by turn 2 8%, mean turn 4.1); casts/player 0.43, ever cast 19%; in book at Drought 39%, at end 71%; points 50%
+  E: learned before Drought 20% (by turn 2 4%, mean turn 3.8); casts/player 0.00, ever cast 0%; in book at Drought 20%, at end 35%; points 8%
+  C: learned before Drought 94% (by turn 2 90%, mean turn 1.1); casts/player 4.21, ever cast 93%; in book at Drought 81%, at end 46%; points 12%
+  has had a T or PT by end of own turn: 1: 10%, 2: 37%, 3: 55%, 4: 69%, 5: 80%, 6: 84%, 7: 84%
+  win rate by turn the first T/PT is learned: 1: 41% (n 447), 2: 35% (n 1204), 3-4: 34% (n 1475), later/never: 28% (n 1374)
+  win rate by turn order: 44.0% / 30.1% / 26.0% (s.e. 1.3%)
+
+[price] 3 players, 1500 games
+  score 37.8; places 52.0 / 36.3 / 25.1; rounds pre 6.16; casts 4.47; cards 20.7
+  Collection: Array 63%; wanted Array 76%; locked turns 49% (2.87 per player); edge/turn 2.42; paid 1.51
+  T: learned before Drought 64% (by turn 2 31%, mean turn 2.9); casts/player 0.16, ever cast 11%; in book at Drought 63%, at end 73%; points 19%
+  P: learned before Drought 58% (by turn 2 24%, mean turn 3.1); casts/player 1.02, ever cast 39%; in book at Drought 57%, at end 84%; points 63%
+  E: learned before Drought 19% (by turn 2 6%, mean turn 3.4); casts/player 0.00, ever cast 0%; in book at Drought 19%, at end 34%; points 6%
+  C: learned before Drought 84% (by turn 2 78%, mean turn 1.2); casts/player 3.29, ever cast 82%; in book at Drought 63%, at end 36%; points 11%
+  has had a T or PT by end of own turn: 1: 22%, 2: 51%, 3: 71%, 4: 81%, 5: 87%, 6: 89%, 7: 89%
+  win rate by turn the first T/PT is learned: 1: 40% (n 1002), 2: 31% (n 1286), 3-4: 32% (n 1356), later/never: 31% (n 856)
+  win rate by turn order: 46.0% / 30.8% / 23.2% (s.e. 1.3%)
+
+[cheap] 3 players, 1500 games
+  score 36.1; places 48.9 / 34.9 / 24.4; rounds pre 5.96; casts 4.67; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.46; paid 0.00
+  T: learned before Drought 62% (by turn 2 29%, mean turn 3.0); casts/player 0.11, ever cast 9%; in book at Drought 61%, at end 70%; points 20%
+  P: learned before Drought 54% (by turn 2 19%, mean turn 3.3); casts/player 0.71, ever cast 30%; in book at Drought 54%, at end 81%; points 60%
+  E: learned before Drought 24% (by turn 2 8%, mean turn 3.3); casts/player 0.00, ever cast 0%; in book at Drought 24%, at end 34%; points 7%
+  C: learned before Drought 93% (by turn 2 91%, mean turn 1.1); casts/player 3.85, ever cast 92%; in book at Drought 75%, at end 43%; points 14%
+  has had a T or PT by end of own turn: 1: 9%, 2: 46%, 3: 62%, 4: 74%, 5: 84%, 6: 86%, 7: 86%
+  win rate by turn the first T/PT is learned: 1: 55% (n 423), 2: 23% (n 1638), 3-4: 34% (n 1272), later/never: 40% (n 1167)
+  win rate by turn order: 46.1% / 32.2% / 21.7% (s.e. 1.3%)
+
+[gate+cheap] 3 players, 1500 games
+  score 31.7; places 43.6 / 30.7 / 20.8; rounds pre 6.20; casts 4.81; cards 20.7
+  Collection: Array 33%; wanted Array 83%; locked turns 58% (3.43 per player); edge/turn 2.93; paid 0.00
+  T: learned before Drought 66% (by turn 2 26%, mean turn 3.2); casts/player 0.19, ever cast 13%; in book at Drought 65%, at end 74%; points 26%
+  P: learned before Drought 47% (by turn 2 12%, mean turn 3.7); casts/player 0.54, ever cast 24%; in book at Drought 47%, at end 74%; points 53%
+  E: learned before Drought 20% (by turn 2 4%, mean turn 3.8); casts/player 0.00, ever cast 0%; in book at Drought 20%, at end 35%; points 8%
+  C: learned before Drought 94% (by turn 2 91%, mean turn 1.1); casts/player 4.08, ever cast 93%; in book at Drought 81%, at end 46%; points 12%
+  has had a T or PT by end of own turn: 1: 10%, 2: 37%, 3: 57%, 4: 71%, 5: 81%, 6: 85%, 7: 85%
+  win rate by turn the first T/PT is learned: 1: 44% (n 458), 2: 36% (n 1199), 3-4: 35% (n 1534), later/never: 25% (n 1309)
+  win rate by turn order: 45.0% / 29.3% / 25.7% (s.e. 1.3%)
+
+[free] 3 players, 800 games
+  score 37.6; places 50.6 / 36.1 / 26.0; rounds pre 6.16; casts 4.82; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.67; paid 0.00
+  T: learned before Drought 79% (by turn 2 58%, mean turn 2.0); casts/player 2.19, ever cast 64%; in book at Drought 75%, at end 70%; points 18%
+  P: learned before Drought 50% (by turn 2 15%, mean turn 3.6); casts/player 0.67, ever cast 27%; in book at Drought 49%, at end 84%; points 64%
+  E: learned before Drought 29% (by turn 2 9%, mean turn 3.4); casts/player 0.00, ever cast 0%; in book at Drought 29%, at end 35%; points 7%
+  C: learned before Drought 63% (by turn 2 51%, mean turn 1.6); casts/player 1.96, ever cast 57%; in book at Drought 52%, at end 35%; points 11%
+  has had a T or PT by end of own turn: 1: 52%, 2: 68%, 3: 77%, 4: 85%, 5: 90%, 6: 92%, 7: 92%
+  win rate by turn the first T/PT is learned: 1: 34% (n 1241), 2: 28% (n 387), 3-4: 31% (n 413), later/never: 40% (n 359)
+  win rate by turn order: 44.6% / 32.1% / 23.2% (s.e. 1.7%)
+
+[gate+free] 3 players, 800 games
+  score 33.0; places 44.7 / 32.0 / 22.3; rounds pre 6.35; casts 4.94; cards 20.7
+  Collection: Array 41%; wanted Array 81%; locked turns 48% (2.86 per player); edge/turn 3.20; paid 0.00
+  T: learned before Drought 78% (by turn 2 45%, mean turn 2.5); casts/player 1.78, ever cast 56%; in book at Drought 76%, at end 74%; points 24%
+  P: learned before Drought 43% (by turn 2 10%, mean turn 3.9); casts/player 0.47, ever cast 21%; in book at Drought 42%, at end 76%; points 57%
+  E: learned before Drought 25% (by turn 2 6%, mean turn 3.8); casts/player 0.00, ever cast 0%; in book at Drought 25%, at end 34%; points 8%
+  C: learned before Drought 77% (by turn 2 67%, mean turn 1.4); casts/player 2.69, ever cast 72%; in book at Drought 66%, at end 40%; points 11%
+  has had a T or PT by end of own turn: 1: 34%, 2: 52%, 3: 67%, 4: 77%, 5: 85%, 6: 89%, 7: 89%
+  win rate by turn the first T/PT is learned: 1: 41% (n 804), 2: 34% (n 443), 3-4: 33% (n 606), later/never: 22% (n 547)
+  win rate by turn order: 46.5% / 28.4% / 25.0% (s.e. 1.7%)
+
+[free4] 3 players, 600 games
+  score 37.5; places 50.6 / 36.0 / 26.0; rounds pre 6.17; casts 4.81; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.71; paid 0.00
+  T: learned before Drought 79% (by turn 2 58%, mean turn 1.9); casts/player 2.18, ever cast 63%; in book at Drought 75%, at end 70%; points 18%
+  P: learned before Drought 51% (by turn 2 15%, mean turn 3.6); casts/player 0.67, ever cast 27%; in book at Drought 50%, at end 85%; points 64%
+  E: learned before Drought 29% (by turn 2 9%, mean turn 3.4); casts/player 0.00, ever cast 0%; in book at Drought 29%, at end 35%; points 7%
+  C: learned before Drought 62% (by turn 2 50%, mean turn 1.6); casts/player 1.96, ever cast 56%; in book at Drought 50%, at end 34%; points 11%
+  has had a T or PT by end of own turn: 1: 52%, 2: 68%, 3: 77%, 4: 85%, 5: 90%, 6: 92%, 7: 92%
+  win rate by turn the first T/PT is learned: 1: 33% (n 936), 2: 29% (n 279), 3-4: 31% (n 319), later/never: 40% (n 266)
+  win rate by turn order: 45.1% / 33.7% / 21.1% (s.e. 2.0%)
+
+######## 2 players
+
+[now] 2 players, 500 games
+  score 85.0; places 99.6 / 70.4; rounds pre 8.69; casts 8.36; cards 31.0
+  Collection: Array 74%; wanted Array 74%; locked turns 0% (0.00 per player); edge/turn 3.13; paid 0.00
+  T: learned before Drought 71% (by turn 2 28%, mean turn 3.6); casts/player 0.22, ever cast 17%; in book at Drought 68%, at end 58%; points 15%
+  P: learned before Drought 70% (by turn 2 18%, mean turn 4.6); casts/player 1.47, ever cast 45%; in book at Drought 70%, at end 91%; points 59%
+  E: learned before Drought 38% (by turn 2 7%, mean turn 4.7); casts/player 0.00, ever cast 0%; in book at Drought 38%, at end 24%; points 2%
+  C: learned before Drought 95% (by turn 2 92%, mean turn 1.1); casts/player 6.67, ever cast 94%; in book at Drought 81%, at end 61%; points 24%
+  has had a T or PT by end of own turn: 1: 9%, 2: 44%, 3: 60%, 4: 73%, 5: 82%, 6: 88%, 7: 93%
+  win rate by turn the first T/PT is learned: 1: 65% (n 90), 2: 35% (n 346), 3-4: 48% (n 291), later/never: 66% (n 273)
+  win rate by turn order: 67.4% / 32.6% (s.e. 2.1%)
+
+[gate] 2 players, 400 games
+  score 80.9; places 96.1 / 65.7; rounds pre 9.08; casts 8.58; cards 31.0
+  Collection: Array 45%; wanted Array 80%; locked turns 41% (3.63 per player); edge/turn 4.11; paid 0.00
+  T: learned before Drought 78% (by turn 2 29%, mean turn 3.5); casts/player 0.45, ever cast 24%; in book at Drought 74%, at end 62%; points 19%
+  P: learned before Drought 66% (by turn 2 12%, mean turn 5.1); casts/player 1.30, ever cast 42%; in book at Drought 66%, at end 88%; points 57%
+  E: learned before Drought 38% (by turn 2 4%, mean turn 5.2); casts/player 0.00, ever cast 0%; in book at Drought 38%, at end 24%; points 2%
+  C: learned before Drought 95% (by turn 2 88%, mean turn 1.3); casts/player 6.83, ever cast 94%; in book at Drought 82%, at end 62%; points 22%
+  has had a T or PT by end of own turn: 1: 12%, 2: 38%, 3: 57%, 4: 72%, 5: 82%, 6: 89%, 7: 93%
+  win rate by turn the first T/PT is learned: 1: 45% (n 95), 2: 46% (n 213), 3-4: 50% (n 272), later/never: 55% (n 220)
+  win rate by turn order: 62.4% / 37.6% (s.e. 2.4%)
+
+[free] 2 players, 400 games
+  score 88.1; places 104.8 / 71.3; rounds pre 9.08; casts 9.02; cards 31.0
+  Collection: Array 74%; wanted Array 74%; locked turns 0% (0.00 per player); edge/turn 3.40; paid 0.00
+  T: learned before Drought 86% (by turn 2 57%, mean turn 2.3); casts/player 3.93, ever cast 73%; in book at Drought 82%, at end 58%; points 13%
+  P: learned before Drought 68% (by turn 2 16%, mean turn 5.1); casts/player 1.47, ever cast 45%; in book at Drought 67%, at end 93%; points 65%
+  E: learned before Drought 46% (by turn 2 9%, mean turn 4.7); casts/player 0.00, ever cast 0%; in book at Drought 46%, at end 26%; points 2%
+  C: learned before Drought 74% (by turn 2 52%, mean turn 2.3); casts/player 3.62, ever cast 68%; in book at Drought 58%, at end 54%; points 20%
+  has had a T or PT by end of own turn: 1: 51%, 2: 67%, 3: 78%, 4: 85%, 5: 90%, 6: 94%, 7: 97%
+  win rate by turn the first T/PT is learned: 1: 43% (n 409), 2: 43% (n 128), 3-4: 59% (n 141), later/never: 72% (n 122)
+  win rate by turn order: 58.8% / 41.2% (s.e. 2.5%)
+
+######## 4 players
+
+[now] 4 players, 600 games
+  score 19.4; places 29.8 / 21.0 / 15.6 / 11.3; rounds pre 4.12; casts 2.71; cards 15.5
+  Collection: Array 80%; wanted Array 80%; locked turns 0% (0.00 per player); edge/turn 2.05; paid 0.00
+  T: learned before Drought 51% (by turn 2 30%, mean turn 2.5); casts/player 0.02, ever cast 2%; in book at Drought 50%, at end 68%; points 22%
+  P: learned before Drought 44% (by turn 2 22%, mean turn 2.5); casts/player 0.39, ever cast 22%; in book at Drought 44%, at end 70%; points 58%
+  E: learned before Drought 17% (by turn 2 9%, mean turn 2.6); casts/player 0.00, ever cast 0%; in book at Drought 17%, at end 30%; points 10%
+  C: learned before Drought 90% (by turn 2 90%, mean turn 1.0); casts/player 2.30, ever cast 89%; in book at Drought 73%, at end 35%; points 10%
+  has had a T or PT by end of own turn: 1: 11%, 2: 49%, 3: 69%, 4: 78%, 5: 78%, 6: 78%, 7: 78%
+  win rate by turn the first T/PT is learned: 1: 55% (n 267), 2: 18% (n 913), 3-4: 25% (n 685), later/never: 22% (n 535)
+  win rate by turn order: 36.5% / 28.2% / 20.1% / 15.2% (s.e. 1.9%)
+
+[gate] 4 players, 600 games
+  score 17.0; places 26.5 / 18.2 / 13.4 / 9.7; rounds pre 4.29; casts 2.73; cards 15.5
+  Collection: Array 24%; wanted Array 85%; locked turns 70% (2.81 per player); edge/turn 2.45; paid 0.00
+  T: learned before Drought 52% (by turn 2 25%, mean turn 2.6); casts/player 0.09, ever cast 6%; in book at Drought 51%, at end 71%; points 28%
+  P: learned before Drought 36% (by turn 2 21%, mean turn 2.4); casts/player 0.37, ever cast 21%; in book at Drought 36%, at end 60%; points 52%
+  E: learned before Drought 13% (by turn 2 5%, mean turn 2.8); casts/player 0.00, ever cast 0%; in book at Drought 13%, at end 30%; points 12%
+  C: learned before Drought 88% (by turn 2 86%, mean turn 1.1); casts/player 2.27, ever cast 87%; in book at Drought 75%, at end 39%; points 8%
+  has had a T or PT by end of own turn: 1: 15%, 2: 43%, 3: 61%, 4: 72%, 5: 72%, 6: 72%, 7: 72%
+  win rate by turn the first T/PT is learned: 1: 43% (n 354), 2: 32% (n 671), 3-4: 20% (n 692), later/never: 14% (n 683)
+  win rate by turn order: 36.5% / 24.1% / 21.8% / 17.7% (s.e. 1.9%)
+
+######## Strategies, 3 players, 900 games each
+RULE now 3 players
+ban=T                        win 37.8% (s.e. 1.6%); score 37.2 v 35.8; cards 20.9; casts 4.7, unused 29%; at Drought: counters 1.6, Ench 0.34, score 19.8; rounds 6.0 locked 0%
+ban=TP                       win 36.3% (s.e. 1.6%); score 35.5 v 34.7; cards 21.1; casts 4.8, unused 30%; at Drought: counters 1.7, Ench 0.38, score 14.2; rounds 6.0 locked 0%
+ban=P                        win 33.6% (s.e. 1.6%); score 35.0 v 35.0; cards 20.9; casts 4.8, unused 27%; at Drought: counters 1.5, Ench 0.30, score 15.8; rounds 6.0 locked 0%
+ban=E                        win 33.2% (s.e. 1.6%); score 35.8 v 36.0; cards 20.6; casts 4.5, unused 21%; at Drought: counters 1.0, Ench 0.00, score 19.1; rounds 6.0 locked 0%
+ban=C                        win 16.9% (s.e. 1.2%); score 30.6 v 42.2; cards 17.3; casts 3.1, unused 60%; at Drought: counters 1.7, Ench 0.40, score 17.7; rounds 6.1 locked 0%
+open=E/until=20              win 29.9% (s.e. 1.5%); score 34.4 v 36.0; cards 20.4; casts 4.9, unused 47%; at Drought: counters 2.2, Ench 0.72, score 18.6; rounds 6.0 locked 0%
+RULE gate 3 players
+ban=T                        win 36.5% (s.e. 1.6%); score 31.7 v 30.7; cards 20.9; casts 4.8, unused 26%; at Drought: counters 1.4, Ench 0.22, score 14.4; rounds 6.2 locked 80%
+ban=TP                       win 31.6% (s.e. 1.5%); score 28.5 v 29.9; cards 21.1; casts 4.9, unused 29%; at Drought: counters 1.5, Ench 0.31, score 9.2; rounds 6.3 locked 100%
+ban=P                        win 33.6% (s.e. 1.6%); score 31.5 v 30.9; cards 20.8; casts 4.8, unused 27%; at Drought: counters 1.4, Ench 0.23, score 12.6; rounds 6.3 locked 62%
+ban=E                        win 35.7% (s.e. 1.6%); score 32.8 v 31.3; cards 20.7; casts 4.7, unused 21%; at Drought: counters 1.0, Ench 0.00, score 15.9; rounds 6.2 locked 56%
+ban=C                        win 17.7% (s.e. 1.3%); score 27.5 v 38.2; cards 17.3; casts 2.9, unused 62%; at Drought: counters 1.5, Ench 0.34, score 15.0; rounds 6.5 locked 37%
+open=E/until=20              win 34.4% (s.e. 1.6%); score 31.9 v 31.6; cards 20.4; casts 4.9, unused 42%; at Drought: counters 1.9, Ench 0.58, score 15.5; rounds 6.3 locked 63%
+
+######## Strategies with stronger Transfiguration casts, 700 games each: free, then free4
+eng/acc=0.5/ban=T            win 36.4% (s.e. 1.8%); score 38.0 v 36.1; cards 21.2; casts 4.8, unused 27%; at Drought: counters 1.5, Ench 0.33, score 20.6; rounds 6.1
+eng/acc=0.5/ban=C            win 25.1% (s.e. 1.6%); score 35.0 v 40.9; cards 19.3; casts 4.3, unused 44%; at Drought: counters 1.7, Ench 0.46, score 19.6; rounds 6.3
+eng/acc=0.5/ban=E            win 28.8% (s.e. 1.7%); score 35.8 v 37.9; cards 20.4; casts 4.5, unused 23%; at Drought: counters 1.0, Ench 0.00, score 18.2; rounds 6.3
+eng/acc=0.5/ban=P            win 30.5% (s.e. 1.7%); score 35.6 v 37.5; cards 20.6; casts 4.9, unused 30%; at Drought: counters 1.7, Ench 0.38, score 15.8; rounds 6.3
+eng/acc=0.5/ban=T            win 37.4% (s.e. 1.8%); score 38.0 v 35.9; cards 21.2; casts 4.8, unused 27%; at Drought: counters 1.5, Ench 0.33, score 20.7; rounds 6.1
+eng/acc=0.5/ban=C            win 23.1% (s.e. 1.6%); score 34.0 v 41.3; cards 19.0; casts 4.0, unused 48%; at Drought: counters 1.8, Ench 0.47, score 18.9; rounds 6.3
+
+######## Does liking Transfiguration casts more help? (tc = extra cards of value per cast; 600 games each)
+== now
+eng/acc=0.5                  win 32.1% (s.e. 1.9%); score 34.8 v 36.0; cards 20.6; casts 4.7, unused 27%; at Drought: counters 1.5, Ench 0.28, score 18.8; rounds 6.0
+eng/acc=0.5/tc=0.7           win 22.1% (s.e. 1.7%); score 32.0 v 39.3; cards 18.9; casts 4.0, unused 39%; at Drought: counters 1.5, Ench 0.26, score 16.7; rounds 6.1
+eng/acc=0.5/tc=1.5           win 10.9% (s.e. 1.3%); score 28.4 v 42.6; cards 17.3; casts 3.3, unused 52%; at Drought: counters 1.4, Ench 0.22, score 14.1; rounds 6.3
+== gate
+eng/acc=0.5                  win 34.3% (s.e. 1.9%); score 31.5 v 31.6; cards 20.6; casts 4.8, unused 26%; at Drought: counters 1.4, Ench 0.24, score 15.4; rounds 6.2
+eng/acc=0.5/tc=0.7           win 25.2% (s.e. 1.7%); score 29.7 v 34.0; cards 19.4; casts 4.4, unused 35%; at Drought: counters 1.4, Ench 0.24, score 14.6; rounds 6.3
+eng/acc=0.5/tc=1.5           win 15.5% (s.e. 1.5%); score 27.3 v 36.8; cards 17.9; casts 3.7, unused 47%; at Drought: counters 1.4, Ench 0.24, score 13.1; rounds 6.5
+== free
+eng/acc=0.5                  win 31.6% (s.e. 1.9%); score 37.0 v 37.7; cards 20.6; casts 4.8, unused 30%; at Drought: counters 1.6, Ench 0.34, score 19.7; rounds 6.2
+eng/acc=0.5/tc=0.7           win 26.4% (s.e. 1.8%); score 34.9 v 39.7; cards 19.7; casts 4.7, unused 34%; at Drought: counters 1.6, Ench 0.36, score 17.6; rounds 6.3
+eng/acc=0.5/tc=1.5           win 25.4% (s.e. 1.8%); score 34.8 v 40.2; cards 19.5; casts 4.7, unused 34%; at Drought: counters 1.6, Ench 0.35, score 17.4; rounds 6.3

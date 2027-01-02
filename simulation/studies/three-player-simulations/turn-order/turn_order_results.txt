@@ -1,0 +1,80 @@
+First round: 12 rules, 600 games each
+
+3 players, 600 games each, seed 20261231, even chance 33%
+  now                  wins 48% / 30% / 22%; misplaced 14.7%; first-last +26%; score 35.8; lead 14.3; turns 5.6+3.5; casts 4.6; leader at Drought wins 70%
+  whole                wins 43% / 31% / 26%; misplaced 9.7%; first-last +17%; score 34.3; lead 13.8; turns 5.6+3.2; casts 4.6; leader at Drought wins 70%
+  rotate               wins 35% / 26% / 39%; misplaced 7.1%; first-last -4%; score 35.7; lead 14.1; turns 5.6+3.5; casts 4.6; leader at Drought wins 70%
+  snake                wins 30% / 33% / 38%; misplaced 4.3%; first-last -8%; score 35.4; lead 13.5; turns 5.6+3.5; casts 4.7; leader at Drought wins 70%
+  lowest               wins 38% / 30% / 32%; misplaced 4.8%; first-last +6%; score 35.3; lead 11.1; turns 5.7+3.5; casts 4.7; leader at Drought wins 62%
+  late                 wins 42% / 30% / 28%; misplaced 8.8%; first-last +14%; score 35.7; lead 13.6; turns 5.6+3.5; casts 4.6; leader at Drought wins 68%
+  end1                 wins 45% / 31% / 24%; misplaced 11.7%; first-last +21%; score 35.5; lead 14.2; turns 5.5+3.7; casts 4.6; leader at Drought wins 73%
+  end2                 wins 41% / 31% / 28%; misplaced 7.9%; first-last +13%; score 35.0; lead 13.5; turns 5.2+4.4; casts 4.3; leader at Drought wins 70%
+  finish               wins 44% / 31% / 25%; misplaced 10.2%; first-last +18%; score 35.4; lead 14.0; turns 6.0+2.6; casts 5.1; leader at Drought wins 74%
+  nocast2              wins 43% / 33% / 24%; misplaced 10.1%; first-last +19%; score 36.3; lead 13.9; turns 6.1+3.5; casts 4.2; leader at Drought wins 70%
+  finish+whole         wins 39% / 31% / 30%; misplaced 5.8%; first-last +9%; score 33.8; lead 13.6; turns 6.0+2.3; casts 5.1; leader at Drought wins 75%
+  rotate+finish+whole  wins 35% / 32% / 32%; misplaced 1.9%; first-last +3%; score 33.6; lead 13.5; turns 5.9+2.3; casts 5.1; leader at Drought wins 77%
+
+4 players, 600 games each, seed 20261231, even chance 25%
+  now                  wins 34% / 30% / 21% / 15%; misplaced 13.9%; first-last +19%; score 19.6; lead 8.8; turns 3.9+2.7; casts 2.7; leader at Drought wins 67%
+  whole                wins 29% / 29% / 24% / 18%; misplaced 7.8%; first-last +10%; score 18.5; lead 8.9; turns 3.9+2.3; casts 2.7; leader at Drought wins 71%
+  rotate               wins 31% / 21% / 20% / 29%; misplaced 9.5%; first-last +2%; score 19.4; lead 8.8; turns 3.9+2.7; casts 2.7; leader at Drought wins 62%
+  snake                wins 23% / 31% / 25% / 21%; misplaced 5.9%; first-last +3%; score 19.3; lead 8.6; turns 3.9+2.7; casts 2.7; leader at Drought wins 63%
+  lowest               wins 28% / 26% / 23% / 22%; misplaced 4.7%; first-last +6%; score 19.0; lead 7.3; turns 3.9+2.6; casts 2.7; leader at Drought wins 55%
+  late                 wins 25% / 27% / 27% / 21%; misplaced 4.1%; first-last +4%; score 19.4; lead 9.2; turns 3.9+2.7; casts 2.7; leader at Drought wins 68%
+  end1                 wins 32% / 30% / 23% / 15%; misplaced 12.1%; first-last +17%; score 19.5; lead 8.9; turns 3.8+2.7; casts 2.7; leader at Drought wins 68%
+  end2                 wins 29% / 27% / 24% / 20%; misplaced 5.9%; first-last +10%; score 18.8; lead 8.3; turns 3.3+3.8; casts 2.3; leader at Drought wins 64%
+  finish               wins 31% / 28% / 24% / 18%; misplaced 8.7%; first-last +13%; score 19.2; lead 9.2; turns 4.1+2.1; casts 3.0; leader at Drought wins 70%
+  nocast2              wins 35% / 27% / 22% / 16%; misplaced 12.0%; first-last +19%; score 20.2; lead 9.1; turns 4.4+2.7; casts 2.2; leader at Drought wins 66%
+  finish+whole         wins 28% / 27% / 24% / 21%; misplaced 4.7%; first-last +7%; score 18.0; lead 9.0; turns 4.1+1.8; casts 3.0; leader at Drought wins 73%
+  rotate+finish+whole  wins 26% / 27% / 22% / 24%; misplaced 3.4%; first-last +2%; score 17.9; lead 8.2; turns 4.1+1.7; casts 3.0; leader at Drought wins 73%
+
+6 players, 600 games each, seed 20261231, even chance 17%
+  now                  wins 29% / 20% / 19% / 14% / 13% / 7%; misplaced 16.9%; first-last +22%; score 16.4; lead 7.8; turns 2.8+2.8; casts 2.1; leader at Drought wins 65%
+  whole                wins 25% / 20% / 19% / 15% / 13% / 8%; misplaced 13.8%; first-last +18%; score 15.8; lead 7.4; turns 2.8+2.3; casts 2.1; leader at Drought wins 66%
+  rotate               wins 21% / 8% / 19% / 21% / 16% / 15%; misplaced 10.5%; first-last +5%; score 16.2; lead 7.5; turns 2.8+2.8; casts 2.0; leader at Drought wins 66%
+  snake                wins 22% / 19% / 17% / 20% / 13% / 8%; misplaced 12.3%; first-last +14%; score 16.3; lead 6.9; turns 2.8+2.9; casts 2.0; leader at Drought wins 63%
+  lowest               wins 25% / 14% / 13% / 18% / 16% / 14%; misplaced 9.9%; first-last +11%; score 16.1; lead 5.5; turns 2.8+2.7; casts 2.2; leader at Drought wins 61%
+  late                 wins 24% / 18% / 18% / 18% / 14% / 9%; misplaced 10.3%; first-last +14%; score 16.3; lead 7.3; turns 2.8+2.8; casts 2.1; leader at Drought wins 62%
+  end1                 wins 28% / 20% / 18% / 14% / 13% / 7%; misplaced 16.0%; first-last +21%; score 16.4; lead 7.8; turns 2.8+2.8; casts 2.1; leader at Drought wins 65%
+  end2                 wins 24% / 17% / 16% / 14% / 16% / 13%; misplaced 7.6%; first-last +11%; score 15.3; lead 6.7; turns 2.3+3.6; casts 1.5; leader at Drought wins 62%
+  finish               wins 25% / 18% / 17% / 15% / 14% / 12%; misplaced 8.9%; first-last +13%; score 17.1; lead 7.3; turns 3.0+2.3; casts 2.5; leader at Drought wins 69%
+  nocast2              wins 34% / 16% / 15% / 13% / 12% / 11%; misplaced 17.0%; first-last +23%; score 16.8; lead 7.5; turns 3.3+2.7; casts 1.6; leader at Drought wins 64%
+  finish+whole         wins 22% / 16% / 17% / 17% / 16% / 13%; misplaced 4.9%; first-last +8%; score 16.4; lead 7.2; turns 3.0+1.9; casts 2.5; leader at Drought wins 74%
+  rotate+finish+whole  wins 20% / 12% / 16% / 20% / 16% / 16%; misplaced 6.7%; first-last +4%; score 16.4; lead 7.5; turns 3.0+1.9; casts 2.5; leader at Drought wins 75%
+
+
+Second round: best rules on new deals
+
+2 players, 450 games each, seed 5150, even chance 50%
+  now                  wins 65% / 35%; misplaced 14.6%; first-last +29%; score 84.7; lead 27.9; turns 8.5+5.4; casts 8.5; leader at Drought wins 80%
+  finish+whole         wins 56% / 44%; misplaced 6.2%; first-last +12%; score 82.3; lead 27.2; turns 8.7+4.2; casts 9.1; leader at Drought wins 82%
+  rotate+finish+whole  wins 50% / 50%; misplaced 0.4%; first-last +1%; score 81.7; lead 28.6; turns 8.7+4.1; casts 9.0; leader at Drought wins 81%
+  lowest+finish+whole  wins 52% / 48%; misplaced 2.3%; first-last +5%; score 81.7; lead 28.4; turns 8.7+4.1; casts 9.1; leader at Drought wins 77%
+
+4 players, 1500 games each, seed 5150, even chance 25%
+  finish+whole         wins 32% / 24% / 23% / 21%; misplaced 6.5%; first-last +10%; score 18.0; lead 8.3; turns 4.1+1.8; casts 3.0; leader at Drought wins 75%
+  rotate+finish+whole  wins 29% / 25% / 22% / 24%; misplaced 4.3%; first-last +6%; score 18.1; lead 8.4; turns 4.1+1.8; casts 3.0; leader at Drought wins 73%
+  snake+finish+whole   wins 29% / 26% / 24% / 21%; misplaced 4.8%; first-last +8%; score 17.9; lead 8.3; turns 4.1+1.8; casts 3.0; leader at Drought wins 73%
+  lowest+finish+whole  wins 29% / 25% / 24% / 22%; misplaced 4.3%; first-last +7%; score 17.7; lead 8.0; turns 4.1+1.7; casts 3.0; leader at Drought wins 73%
+  rotate+whole         wins 32% / 24% / 18% / 25%; misplaced 7.6%; first-last +7%; score 18.5; lead 8.4; turns 3.9+2.3; casts 2.7; leader at Drought wins 66%
+
+3 players, 1500 games each, seed 5150, even chance 33%
+  finish+whole         wins 37% / 32% / 31%; misplaced 3.5%; first-last +6%; score 33.8; lead 13.8; turns 5.9+2.3; casts 5.2; leader at Drought wins 74%
+  rotate+finish+whole  wins 34% / 35% / 32%; misplaced 1.8%; first-last +2%; score 33.7; lead 13.3; turns 5.9+2.3; casts 5.2; leader at Drought wins 74%
+  snake+finish+whole   wins 33% / 32% / 34%; misplaced 1.1%; first-last -1%; score 33.5; lead 13.0; turns 5.9+2.3; casts 5.2; leader at Drought wins 73%
+  lowest+finish+whole  wins 33% / 34% / 33%; misplaced 0.4%; first-last +0%; score 33.6; lead 13.4; turns 6.0+2.2; casts 5.2; leader at Drought wins 73%
+  rotate+whole         wins 35% / 29% / 36%; misplaced 4.7%; first-last -2%; score 34.3; lead 13.1; turns 5.6+3.2; casts 4.7; leader at Drought wins 67%
+
+6 players, 1300 games each, seed 5150, even chance 17%
+  finish+whole         wins 22% / 20% / 18% / 14% / 13% / 13%; misplaced 9.9%; first-last +9%; score 16.3; lead 7.0; turns 3.0+1.9; casts 2.5; leader at Drought wins 74%
+  rotate+finish+whole  wins 19% / 16% / 17% / 17% / 16% / 15%; misplaced 2.9%; first-last +4%; score 16.2; lead 7.0; turns 3.1+1.9; casts 2.5; leader at Drought wins 74%
+  snake+finish+whole   wins 19% / 19% / 16% / 16% / 14% / 17%; misplaced 4.6%; first-last +2%; score 16.1; lead 6.8; turns 3.0+1.9; casts 2.5; leader at Drought wins 70%
+  lowest+finish+whole  wins 23% / 18% / 17% / 15% / 13% / 14%; misplaced 7.4%; first-last +8%; score 16.1; lead 6.8; turns 3.1+1.8; casts 2.5; leader at Drought wins 69%
+  rotate+whole         wins 16% / 10% / 20% / 20% / 18% / 15%; misplaced 8.7%; first-last +1%; score 15.6; lead 7.0; turns 2.8+2.4; casts 2.0; leader at Drought wins 68%
+
+5 players, 1300 games each, seed 5150, even chance 20%
+  finish+whole         wins 26% / 21% / 19% / 18% / 15%; misplaced 7.1%; first-last +11%; score 23.2; lead 9.7; turns 4.0+2.0; casts 4.2; leader at Drought wins 71%
+  rotate+finish+whole  wins 23% / 18% / 20% / 20% / 20%; misplaced 2.9%; first-last +3%; score 23.1; lead 9.4; turns 4.0+1.9; casts 4.2; leader at Drought wins 73%
+  snake+finish+whole   wins 25% / 19% / 17% / 21% / 18%; misplaced 6.1%; first-last +7%; score 22.8; lead 9.3; turns 4.0+1.9; casts 4.2; leader at Drought wins 72%
+  lowest+finish+whole  wins 24% / 20% / 20% / 18% / 19%; misplaced 4.0%; first-last +5%; score 23.0; lead 9.1; turns 4.0+1.9; casts 4.2; leader at Drought wins 69%
+  rotate+whole         wins 21% / 15% / 12% / 30% / 23%; misplaced 13.3%; first-last -2%; score 22.0; lead 9.3; turns 3.6+3.0; casts 3.4; leader at Drought wins 64%

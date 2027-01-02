@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expansion playtest pack</title>
+<meta name="claude:search" content="A phone-friendly playtest pack for a wizard spell-building card game. Choose two or three players and it shows the right expansions, short rules, digital cards and notes for each game. It tracks picks, turns and points, and saves notes as you type. Dark violet and gold, like a digital rules booklet and scorekeeper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Cinzel;src:url(cinzel-var.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{color-scheme:dark light;
+--bg:light-dark(#f4eee0,#110d22);--surface:light-dark(#fffaf0,#1a1435);--raised:light-dark(#efe6d2,#241c47);
+--line:light-dark(#d8cdb4,#33285e);--edge:light-dark(#7d7260,#7566b3);
+--ink:light-dark(#1d1633,#ece6d8);--soft:light-dark(#3a3156,#cdc3dd);
+--gold:light-dark(#7a560c,#d9b560);--on-gold:light-dark(#fffaf0,#1a1203);--focus:light-dark(#5b34b0,#f6c94a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main,.bar>div{max-width:640px;margin:0 auto;padding-inline:16px}
+main{padding-bottom:64px}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:30px}h2{font-size:22px;color:var(--gold);margin:32px 0 10px}h3{font-size:20px}
+p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:24px}li{margin-bottom:8px}
+button,input,textarea,summary{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--surface);cursor:pointer;line-height:1.25}
+button[aria-pressed=true],button.main,[aria-current=page]{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--surface)}
+textarea{display:block;min-height:76px;resize:vertical;field-sizing:content}
+label{display:block}
+.fan{display:flex;justify-content:center;padding:24px 0 14px}
+.fan img{flex:none;width:96px;height:136px;border-radius:8px;margin:0 -11px;box-shadow:0 8px 20px #0008}
+.fan img:nth-child(1){transform:rotate(-9deg) translateY(9px)}.fan img:nth-child(2){transform:rotate(-3deg)}
+.fan img:nth-child(3){transform:rotate(3deg)}.fan img:nth-child(4){transform:rotate(9deg) translateY(9px)}
+.home h1{margin:18px 0 8px;text-align:center}.home>p{text-align:center;color:var(--soft)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:14px}
+.games{list-style:none;padding:0;border-top:1px solid var(--line)}
+.games li{margin:0;border-bottom:1px solid var(--line)}
+.games a{display:block;padding:14px 0;color:inherit;text-decoration:none}
+.games b{display:block;font:600 21px/1.2 Cinzel,Georgia,serif;color:var(--gold);margin-bottom:3px}
+.games span{color:var(--soft)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:8px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.top a{flex:none;color:var(--gold);padding:10px 0;min-height:44px}
+.top h1{font-size:21px;flex:1;text-align:right}
+.bar .seg{margin:0;gap:6px}.bar .seg a{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--edge);border-radius:10px;color:inherit;text-decoration:none}
+.bar .seg a[aria-current=page]{color:var(--on-gold)}
+.lead{font-size:19px;margin-top:20px}
+.box{border:1px solid var(--gold);border-radius:12px;padding:14px 16px;margin:24px 0}
+.box h2{margin-top:0}.box ul{margin-bottom:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--gold)}
+.card dt{font-weight:600;color:var(--gold);font-size:15px}.card dl{margin:0 0 12px}.card dd{margin:0 0 8px}
+.card.out{opacity:.62}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.row button{flex:1 1 auto}
+.now{background:var(--raised);border-radius:14px;padding:16px;margin:20px 0 14px}
+.now h2{margin:0 0 8px}.now p:last-child{margin:0}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;border:1px solid #0006}
+details{border-top:1px solid var(--line);padding:4px 0}summary{padding:12px 0;font-weight:600;cursor:pointer}
+details h2{font-size:18px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center;font-size:16px}th{font-size:14px;color:var(--soft)}
+.f{margin-bottom:18px}.f>b,.f>label>b{display:block;font-weight:600;margin-bottom:6px}
+.who{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.who span{display:block;font-size:14px;color:var(--soft);margin-bottom:3px}
+.stamp{display:grid;grid-template-columns:1fr auto;gap:8px}
+.eg{display:flex;gap:7px;margin:0 0 12px;padding:0;list-style:none}
+.eg li{position:relative;width:52px;height:74px;margin:0;border-radius:7px;border:1px solid var(--c);background:#0c0918 center 24px/36px no-repeat;color:#fff;font:600 17px/1 Cinzel,Georgia,serif;padding:6px 7px}
+.eg .r{--c:#f5c518;background-image:url(sym/radiance.svg)}.eg .v{--c:#c060f0;background-image:url(sym/void.svg)}.eg .f{--c:#00c8b4;background-image:url(sym/flux.svg)}.eg .a{--c:#e8304a;background-image:url(sym/aether.svg)}
+.card .pat{font-size:20px;font-weight:600;margin-bottom:10px}
+.wide{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-weight:600;text-decoration:none}
+.small{font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- saved state: {doc:{key:{v,t}}}, newest entry per key wins ---------- */
+let S={},db=null,ready=false,saveNote='Saving on this phone.';
+const dirty=new Set(),busy=new Set();
+try{S=JSON.parse(localStorage.getItem('aa-pack'))||{}}catch{}
+let N=2;try{N=localStorage.getItem('aa-pack-n')==='3'?3:2}catch{}
+const get=(d,k,def='')=>S[d]?.[k]?.v??def;
+const keep=()=>{try{localStorage.setItem('aa-pack',JSON.stringify(S))}catch{}};
+let timer;
+function put(d,k,v){(S[d]??={})[k]={v,t:Date.now()};keep();dirty.add(d);clearTimeout(timer);timer=setTimeout(flush,900)}
+async function flush(){
+  if(!db||!ready)return;
+  for(const d of [...dirty]){
+    if(busy.has(d))continue;
+    dirty.delete(d);busy.add(d);
+    try{await db.doc('notes/'+d).set(JSON.parse(JSON.stringify(S[d])));note('Saved.')}
+    catch{dirty.add(d);note('Saved on this phone only.')}
+    busy.delete(d);
+  }
+  if([...dirty].some(d=>!busy.has(d))){clearTimeout(timer);timer=setTimeout(flush,8000)}
+}
+function note(t){saveNote=t;const e=document.getElementById('save');if(e)e.textContent=t}
+function merge(d,remote){
+  let changed=false;const L=S[d]??={};
+  for(const k in remote){const r=remote[k];if(r&&typeof r.t==='number'&&(!L[k]||r.t>L[k].t)){L[k]={v:r.v,t:r.t};changed=true}}
+  if(Object.keys(L).some(k=>!remote[k]||L[k].t>remote[k].t))dirty.add(d);
+  return changed;
+}
+
+/* ---------- content ---------- */
+const names=()=>['Sam','Lauren','Uncle'].slice(0,N).map((x,i)=>get('setup','name'+i)||x);
+const doc=g=>N+'-'+g;
+const three=(a,b)=>N===3?a:b;
+
+const SCORES=[[3,0,3,5,4],[4,1,4,11,10],[5,2,5,18,'–'],[6,3,7,24,'–'],[7,7,8,31,'–'],[8,13,10,39,'–'],[9,20,13,47,'–'],[10,29,16,56,'–'],[11,38,20,65,'–'],[12,50,25,74,'–'],[13,63,31,85,'–'],[14,79,38,97,'–'],[15,100,48,100,'–']];
+const points=()=>`<table><thead><tr><th>Size</th><th>Conj.</th><th>Transf.</th><th>Perfect</th><th>Ench.</th></tr></thead><tbody>${SCORES.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}</tbody></table>`;
+const base=()=>`<h2>Set up</h2><ul>
+<li>From the printed deck, use values 1–15 in Radiance, Void, Flux and Aether, plus 2 wilds: <b>62 cards</b>. Leave out Echo and everything above 15.</li>
+<li>Deal 7 cards each, then 5 face up as the Array. The rest is the Source.</li>
+<li>Take 1 counter each.</li><li>Each put 1 card from hand into the Arcane Reserve.</li></ul>
+<h2>A turn</h2><ol><li><b>Collect</b> 1 card from the Source or the Array.</li><li><b>Cast</b> up to one spell per counter.</li><li><b>Recall</b> your counters.</li><li><b>Learn:</b> 1 counter per action.</li></ol>
+<h2>The Drought</h2><p>When the Source runs out, shuffle the Array and the Arcane Reserve together. From then on, collect 1 card from that pile and learn, with no casting. Whoever draws the last card finishes their turn, then you score.</p>`;
+const reminders=()=>`<details><summary>Base game reminder</summary>${base()}</details><details><summary>Points table</summary>${points()}</details>`;
+const agree=items=>`<div class="box"><h2>Agree for today</h2><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+
+/* spell cheat sheet: rulebook v3.3, two to four players */
+const EN={r:'Radiance',v:'Void',f:'Flux',a:'Aether'};
+const eg=s=>`<ul class="eg">${s.split(' ').map(c=>`<li class="${c[0]}" role="img" aria-label="${EN[c[0]]} ${c.slice(1)}">${c.slice(1)}</li>`).join('')}</ul>`;
+const SPELL=[
+['Conjuration','Same energy','v2 v5 v9 v13',[['When you cast it','Draw from the Source: <b>1 card</b> if the spell has 3 to 5 cards, <b>2 cards</b> if it has 6 or more.']]],
+['Transfiguration','Numbers in a row','v5 f6 r7 a8',[['When you cast it','Swap with the Array. With 3 cards, <b>discard 2 and take 1</b>. With 4 or more, <b>discard 1 and take 1</b>.']]],
+['Perfect Transmutation','Same energy, in a row','a8 a9 a10',[['When you cast it','Do <b>both</b>: draw like a Conjuration, then swap like a Transfiguration.']]],
+['Enchantment','Same number','r7 v7 f7',[['What it does','Gives you more counters from your next turn: <b>1 more</b> with 3 cards, <b>3 more</b> with 4 cards.'],['Casting','You never cast it. It’s always working. It can’t have more than 4 cards.']]]];
+const spells=()=>`<p class="lead">Every spell needs at least 3 cards. Look for the same energy, the same number, or numbers in a row.</p>
+${SPELL.map(s=>`<div class="card"><h3>${s[0]}</h3><p class="pat">${s[1]}</p>${eg(s[2])}<dl>${s[3].map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl></div>`).join('')}
+<h2>Wilds</h2><p>A wild can be any card the spell needs. In a row of numbers, say which number it is when you learn the spell.</p>
+<h2>In the Drought</h2><p>Nobody casts spells any more. Your counters still pay for learning, so a new Enchantment gives you more learning actions from your next turn.</p>
+<h2>Points</h2>${points()}`;
+
+const SCHOOL={
+menders:['The Menders','When you <b>Unlearn</b>, you may swap one returned card for one card in the Array. Yours goes into the Array.','<b>+1</b> for each different spell type in your Spellbook, up to +4.','One swap per Unlearn. The Array isn’t refilled, because you’ve put a card back.'],
+gravewrights:['The Gravewrights','When the Drought begins, <b>before the shuffle</b>, look through the Arcane Reserve and set one card aside face down. Take it as your next Collection instead of drawing.','<b>+2</b> if your largest spell is bigger than everyone else’s. No points for a tie.','Look only through the Arcane Reserve, not the Array. If the Drought starts on your own turn, you get the card next turn.'],
+depthseekers:['The Depthseekers','When you cast a <b>Conjuration of 6 or more</b> cards, you may draw 3 instead of 2.','<b>+2</b> for each Conjuration of 6 or more cards.','You can draw 3 only if the Source has 3 cards left.'],
+harmonists:['The Harmonists','When you refill an Array slot <b>you emptied</b>, look at the top 2 cards of the Source. Put one in the slot and the other back on top.','<b>+1</b> for each different energy in your Spellbook. Wilds don’t count.','This works whether you collected or cast a spell. With 1 card left in the Source, refill as normal.'],
+ashbinders:['The Ashbinders','When you cast a <b>3-card Transfiguration</b>, discard 1 card instead of 2 to take 1 from the Array.','<b>+1</b> for each Transfiguration in your Spellbook.','This doesn’t help a Perfect Transmutation, even though it also exchanges cards.'],
+archivists:['The Archivists','When you collect from the <b>Source</b>, draw 2 and keep 1. Put the other on the top or bottom of the Source.','<b>+2</b> if you have 4 or more spells.','With 1 card left in the Source, draw as normal.'],
+chronomancers:['The Chronomancers','At the start of your turn, you may say you’re <b>delaying your Collection</b> until after all your casting, before Recall.','<b>+2</b> if you have a spell of 5 or more cards.','If the Source runs out while you’re casting, draw 1 from the Released Reserve instead.'],
+lucent:['The Lucent Order','When you <b>Empower</b> a spell and it’s a sequence afterwards, you may choose its wilds’ numbers again. It must still be a valid spell.','<b>+2</b> for each wild in your Spellbook, up to +4.','']};
+const firstSet=()=>Object.keys(SCHOOL).slice(0,three(5,4));
+
+const RITE={
+binding:['Binding','2 cards of one energy, from hand.','Put a coin on one of your spells and score <b>+2</b> now. That spell can no longer be Empowered, Reshaped, Unlearned or Sundered.',[2]],
+pattern:['Final Pattern','3 cards of one energy, from hand.','Only if you have a spell of <b>6 or more</b> cards. Score <b>+5</b> now. The spell doesn’t change.',[5]],
+ash:['Ash','Your whole hand, at least 3 cards.','Score <b>+1 for every 2 cards</b> banished, rounded down, up to +4.',[1,2,3,4]],
+grave:['Grave-Song','1 card, from hand.','From your next turn, when you collect, look at the <b>top 3</b> cards of the Released Reserve, or all of them if fewer. Take 1 and put the rest back on top in any order.',[0]],
+transposition:['Transposition','2 cards with the same number, from hand.','Make another non-wild card in your hand <b>1 higher or 1 lower</b>, from 1 to 15. You must Learn or Empower it into a spell this turn. Put a coin on it. It keeps the new number while it stays in your Spellbook.',[0]],
+sundering:['Sundering','One of your spells with <b>exactly 3</b> cards. It can’t be a bound spell.','Score its value <b>+4</b> now: Conjuration 4, Transfiguration 7, Enchantment 8, Perfect Transmutation 9. An Enchantment’s counter is lost at once, so you need 1 unused counter to cover it.',[4,7,8,9]],
+silence:['Silence','3 cards of one energy, from hand.','Choose another Rite that hasn’t been performed. <b>Nobody can perform it</b> this game. Tap “Silenced” on that Rite.',[0]],
+dusk:['Long Dusk','2 cards, from hand.','Starting with you and going round the table, each player <b>may</b> add 1 card from hand, face down, to the Released Reserve. Then shuffle it.',[0]]};
+
+const FORM={
+flare:['Flare','Radiance','#f5c518','The attacker draws 1 from the Source, then discards 1.','The attacker draws 1 from the Source.','The defender draws 1 from the Source.'],
+dampen:['Dampen','Void','#c060f0','The defender discards 1 card of their choice.','The defender discards 1 card of their choice.','The attacker discards 1 card of their choice.'],
+displace:['Displace','Flux','#00c8b4','The attacker swaps 1 card from hand with 1 in the Array.','The attacker swaps up to 2 cards with the Array, one at a time.','The defender swaps up to 2 cards with the Array, one at a time.'],
+imprint:['Imprint','Aether','#e8304a','The attacker puts an Imprint coin on the spell they named.','The attacker puts an Imprint coin on the spell they named.','The defender may put an Imprint coin on one of their own spells, but not an Enchantment.']};
+const RESULT=['Defender yielded','Attacker won','Defender won'];
+
+const G={
+plain:{name:'Plain game',blurb:()=>'No expansion. You’ll compare the others with this one.',
+ rules:()=>`<p class="lead">Play this one first${three(', even if you’ve already played with two. Three people change the game.','.')}</p>${base()}<h2>Points</h2>${points()}`,
+ after:()=>['What was the best moment?','When were you just going through the motions?',`How much did you change your plans because of what ${three('the others were','the other person was')} doing?`,'What did you want to do that the game wouldn’t let you?','How did the Drought feel compared with the rest of the game?']},
+
+schism:{name:'The Schism',play:'Rift',blurb:()=>'One of you splits the cards, the other chooses.',
+ rules:()=>`<p class="lead">You no longer collect a card on your own turn. Instead, each round one of you splits a small set of cards and the other picks a share.</p>
+<p>The Rift tab keeps track of who splits and who chooses, so you don’t need a token.</p>
+<h2>Set up</h2><p>Set up the base game as normal. The Severance is the right to choose first. Give it to one of you at random.</p>
+<h2>Every round: open a Rift</h2><ol><li>Reveal <b>4 cards</b> from the Source.</li><li>The player <b>without</b> the Severance puts 1 of them in the Arcane Reserve. This is the Tithe.</li><li>The same player splits the other 3 into two shares: <b>2 and 1, or 3 and 0</b>.</li><li>The player <b>with</b> the Severance takes one share. The other player gets what’s left.</li><li>Whoever got <b>fewer cards</b> takes the Severance, or keeps it. If the shares are equal, it stays where it is.</li><li>The Severance holder takes the first turn this round, then the other player.</li></ol>
+<p>On your turn, skip Collection and start with Casting. The Array is only used for spell exchanges, and refills from the Source as usual.</p>
+<h2>When the Source runs low</h2><ul><li><b>3 cards left:</b> Tithe 1, then split 2 (1 and 1, or 2 and 0).</li><li><b>2 left:</b> Tithe 1, then split the last card (1 and 0).</li><li><b>1 left:</b> no Tithe. Split it 1 and 0.</li></ul>
+<p>If the Rift empties the Source, finish the Rift, then the Drought begins. If a spell empties it, the Drought begins after that spell, and you open the first Drought Rift next round.</p>
+<h2>During the Drought</h2><p>Each round, reveal <b>3 cards</b> from the Released Reserve, or whatever is left. There’s no Tithe. Split, choose and move the Severance as before, then each take a Learning phase.</p>
+${agree(['<b>The ending:</b> when a Rift takes the last cards, you both take your Learning phase, then score. The draft doesn’t say.','<b>The Array:</b> use 5 cards, as in the current rulebook. The draft was planned around 3.'])}${reminders()}`,
+ mid:()=>['What are you trying to do when you split the cards?'],
+ after:()=>['Was splitting and choosing still interesting by the last few rounds?','Did your Spellbook feel finished when the Drought arrived, or cut short?','Which felt better: more cards, or holding the Severance? Did one always win?','Was the Tithe a real decision, or was the card always obvious?','Was the Drought exciting or too long?','If you could change one rule, what would it be?']},
+
+schools:{name:'The Schools',play:'Cards',blurb:()=>'You each pick a wizard identity with its own power.',
+ rules:()=>`<p class="lead">You each trained somewhere different. Your School gives you one Talent that works all game and one Lean that scores at the end.</p>
+<h2>Set up</h2><ol><li>Choose who will take the first turn.</li><li>Open the Cards tab. It shows ${three('5','4')} Schools.</li><li>Pick one each in reverse turn order: ${three('<b>third</b> player, then second, then first','the player going <b>second</b>, then the other')}.</li><li>Set up the base game as normal. Everyone can check any School at any time.</li></ol>
+<h2>Rules for every School</h2><ul><li>A Talent changes only what it says. All the base rules still apply.</li><li>“Conjuration” and “Transfiguration” mean exactly those types. A Perfect Transmutation doesn’t count as either.</li><li>If the thing a Talent uses is gone, the Talent stops working. In the Drought, only the Lucent Order and the Gravewrights still do anything.</li><li>Leans score at the end, on your Spellbook as it stands. Write Lean points separately.</li></ul>${reminders()}`,
+ mid:()=>['Without looking: what’s your School, and what has it changed about how you’re playing?'],
+ after:()=>['Which mattered more to you, the Talent or the Lean?',three('Did picking last, from three Schools, feel unfair?','Did picking first from four Schools feel like an advantage?'),'Did any Lean score without its player trying?','Did anyone’s School seem stronger than the others? Which one?','Did you ever change your plan because of someone else’s School?','Next time, would you want the same School or a different one? Why?']},
+
+rites:{name:'The Last Rites',play:'Cards',blurb:()=>'Eight powerful endings you can only use in the Drought.',
+ rules:()=>`<p class="lead">Eight Rites are on show from the start, but nobody can use them until the Drought. Plan for the ones you want.</p>
+<h2>Set up</h2><p>Set up the base game as normal. Read the 8 Rites together on the Cards tab, and look at them whenever you like. Keep a few coins nearby to mark spells and cards.</p>
+<h2>Performing a Rite</h2><ul><li>You can perform a Rite only on a turn that <b>started</b> after the Drought began. The turn that empties the Source doesn’t count.</li><li>Do it after you collect, at any point in your Learning phase.</li><li>It costs no counters and isn’t a learning action.</li><li>You may perform <b>1 Rite per turn and 2 per game</b>.</li><li>Each Rite can be performed <b>once per game</b>, by whoever gets there first. Tap that player’s name on the card.</li><li>Expect about <b>${three('2 to 5','3 to 7')} Drought turns each</b>. That’s the draft’s estimate, so plan before the Source runs out.</li></ul>
+<h2>Paying for it</h2><ul><li>Cards you pay are <b>banished</b>. Put them in a separate face-up pile, out of the game, not in the Reserve.</li><li>A wild can stand for any one card in a cost.</li><li>Costs come from your hand, except for Sundering. You may Unlearn first, for 1 counter as usual, and pay with those cards.</li></ul>
+<h2>Example: Transposition</h2><p>You have the run 10-11-12-13 and hold two 4s and a Radiance 15. Banish both 4s and turn the 15 into a 14. Then spend 1 counter to Empower the run to 10–14.</p>
+${agree(['<b>The last turn:</b> whoever draws the last card finishes their turn and may perform a Rite. The draft says they can’t, but it was written before rulebook v3.3.','<b>Long Dusk:</b> it can’t be performed on that last turn, so it can’t restart the Drought.'])}${reminders()}`,
+ mid:()=>['Is anything in your hand or Spellbook there because of a Rite? Which card, and which Rite?'],
+ after:()=>['Did the Rites change what you did before the Drought, or only after it began?',three('Did someone take a Rite you wanted? Did that feel like a race or just bad luck?','Which Rites did you never consider, and why?'),'Did you have enough Drought turns to use the Rites?','Did Final Pattern (+5), Sundering (+4) and Transposition feel worth what they cost?','Grave-Song lets you choose what the next player draws. Fun or annoying?','Which ending would you rather play again: this one or the plain game’s?']},
+
+duels:{name:'Spell Duels',play:'Duel',blurb:()=>three('Bluff and clash with one card each. Best with three or four.','Bluff and clash with one card each. Optional with two.'),
+ rules:()=>`<p class="lead">After casting, you may challenge ${three('another player','the other player')}. You each risk one card, face down, and the higher number wins.</p>
+${three('','<p>The draft expects this to work better with three or four players, so with two, leave it until last or skip it.</p>')}
+<h2>When you can attack</h2><ul><li>Once on your turn, after your last spell and before Recall.</li><li>It costs no counter, but you need a card in hand.</li><li>Not in the Drought, and not on a turn when the Source has just run out.</li>${three('<li>Not against a player with a <b>Warded</b> coin.</li>','')}</ul>
+<h2>How a duel works</h2><ol><li><b>Name a form</b> from the list below. Your card must match its energy. For Imprint, also name one of the defender’s spells that isn’t an Enchantment.</li><li><b>Play a card</b> from your hand face down.</li><li>The defender either <b>yields</b> and plays nothing, or <b>answers</b> with any card from hand, face down.</li><li><b>Reveal.</b> The higher number wins, and the defender wins ties. A wild counts as 14 and as any energy.</li><li><b>Move the cards.</b> If the defender yielded, the attacker’s card goes to the Arcane Reserve. If they answered, ${three('the winner takes either card into hand and the other goes to the Arcane Reserve','both cards go to the Arcane Reserve')}.</li><li><b>Do what the form says.</b> The Duel tab shows it.</li>${three('<li>The defender takes a <b>Warded</b> coin until the start of their next turn, whatever happened. Nobody can attack them while they have it.</li>','')}</ol>
+<p>If the attacker’s card doesn’t match the form, a defender who answered wins. If the defender yielded, nothing happens and the card goes to the Arcane Reserve.</p>
+<h2>The four forms</h2>${forms()}
+<h2>Imprint coins</h2><p>The next time the marked spell is cast, whoever placed the coin draws 1 from the Source and then discards 1. Then remove the coin.</p><ul><li>You can have only one Imprint coin out at a time.</li><li>Remove it unused if the spell isn’t cast before the start of your next turn, or if it’s Unlearned or Reshaped away.</li><li>Remove them all when the Drought begins.</li></ul>
+${agree(['<b>Which version:</b> play the draft’s second level, with the four forms. In the simplest level, attacking gains too little.','<b>Imprint on your own spell:</b> if you win as the defender, your coin stays until the end of your next turn. The draft removes it before you could use it.'])}${reminders()}`,
+ mid:()=>['Are you holding any cards back for a duel? Why?'],
+ after:()=>['Did the duels feel like part of the game, or a separate one?','When you were attacked, was it a real choice whether to answer?','Which form was best? Was any of them useless?','Did a duel ever change what you did on your turn?',three('Did anyone get picked on?','Was it worth duelling with only two of you?'),'Did the duels slow the game down too much?']}};
+function forms(){return Object.values(FORM).map(f=>`<div class="card"><h3><i class="dot" style="background:${f[2]}"></i>${f[0]} (${f[1]})</h3><dl>${RESULT.map((r,i)=>`<dt>${r}</dt><dd>${f[3+i]}</dd>`).join('')}</dl></div>`).join('')}
+const order=()=>three(['plain','schools','rites','duels'],['plain','schism','rites','schools','duels']);
+
+/* ---------- play tabs ---------- */
+const PLAY={
+schism(){
+  const d=doc('schism'),P=names(),st=get(d,'start',null),R=get(d,'rifts',[]);
+  if(st===null)return`<div class="now"><h2>Who starts with the Severance?</h2><p>Whoever has it chooses a share and goes first.</p><div class="row">${P.map((p,i)=>`<button data-a="sev" data-v="${i}">${esc(p)}</button>`).join('')}<button class="main" data-a="sev" data-v="r">Pick at random</button></div></div>`;
+  const {h,held,big}=riftSums(st,R),dr=get(d,'drought',false),o=1-h;
+  return`<div class="seg" style="margin-top:20px"><button data-a="dr" data-v="" aria-pressed="${!dr}">Before the Drought</button><button data-a="dr" data-v="1" aria-pressed="${!!dr}">In the Drought</button></div>
+${R.length?`<p class="lead"><b>${esc(P[h])}</b> has the Severance and goes first. When you’ve both had your turn, start round ${R.length+1}.</p>`:''}
+<div class="now"><h2>Round ${R.length+1}</h2><ol>${dr?`<li>Reveal 3 cards from the Released Reserve.</li>`:`<li>Reveal 4 cards from the Source.</li><li><b>${esc(P[o])}</b> puts 1 in the Arcane Reserve.</li>`}<li><b>${esc(P[o])}</b> splits the ${dr?'cards':'other 3'} into two shares.</li><li><b>${esc(P[h])}</b> chooses a share.</li></ol><p>Who got fewer cards? They get the Severance and go first.</p></div>
+<div class="row">${P.map((p,i)=>`<button data-a="rift" data-v="${i}">${esc(p)}</button>`).join('')}<button data-a="rift" data-v="e">Equal shares</button></div>
+<div class="row"><button data-a="unrift" ${R.length?'':'disabled'}>Undo last round</button></div>
+<h2>So far</h2><ul>${P.map((p,i)=>`<li>${esc(p)} chose ${held[i]} ${held[i]===1?'time':'times'} and got the bigger share ${big[i]} ${big[i]===1?'time':'times'}.</li>`).join('')}</ul>`},
+schools(){
+  const d=doc('schools'),P=names(),offer=get(d,'offer',null)||firstSet(),pick=get(d,'pick',{});
+  const card=k=>{const c=SCHOOL[k],w=P.findIndex((_,i)=>pick[i]===k);return`<div class="card"><h3>${c[0]}</h3><dl><dt>Talent</dt><dd>${c[1]}</dd><dt>Lean, at the end</dt><dd>${c[2]}</dd>${c[3]?`<dt>Detail</dt><dd>${c[3]}</dd>`:''}</dl><div class="row">${P.map((p,i)=>`<button data-a="school" data-k="${k}" data-v="${i}" aria-pressed="${w===i}" aria-label="${esc(p)} takes ${c[0]}">${esc(p)}</button>`).join('')}</div></div>`};
+  const mine=P.map((_,i)=>pick[i]).filter(Boolean),done=mine.length===N,rest=offer.filter(k=>!mine.includes(k));
+  return`<div class="now"><h2>${done?'Your Schools':'Pick a School each'}</h2><p>${done?P.map((p,i)=>`<b>${esc(p)}:</b> ${SCHOOL[pick[i]][0]}`).join('<br>'):`Go in reverse turn order: ${three('third player, then second, then first','the player going second, then the other')}. Tap your name on the card you want.`}</p></div>
+${mine.map(card).join('')}${done?`<details><summary>Schools nobody picked</summary>${rest.map(card).join('')}</details>`:rest.map(card).join('')}
+<h2>Which Schools to offer</h2><p>Start with the first ${three('five','four')}, because they have ${three('the','most of the')} open design questions. Changing the set clears your picks.</p><div class="row"><button data-a="offer" data-v="first">First ${three('five','four')}</button><button data-a="offer" data-v="rest">${three('The rest, plus two not picked','The other four')}</button><button data-a="offer" data-v="random">Random ${three('five','four')}</button></div>`},
+rites(){
+  const d=doc('rites'),P=names(),R=get(d,'rites',{}),sum=riteSums(R);
+  return`<div class="now"><h2>Rites performed</h2><p>${P.map((p,i)=>`<b>${esc(p)}:</b> ${sum[i].n} of 2, ${sum[i].p} ${sum[i].p===1?'point':'points'}`).join('<br>')}</p></div><p>When someone performs a Rite, tap their name. Tap it again to undo.</p>
+${Object.entries(RITE).map(([k,c])=>{const r=R[k],off=r&&r.by==='x';return`<div class="card ${off?'out':''}"><h3>${c[0]}</h3><dl><dt>Banish</dt><dd>${c[1]}</dd><dt>Effect</dt><dd>${c[2]}</dd></dl><div class="row">${P.map((p,i)=>`<button data-a="rite" data-k="${k}" data-v="${i}" aria-pressed="${!!r&&r.by===i}" ${off||(r&&r.by!==i)||(!r&&sum[i].n>=2)?'disabled':''} aria-label="${esc(p)} performs ${c[0]}">${esc(p)}</button>`).join('')}${k!=='silence'&&(off||(!r&&R.silence))?`<button data-a="rite" data-k="${k}" data-v="x" aria-pressed="${!!off}" ${!off&&Object.values(R).some(q=>q.by==='x')?'disabled':''}>Silenced</button>`:''}</div>${r&&!off&&c[3].length>1?`<p>Points scored:</p><div class="row">${c[3].map(p=>`<button data-a="pts" data-k="${k}" data-v="${p}" aria-pressed="${r.p===p}">+${p}</button>`).join('')}</div>`:''}</div>`}).join('')}`},
+duels(){
+  const d=doc('duels'),L=get(d,'log',[]),f=ui.form,r=ui.res;
+  return`<div class="now"><h2>Resolve a duel</h2><p>Pick the form the attacker named, then what happened.</p></div>
+<div class="row">${Object.entries(FORM).map(([k,c])=>`<button style="flex-basis:46%" data-a="form" data-v="${k}" aria-pressed="${f===k}"><i class="dot" style="background:${c[2]}"></i>${c[0]} (${c[1]})</button>`).join('')}</div>
+<div class="row">${RESULT.map((x,i)=>`<button data-a="res" data-v="${i}" aria-pressed="${r===i}">${x}</button>`).join('')}</div>
+${f&&r!=null?`<div class="card"><h3>${FORM[f][0]}: ${RESULT[r].toLowerCase()}</h3><ol><li>${r===0?'The attacker’s card goes to the Arcane Reserve.':three(`The ${r===1?'attacker':'defender'} takes either card into hand. The other goes to the Arcane Reserve.`,'Both cards go to the Arcane Reserve.')}</li><li>${FORM[f][3+r]}</li>${three('<li>The defender takes a Warded coin until the start of their next turn.</li>','')}</ol><div class="row"><button class="main" data-a="logduel">Done, count this duel</button></div></div>`:''}
+<p class="small">If the attacker’s card didn’t match the form and the defender yielded, nothing happens. If the defender answered, they won.</p>
+<h2>Duels so far: ${L.length}</h2>${L.length?`<ul>${duelSums(L).map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button data-a="unduel">Undo last duel</button></div>`:'<p>Count each duel here, so you can see which forms get used.</p>'}`}};
+function riftSums(st,R){let h=st;const held=[0,0],big=[0,0];for(const r of R){held[h]++;if(r!=='e'){big[1-r]++;h=r}}return{h,held,big}}
+function riteSums(R){return names().map((_,i)=>{const m=Object.values(R).filter(r=>r.by===i);return{n:m.length,p:m.reduce((a,r)=>a+(r.p||0),0)}})}
+function duelSums(L){return[...Object.entries(FORM).map(([k,c])=>`${c[0]}: ${L.filter(x=>x[0]===k).length}`),...RESULT.map((x,i)=>`${x}: ${L.filter(y=>y[1]===i).length}`)]}
+
+/* ---------- notes ---------- */
+const SHARED=[['started','Start time',1],['ended','End time',1],['rounds','Rounds before the Drought'],['emptied','Who emptied the Source'],['discards','Cards discarded by spells before the Drought']];
+const EACH=[['turns','Drought turns','numeric'],['score','Final score','numeric'],['spells','Number of spells','numeric'],['largest','Largest spell (type and size)','text']];
+const EXTRA={schools:[['talent','Times you used your Talent','numeric'],['lean','Points from your Lean','numeric']]};
+function auto(g){
+  const d=doc(g),P=names();
+  if(g==='schism'&&get(d,'start',null)!==null){const s=riftSums(get(d,'start'),get(d,'rifts',[]));return P.map((p,i)=>`${p}: chose ${s.held[i]}, bigger share ${s.big[i]}`)}
+  if(g==='schools'){const k=get(d,'pick',{});return P.map((p,i)=>k[i]?`${p}: ${SCHOOL[k[i]][0]}`:'').filter(Boolean)}
+  if(g==='rites'){const R=get(d,'rites',{});return Object.entries(R).map(([k,r])=>r.by==='x'?`${RITE[k][0]}: silenced`:`${RITE[k][0]}: ${P[r.by]}${r.p?`, +${r.p}`:''}`)}
+  if(g==='duels'){const L=get(d,'log',[]);return L.length?[`Duels: ${L.length}`,...duelSums(L)]:[]}
+  return[];
+}
+const input=(d,k,label,mode='text')=>`<input id="${d}-${k}" data-d="${d}" data-k="${k}" inputmode="${mode}" aria-label="${esc(label)}" autocomplete="off" value="${esc(get(d,k))}">`;
+function notes(g){
+  const d=doc(g),P=names(),a=auto(g);
+  const area=(k,q)=>`<div class="f"><label><b>${q}</b><textarea id="${d}-${k}" data-d="${d}" data-k="${k}" rows="3">${esc(get(d,k))}</textarea></label></div>`;
+  return`<p class="lead">Type as you go. If you disagree, start each answer with a name.</p><p class="small" id="save" role="status">${saveNote}</p>
+${G[g].mid?`<h2>Halfway, before the Drought</h2>${G[g].mid().map((q,i)=>area('mid'+i,q)).join('')}`:''}
+<h2>Afterwards</h2>${G[g].after().map((q,i)=>area('q'+i,q)).join('')}
+<h2>The numbers</h2>${a.length?`<div class="now"><p><b>Filled in from the ${G[g].play} tab</b></p><p>${a.map(esc).join('<br>')}</p></div>`:''}
+${SHARED.map(([k,l,s])=>`<div class="f"><b>${l}</b>${s?`<div class="stamp">${input(d,k,l)}<button data-a="now" data-k="${k}" aria-label="Set ${l.toLowerCase()} to now">Now</button></div>`:input(d,k,l,k==='emptied'?'text':'numeric')}</div>`).join('')}
+${[...EACH,...(EXTRA[g]||[])].map(([k,l,m])=>`<div class="f"><b>${l}</b><div class="who">${P.map((p,i)=>`<label><span>${esc(p)}</span>${input(d,k+i,p+': '+l,m)}</label>`).join('')}</div></div>`).join('')}
+<div class="row"><button class="main" data-a="copy">Copy these notes</button></div><textarea id="copytext" readonly hidden aria-label="Notes to copy"></textarea>
+<div class="row"><button data-a="reset">${ui.reset?'Tap again to clear this game':'Clear and play again'}</button></div><p class="small" id="msg" role="status">${ui.reset?'This clears the notes and the cards for this game. Copy your notes first if you want to keep them.':''}</p>`;
+}
+function asText(g){
+  const d=doc(g),P=names(),o=[`${G[g].name}, ${N} players (${P.join(', ')})`,''];
+  auto(g).forEach(x=>o.push(x));
+  SHARED.forEach(([k,l])=>get(d,k)&&o.push(`${l}: ${get(d,k)}`));
+  [...EACH,...(EXTRA[g]||[])].forEach(([k,l])=>{const v=P.map((p,i)=>get(d,k+i)&&`${p} ${get(d,k+i)}`).filter(Boolean);if(v.length)o.push(`${l}: ${v.join(', ')}`)});
+  (G[g].mid?.()||[]).forEach((q,i)=>get(d,'mid'+i)&&o.push('',q,get(d,'mid'+i)));
+  G[g].after().forEach((q,i)=>get(d,'q'+i)&&o.push('',q,get(d,'q'+i)));
+  return o.join('\n');
+}
+
+/* ---------- views ---------- */
+let ui={};
+const tabs=g=>['rules',...(G[g].play?['play']:[]),'spells','notes'];
+function route(){const[g,t]=location.hash.slice(1).split('-');if(g==='spells')return{g};return order().includes(g)?{g,t:tabs(g).includes(t)?t:'rules'}:{}}
+function render(){
+  const{g,t}=route();
+  if(g==='spells'){app.innerHTML=`<header class="bar"><div class="top" style="margin-block:0"><a href="#">All games</a><h1>Spell cheat sheet</h1></div></header><main>${spells()}</main>`;return}
+  if(!g){app.innerHTML=`<main class="home"><div class="fan"><img src="art/radiance.webp" alt=""><img src="art/void.webp" alt=""><img src="art/flux.webp" alt=""><img src="art/aether.webp" alt=""></div>
+<h1>Expansion playtest</h1><p>How many of you are playing?</p><div class="seg"><button data-a="n" data-v="2" aria-pressed="${N===2}">2 players</button><button data-a="n" data-v="3" aria-pressed="${N===3}">3 players</button></div>
+<a class="wide" href="#spells">Spell cheat sheet</a>
+<h2>Play in this order</h2><ol class="games">${order().map(k=>`<li><a href="#${k}"><b>${G[k].name}</b><span>${G[k].blurb()}</span></a></li>`).join('')}</ol>
+<p style="text-align:left">Add one expansion per game and never mix them, or you won’t know which one caused what you noticed. You don’t have to play them all in one sitting.</p>
+<h2>What you need</h2><ul><li>The printed base set</li><li>A few coins that you aren’t using as counters</li></ul>
+<h2>Your names</h2><div class="who">${['Sam','Lauren','Uncle'].slice(0,N).map((x,i)=>`<label><span>Player ${i+1}</span><input id="setup-name${i}" data-d="setup" data-k="name${i}" autocomplete="off" value="${esc(get('setup','name'+i)||x)}"></label>`).join('')}</div>
+<p class="small" style="margin-top:20px;text-align:left">Playtest aid, not final rules. Based on rulebook v3.3 and the current expansion drafts. The “Agree for today” boxes are for these games only.</p></main>`;return}
+  const lab={rules:'Rules',play:G[g].play,spells:'Spells',notes:'Notes'};
+  app.innerHTML=`<header class="bar"><div><div class="top"><a href="#">All games</a><h1>${G[g].name}</h1></div><nav class="seg" aria-label="Sections">${tabs(g).map(x=>`<a href="#${g}-${x}" ${x===t?'aria-current="page"':''}>${lab[x]}</a>`).join('')}</nav></div></header><main>${t==='rules'?G[g].rules():t==='play'?PLAY[g]():t==='spells'?spells():notes(g)}</main>`;
+}
+addEventListener('hashchange',()=>{ui={};render();scrollTo(0,0)});
+
+const clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const ACT={
+n(v){N=+v;try{localStorage.setItem('aa-pack-n',v)}catch{}},
+sev(v,_,d){put(d,'start',v==='r'?Math.floor(Math.random()*2):+v)},
+dr(v,_,d){put(d,'drought',!!v)},
+rift(v,_,d){put(d,'rifts',[...get(d,'rifts',[]),v==='e'?'e':+v])},
+unrift(_,__,d){put(d,'rifts',get(d,'rifts',[]).slice(0,-1))},
+school(v,k,d){const p={...get(d,'pick',{})};const same=p[v]===k;for(const i in p)if(p[i]===k)delete p[i];if(same)delete p[v];else p[v]=k;if(!get(d,'offer',null))put(d,'offer',firstSet());put(d,'pick',p)},
+offer(v,_,d){const all=Object.keys(SCHOOL),F=firstSet(),used=Object.values(get(d,'pick',{}));let o=F;
+  if(v==='rest')o=[...all.filter(k=>!F.includes(k)),...(N===3?F.filter(k=>!used.includes(k)).slice(0,2):[])];
+  if(v==='random'){o=[...all];for(let i=o.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}o=o.slice(0,F.length)}
+  put(d,'offer',o);put(d,'pick',{});return'top'},
+rite(v,k,d){const R={...get(d,'rites',{})};const by=v==='x'?'x':+v;
+  if(R[k]?.by===by){delete R[k];if(k==='silence')for(const q in R)if(R[q].by==='x')delete R[q]}
+  else R[k]=by==='x'?{by}:{by,p:RITE[k][3].length===1?RITE[k][3][0]:0};
+  put(d,'rites',R)},
+pts(v,k,d){const R={...get(d,'rites',{})};R[k]={...R[k],p:+v};put(d,'rites',R)},
+form(v){ui.form=v},res(v){ui.res=+v},
+logduel(_,__,d){put(d,'log',[...get(d,'log',[]),[ui.form,ui.res]]);ui={}},
+unduel(_,__,d){put(d,'log',get(d,'log',[]).slice(0,-1))},
+now(_,k,d){put(d,k,clock())},
+reset(_,__,d){if(!ui.reset){ui.reset=true;return}
+  if(db&&ready)db.collection('earlier').add({game:d,saved:new Date().toISOString(),notes:JSON.parse(JSON.stringify(S[d]||{}))}).catch(()=>{});
+  for(const k in S[d]||{})put(d,k,null);ui={};return'top'}};
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const{a,v,k}=b.dataset,{g}=route();
+  if(a==='copy'){const box=document.getElementById('copytext'),m=document.getElementById('msg');box.value=asText(g);
+    try{await navigator.clipboard.writeText(box.value);m.textContent='Copied. Paste it into the chat with Claude.'}
+    catch{box.hidden=false;box.focus();box.select();m.textContent='Select the text above and copy it.'}return}
+  const y=scrollY,r=ACT[a](v,k,g&&doc(g));render();
+  scrollTo(0,r==='top'?0:y);
+  const same=[...app.querySelectorAll('button[data-a]')].find(x=>x.dataset.a===a&&x.dataset.v===v&&x.dataset.k===k);same?.focus({preventScroll:true});
+});
+app.addEventListener('input',e=>{const{d,k}=e.target.dataset;if(d)put(d,k,e.target.value)});
+
+render();
+window.claude?.hot?.snapshot?.(()=>({S,N}));
+window.claude?.hot?.ready?.(x=>{if(!x?.S)return;N=x.N;for(const d in x.S)merge(d,x.S[d]);render()});
+
+/* ---------- shared saving ---------- */
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch{}
+  if(!db){note('Saved on this phone only.');return}
+  db.collection('notes').onSnapshot(s=>{
+    let changed=false;
+    if(!s.metadata.fromCache)for(const d in S)if(Object.keys(S[d]).length&&!s.docs.some(x=>x.id===d))dirty.add(d);
+    for(const x of s.docs)changed=merge(x.id,x.data())||changed;
+    if(!s.metadata.fromCache&&!ready){ready=true;note('Saved.');flush()}
+    if(!changed)return;keep();
+    const f=document.activeElement;
+    if(f?.dataset?.d){for(const el of app.querySelectorAll('[data-d]'))if(el!==f)el.value=get(el.dataset.d,el.dataset.k)}
+    else{const y=scrollY;render();scrollTo(0,y)}
+  },()=>{ready=false;note('Saved on this phone only.')});
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+Sent 2027-01-01T15:02:42.155Z from browser 2a93ff1d
+
+Arcane Drought · rules v3.3 · 2027-01-01
+Table code: CODE-REMOVED, game 1
+Plain game
+Computer 1, Computer 2, Computer 3, Computer 4 & Computer 5: played by the computer, Strong level
+ddddd 8, Computer 1 22, Computer 2 23, Computer 3 30, Computer 4 8, Computer 5 18
+Time: 8 minutes
+Went first: Computer 1
+Rounds before the Drought: 3
+Rounds in the Drought: 3
+The Drought began after: 4 minutes
+Times the lead changed: 2
+Emptied the Source: Computer 3
+
+ddddd: 8
+- Transfiguration, 4 cards: 4 (Void 2, Echo 3, Void 4, Radiance 5)
+- Transfiguration, 4 cards: 4 (Flux 10, Void 11, Aether 12, Echo 13)
+Spells cast: 1
+Cards discarded by spells: 0
+Cards in Spellbook: 8
+Score by round: 0, 0, 0; Drought 8, 8, 8
+Learning: Learn 4, Unlearn 2
+Spells cast by type: Conjuration 1
+Cards drawn by spells: 1
+Collected before the Drought: Source 1, Array 1
+Counters: 2
+Points in the last turn: +0
+Cards left in hand: 4
+Hand at the end of each turn: 4, 3; Drought 10, 3, 4
+Counters unused in Casting, each turn: 2, 1
+Counters unused in Learning, each turn: 1, 1; Drought 0, 0, 2
+
+Computer 1: 22
+- Perfect Transmutation, 4 cards: 11 (Aether 8, 9, 10, 11)
+- Enchantment, 4 cards: 10 (Void 1, Flux 1, Aether 1, Echo 1)
+- Conjuration, 4 cards: 1 (Void 5, 8, 10, 15)
+Spells cast: 2
+Cards discarded by spells: 0
+Cards in Spellbook: 12
+Score by round: 0, 11, 14; Drought 21, 21, 22
+Learning: Learn 4, Empower 2, Unlearn 2
+Spells cast by type: Conjuration 2
+Cards drawn by spells: 2
+Collected before the Drought: Source 1, Array 2
+Counters: 2, 5 from round 3
+Points in the last turn: +1
+Cards left in hand: 2
+Hand at the end of each turn: 4, 1, 3; Drought 4, 5, 2
+Counters unused in Casting, each turn: 2, 1, 4
+Counters unused in Learning, each turn: 1, 0, 3; Drought 3, 5, 4
+
+Computer 2: 23
+- Perfect Transmutation, 5 cards: 18 (Radiance 8, 9, Wild, 11, 12)
+- Perfect Transmutation, 3 cards: 5 (Flux 5, 6, 7)
+Spells cast: 4
+Cards discarded by spells: 2
+Cards in Spellbook: 8
+Score by round: 4, 11, 18; Drought 23, 23, 23
+Learning: Learn 4, Empower 1, Unlearn 2
+Spells cast by type: Conjuration 2, Transfiguration 1, Perfect Transmutation 1
+Cards drawn by spells: 3
+Collected before the Drought: Array 3
+Counters: 2
+Points in the last turn: +0
+Cards left in hand: 6
+Hand at the end of each turn: 0, 2, 7; Drought 5, 6
+Counters unused in Casting, each turn: 2, 0, 0
+Counters unused in Learning, each turn: 0, 0, 0; Drought 1, 2
+
+Computer 3: 30
+- Perfect Transmutation, 6 cards: 24 (Aether 2, 3, 4, Wild, 6, Wild)
+- Transfiguration, 3 cards: 3 (Echo 7, Flux 8, 9)
+- Transfiguration, 3 cards: 3 (Flux 13, Aether 14, 15)
+Spells cast: 4
+Cards discarded by spells: 3
+Cards in Spellbook: 12
+Score by round: 5, 11, 11; Drought 24, 30, 30
+Learning: Learn 6, Unlearn 3
+Spells cast by type: Conjuration 2, Perfect Transmutation 2
+Cards drawn by spells: 4
+Collected before the Drought: Array 3
+Counters: 2
+Points in the last turn: +6
+Cards left in hand: 2
+Hand at the end of each turn: 1, 2, 8; Drought 7, 2
+Counters unused in Casting, each turn: 2, 0, 1
+Counters unused in Learning, each turn: 0, 0, 1; Drought 0, 0
+
+Computer 4: 8
+- Transfiguration, 5 cards: 5 (Void 3, Flux 4, Aether 5, Radiance 6, Void 7)
+- Transfiguration, 3 cards: 3 (Flux 12, Radiance 13, Echo 14)
+Spells cast: 1
+Cards discarded by spells: 0
+Cards in Spellbook: 8
+Score by round: 1, 4, 5; Drought 8, 8, 8
+Learning: Learn 3, Empower 1, Unlearn 2
+Spells cast by type: Conjuration 1
+Cards drawn by spells: 1
+Collected before the Drought: Array 2
+Counters: 2
+Points in the last turn: +0
+Cards left in hand: 4
+Hand at the end of each turn: 3, 2; Drought 2, 3, 4
+Counters unused in Casting, each turn: 2, 1
+Counters unused in Learning, each turn: 1, 0; Drought 1, 0, 2
+
+Computer 5: 18
+- Perfect Transmutation, 4 cards: 11 (Echo 2, Wild, 4, 5)
+- Enchantment, 3 cards: 4 (Radiance 14, Void 14, Flux 14)
+- Transfiguration, 3 cards: 3 (Echo 11, 12, Void 13)
+Spells cast: 2
+Cards discarded by spells: 0
+Cards in Spellbook: 10
+Score by round: 0, 7, 11; Drought 16, 18, 18
+Learning: Learn 5, Empower 1, Unlearn 3
+Spells cast by type: Conjuration 2
+Cards drawn by spells: 2
+Collected before the Drought: Array 2
+Counters: 2
+Points in the last turn: +2
+Cards left in hand: 3
+Hand at the end of each turn: 1, 3; Drought 7, 3, 3
+Counters unused in Casting, each turn: 2, 0
+Counters unused in Learning, each turn: 0, 0; Drought 0, 1, 0
+
+Notes
+- ddddd, after the game: I felt very limited by what I could do. Pre-drought didn't last long enough to be able to cast both conjurations. This might've just been an unlucky deal for me
+
+Turn by turn
+- Round 1, Computer 1: Took Aether 13; learned Conjuration (3)
+- Round 1, Computer 2: Took Radiance 9; learned Conjuration (3); learned Transfiguration (4) (score 0 to 4)
+- Round 1, Computer 3: Took Aether 3; learned Conjuration (3); learned Perfect Transmutation (3) (score 0 to 5)
+- Round 1, Computer 4: Took Radiance 7; learned Conjuration (4) (score 0 to 1)
+- Round 1, Computer 5: Took Wild; learned Conjuration (3); learned Conjuration (3)
+- Round 1, ddddd: Drew from the Source; learned Conjuration (3)
+- Round 2, Computer 1: Took Aether 1; cast Conjuration (3) and drew 1; learned Enchantment (4), +3 capacity next turn; grew a spell into Conjuration (4) (score 0 to 11)
+- Round 2, Computer 2: Took Flux 11; cast Conjuration (3) and drew 1; cast Transfiguration (4); discarded Flux 11; took Radiance 12; took back a whole Transfiguration; learned Perfect Transmutation (4) (score 4 to 11)
+- Round 2, Computer 3: Took Wild; cast Conjuration (3) and drew 1; cast Perfect Transmutation (3) and drew 1; discarded Void 12, Flux 2; took Aether 15; took back a whole Perfect Transmutation; learned Perfect Transmutation (4) (score 5 to 11)
+- Round 2, Computer 4: Took Echo 14; cast Conjuration (4) and drew 1; took back 1 card from a Conjuration, leaving Conjuration (3); learned Transfiguration (4) (score 1 to 4)
+- Round 2, Computer 5: Took Radiance 2; cast Conjuration (3) and drew 1; cast Conjuration (3) and drew 1; took back a whole Conjuration; grew a spell into Conjuration (7) (score 0 to 7)
+- Round 2, ddddd: Took Void 11; cast Conjuration (3) and drew 1; learned Conjuration (3)
+- Round 3, Computer 1: Drew from the Source; cast Conjuration (4) and drew 1; took back 1 card from a Conjuration, leaving Perfect Transmutation (3); grew a spell into Transfiguration (4) (score 11 to 14)
+- Round 3, Computer 2: Took Flux 5; cast Perfect Transmutation (4) and drew 1; discarded Void 6; took Flux 6; cast Conjuration (3) and drew 1; took back a whole Conjuration; grew a spell into Perfect Transmutation (5) (score 11 to 18)
+- Round 3, Computer 3: Took Aether 4; cast Perfect Transmutation (4) and drew 1; discarded Void 5; took Aether 2; cast Conjuration (3) and drew 1; the Source ran dry. The Drought began; took back a whole Conjuration
+- Round 3, Computer 4, Drought: Drew from the Released Reserve; grew a spell into Transfiguration (5) (score 4 to 5)
+- Round 3, Computer 5, Drought: Drew from the Released Reserve; took back a whole Conjuration; learned Perfect Transmutation (4) (score 7 to 11)
+- Round 3, ddddd, Drought: Drew from the Released Reserve; took back a whole Conjuration; took back a whole Conjuration
+- Round 4, Computer 1, Drought: Drew from the Released Reserve; took back a whole Transfiguration; learned Perfect Transmutation (4) (score 14 to 21)
+- Round 4, Computer 2, Drought: Drew from the Released Reserve; learned Perfect Transmutation (3) (score 18 to 23)
+- Round 4, Computer 3, Drought: Drew from the Released Reserve; took back a whole Perfect Transmutation; learned Perfect Transmutation (6) (score 11 to 24)
+- Round 4, Computer 4, Drought: Drew from the Released Reserve; took back a whole Conjuration; learned Transfiguration (3) (score 5 to 8)
+- Round 4, Computer 5, Drought: Drew from the Released Reserve; learned Transfiguration (5) (score 11 to 16)
+- Round 4, ddddd, Drought: Drew from the Released Reserve; learned Transfiguration (4); learned Transfiguration (4) (score 0 to 8)
+- Round 5, Computer 1, Drought: Drew from the Released Reserve
+- Round 5, Computer 2, Drought: Drew from the Released Reserve
+- Round 5, Computer 3, Drought: Drew from the Released Reserve; learned Transfiguration (3); learned Transfiguration (3) (score 24 to 30)
+- Round 5, Computer 4, Drought: Drew from the Released Reserve
+- Round 5, Computer 5, Drought: Drew from the Released Reserve; took back 2 cards from a Transfiguration, leaving Transfiguration (3); learned Enchantment (3), +1 capacity next turn (score 16 to 18)
+- Round 5, ddddd, Drought: Drew from the Released Reserve
+- Round 6, Computer 1, Drought: Drew from the Released Reserve; learned Conjuration (4); the Released Reserve ran out (score 21 to 22)

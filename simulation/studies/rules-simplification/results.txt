@@ -1,0 +1,51 @@
+Rule simplifications simulated 2026-12-31, base game v3.3, strong player in every seat. Options are explained at the top of simplify_sim.py.
+C/T/P after casts = casts per player. (+x) = change in average score against the first row of that block.
+
+## First round, 3 players, 800 games
+  3p now                                          score 36.3; seats 45%/32%/23%; turns 5.6+3.6; casts C3.79 T0.08 P0.75; reserve 10.8; points P60% T20% E7% C14%; margin 14.7
+  3p late                                         score 36.6 (+0.3 s.e. 0.1); seats 46%/30%/24%; turns 5.6+3.6; casts C3.77 T0.08 P0.76; reserve 10.8; points P60% T20% E6% C14%; margin 14.7
+  3p noreshape                                    score 36.3 (-0.1 s.e. 0.0); seats 45%/31%/24%; turns 5.6+3.6; casts C3.79 T0.08 P0.74; reserve 10.7; points P59% T20% E7% C14%; margin 14.8
+  3p nobind                                       score 34.1 (-2.3 s.e. 0.3); seats 45%/30%/25%; turns 6.1+2.5; casts C4.43 T0.10 P0.68; reserve 7.7; points P56% T21% E6% C17%; margin 14.2
+  3p fair                                         score 34.4 (-1.9 s.e. 0.2); seats 37%/33%/30%; turns 5.9+2.4; casts C4.08 T0.12 P0.91; reserve 8.1; points P58% T17% E6% C19%; margin 14.4
+  3p fair+swap                                    score 39.6 (+3.2 s.e. 0.3); seats 35%/33%/32%; turns 5.4+3.5; casts C1.44 T1.61 P1.11; reserve 11.6; points P68% T15% E6% C12%; margin 16.5
+  3p fair+swap+s4                                 score 34.3 (-2.0 s.e. 0.3); seats 40%/32%/28%; turns 4.9+2.4; casts C2.44 T0.65 P0.67; reserve 8.2; points P58% T19% E7% C16%; margin 16.9
+  3p fair+swap+s5                                 score 35.7 (-0.6 s.e. 0.3); seats 33%/36%/31%; turns 5.4+2.7; casts C2.62 T0.79 P0.91; reserve 9.2; points P59% T18% E6% C17%; margin 15.8
+  3p fair+swap+s6                                 score 37.1 (+0.8 s.e. 0.3); seats 33%/33%/34%; turns 5.6+3.2; casts C2.51 T0.48 P1.70; reserve 10.5; points P65% T15% E6% C15%; margin 15.2
+  3p fair+swap+late                               score 40.0 (+3.6 s.e. 0.3); seats 36%/33%/31%; turns 5.4+3.5; casts C1.43 T1.60 P1.11; reserve 11.5; points P69% T15% E5% C12%; margin 16.8
+  3p fair+swap+noreshape                          score 39.5 (+3.2 s.e. 0.3); seats 36%/32%/32%; turns 5.4+3.5; casts C1.46 T1.61 P1.09; reserve 11.5; points P67% T15% E6% C12%; margin 16.7
+  3p fair+swap+nobind                             score 37.4 (+1.1 s.e. 0.4); seats 35%/32%/33%; turns 5.8+2.8; casts C1.78 T1.80 P1.01; reserve 9.5; points P65% T17% E5% C13%; margin 15.7
+  3p fair+swap+s4+late+noreshape+nobind           score 33.2 (-3.1 s.e. 0.4); seats 40%/32%/29%; turns 5.2+1.9; casts C2.73 T0.75 P0.56; reserve 6.5; points P55% T21% E5% C19%; margin 16.0
+  3p fair+swap+s5+late+noreshape+nobind           score 34.4 (-1.9 s.e. 0.4); seats 37%/34%/29%; turns 5.8+2.1; casts C2.91 T0.92 P0.87; reserve 7.4; points P58% T19% E5% C18%; margin 15.3
+
+## New deals or options, 3 players, 500 games
+  3p now                                          score 36.2; seats 44%/32%/24%; turns 5.6+3.6; casts C3.76 T0.08 P0.77; reserve 10.8; points P59% T20% E7% C13%; margin 14.6
+  3p fair+swap                                    score 39.7 (+3.4 s.e. 0.4); seats 35%/33%/32%; turns 5.4+3.5; casts C1.48 T1.57 P1.11; reserve 11.5; points P68% T15% E6% C12%; margin 16.6
+  3p fair+flat                                    score 41.2 (+5.0 s.e. 0.4); seats 38%/33%/29%; turns 4.9+3.7; casts C0.55 T1.32 P1.80; reserve 12.2; points P73% T12% E6% C9%; margin 19.1
+  3p fair+swap+late+noreshape                     score 40.1 (+3.9 s.e. 0.4); seats 36%/33%/31%; turns 5.4+3.5; casts C1.50 T1.56 P1.10; reserve 11.4; points P67% T15% E5% C12%; margin 17.1
+  3p fair+flat+late+noreshape                     score 41.9 (+5.6 s.e. 0.4); seats 37%/34%/29%; turns 4.9+3.7; casts C0.54 T1.31 P1.81; reserve 12.2; points P73% T13% E5% C9%; margin 20.2
+
+## 4 players, 500 games
+  4p now                                          score 19.9; seats 38%/26%/21%/14%; turns 3.9+2.7; casts C2.29 T0.02 P0.38; reserve 10.8; points P59% T21% E10% C10%; margin 9.4
+  4p late+noreshape                               score 20.0 (+0.1 s.e. 0.0); seats 38%/26%/22%/14%; turns 3.9+2.7; casts C2.29 T0.02 P0.38; reserve 10.8; points P60% T21% E9% C10%; margin 9.6
+  4p fair+swap+late+noreshape                     score 20.5 (+0.5 s.e. 0.2); seats 28%/23%/24%/25%; turns 4.0+2.0; casts C1.08 T0.93 P0.62; reserve 9.5; points P61% T22% E8% C10%; margin 10.1
+
+## 2 players, 120 games
+  2p now                                          score 83.1; seats 65%/35%; turns 8.6+5.2; casts C7.17 T0.27 P1.27; reserve 10.4; points P58% T15% E2% C25%; margin 29.8
+  2p late+noreshape                               score 84.1 (+0.9 s.e. 0.5); seats 62%/38%; turns 8.6+5.2; casts C7.11 T0.27 P1.24; reserve 10.3; points P57% T16% E2% C26%; margin 30.8
+  2p fair+swap+late+noreshape                     score 93.5 (+10.3 s.e. 1.8); seats 52%/48%; turns 8.1+6.3; casts C2.64 T2.73 P2.03; reserve 13.2; points P71% T9% E1% C18%; margin 40.5
+
+## Skipping one spell type before the Drought, 500 games, even chance 33%
+  3p fair+swap+late+noreshape/ban=T               banned seat wins 44% (s.e. 2.2%)
+  3p fair+swap+late+noreshape/ban=P               banned seat wins 28% (s.e. 2.0%)
+  3p fair+swap+late+noreshape/ban=C               banned seat wins 31% (s.e. 2.1%)
+  3p fair+swap+late+noreshape/ban=E               banned seat wins 33% (s.e. 2.1%)
+  3p fair+flat+late+noreshape/ban=T               banned seat wins 38% (s.e. 2.2%)
+  3p fair+flat+late+noreshape/ban=P               banned seat wins 18% (s.e. 1.7%)
+  3p fair+flat+late+noreshape/ban=C               banned seat wins 35% (s.e. 2.1%)
+
+## Same, 700 new deals
+  3p now/ban=T                                    banned seat wins 32% (s.e. 1.7%)
+  3p fair/ban=T                                   banned seat wins 34% (s.e. 1.8%)
+  3p fair+swap/ban=T                              banned seat wins 37% (s.e. 1.8%)
+  3p swap/ban=T                                   banned seat wins 36% (s.e. 1.8%)
+  3p fair+swap+late+noreshape/ban=T               banned seat wins 38% (s.e. 1.8%)

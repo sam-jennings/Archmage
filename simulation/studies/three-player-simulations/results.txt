@@ -1,0 +1,58 @@
+
+3 players, all mixed (5000 games)
+  score per player: mean 23.4, middle half 17-28, 5%-95% 12-41
+  winner: mean 31.8, 5%-95% 20-50; first-to-last gap median 14; gap<=6 in 16%
+  average seat at or below 31 in 93%; share of seats below 27 / 32 / 33: 71% / 83% / 85%; table total: mean 70; at or below 92 in 93%; winner <=33 in 65%
+  points from: PT 31%, Ench 33%, Transf 28%, Conj 8%
+  rounds before Drought 7.8, turns in Drought per player 5.4
+  casts per player 2.9; casting counters unused 79%; learning counters unused 77%
+  cards in book 16.4, in hand 4.3
+  score at the Drought 17.7, gained in it 5.7
+  Drought turns with no learning action 59%; nobody learns in the first two Drought rounds in 6%
+  mean by turn order: 24.7, 23.2, 22.5
+
+3 players, all runs (5000 games)
+  score per player: mean 25.1, middle half 17-31, 5%-95% 10-47
+  winner: mean 35.4, 5%-95% 21-56; first-to-last gap median 18; gap<=6 in 9%
+  average seat at or below 31 in 83%; share of seats below 27 / 32 / 33: 63% / 75% / 77%; table total: mean 75; at or below 92 in 83%; winner <=33 in 50%
+  points from: PT 50%, Ench 36%, Transf 0%, Conj 14%
+  rounds before Drought 7.3, turns in Drought per player 5.3
+  casts per player 3.3; casting counters unused 76%; learning counters unused 78%
+  cards in book 15.8, in hand 4.8
+  score at the Drought 18.1, gained in it 7.0
+  Drought turns with no learning action 54%; nobody learns in the first two Drought rounds in 4%
+  mean by turn order: 26.8, 25.1, 23.4
+
+3 players, runs + mixed + mixed (5000 games)
+  score per player: mean 24.1, middle half 17-29, 5%-95% 12-44
+  winner: mean 33.5, 5%-95% 20-53; first-to-last gap median 15; gap<=6 in 14%
+  average seat at or below 31 in 89%; share of seats below 27 / 32 / 33: 68% / 80% / 82%; table total: mean 72; at or below 92 in 89%; winner <=33 in 58%
+  points from: PT 38%, Ench 34%, Transf 17%, Conj 11%
+  rounds before Drought 7.6, turns in Drought per player 5.3
+  casts per player 3.1; casting counters unused 78%; learning counters unused 77%
+  cards in book 16.2, in hand 4.4
+  score at the Drought 17.9, gained in it 6.2
+  Drought turns with no learning action 57%; nobody learns in the first two Drought rounds in 5%
+  mean by turn order: 27.4, 22.9, 22.0
+
+2 players, all mixed (5000 games)
+  score per player: mean 44.8, middle half 33-54, 5%-95% 24-76
+  winner: mean 55.4, 5%-95% 36-85; first-to-last gap median 17; gap<=6 in 21%
+  points from: PT 30%, Ench 29%, Transf 27%, Conj 14%
+  rounds before Drought 11.7, turns in Drought per player 8.9
+  casts per player 6.5; casting counters unused 78%; learning counters unused 81%
+  cards in book 27.2, in hand 3.8
+  score at the Drought 32.3, gained in it 12.5
+  Drought turns with no learning action 53%; nobody learns in the first two Drought rounds in 13%
+  mean by turn order: 45.7, 43.8
+
+2 players, all runs (5000 games)
+  score per player: mean 56.0, middle half 40-69, 5%-95% 26-95
+  winner: mean 69.6, 5%-95% 44-103; first-to-last gap median 23; gap<=6 in 14%
+  points from: PT 56%, Ench 29%, Transf 0%, Conj 14%
+  rounds before Drought 10.4, turns in Drought per player 9.0
+  casts per player 7.1; casting counters unused 73%; learning counters unused 82%
+  cards in book 26.8, in hand 4.2
+  score at the Drought 37.4, gained in it 18.7
+  Drought turns with no learning action 47%; nobody learns in the first two Drought rounds in 11%
+  mean by turn order: 57.9, 54.1
