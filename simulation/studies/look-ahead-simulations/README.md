@@ -4,6 +4,7 @@
 
 Build: `g++ -O3 -march=native -std=c++20 sim.cpp -o sim -pthread`
 Run: `./sim PLAYERS GAMES SEED RULES PLAYER[,PLAYER...] | python3 rep.py label`
+(Copied note: `sim.cpp` gained a column after these runs, so for new runs use `../echo-and-counter/rep.py`. The `rep.py` here reads the saved `b*.txt` files.)
 The list of players rotates round the table; the first is the "studied" one. Missing players repeat the last.
 
 **Rules** (join with +): now, finish, whole, fair (finish+whole: everyone gets equal turns), rotate, snake, lowest,
