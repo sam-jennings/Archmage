@@ -4,7 +4,7 @@
 
 ## What this repository is
 
-This is primarily a **game-design repository**, not a software product. Its main output is the game itself: rules, card designs, board components, and the design decisions behind them. Supporting software (web reference tools, a digital build, a simulation rig) exists to serve the design process and players — it is not the deliverable.
+This is primarily a **game-design repository**, not a software product. Its main output is the game itself: rules, card designs, board components, and the design decisions behind them. Supporting software (web reference tools, an online card table, a simulation rig) exists to serve the design process and players — it is not the deliverable.
 
 - **Target player:** strategy gamers who enjoy a 30–60 minute tactical card game with a wizard / spell-building theme. They want to feel like they are constructing combos and patterns toward an escalating payoff, not optimising abstract numbers.
 - **Core experience:** arranging magical components into spells (Conjuration, Transfiguration, Enchantment, Perfect Transmutation), watching the Spellbook grow, and the climactic Drought ending.

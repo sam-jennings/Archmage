@@ -16,8 +16,8 @@ tucked inside `art/ref cards + board/` and hard to find.
   kept). Run `python board/regen_board_v33.py` from the repo root, once, on
   the pre-v3.3 PDF from git history — it is not idempotent on its own output.
 - **`spell_ref.png`** — printable player-facing spell reference card.
-  Note: per `web-apps/REFERENCE_SITE_PLAN.md`, the symbols on this image
-  are out of date. The canonical source of energy artwork is
+  Note: the symbols on this image are out of date (found by the July 2026
+  reference-site plan, since removed). The canonical source of energy artwork is
   `card-design/art/arcana.js`, and clean symbol exports live in
   `art/energy-symbols-export/`. Refresh this card the next time it's
   reprinted.

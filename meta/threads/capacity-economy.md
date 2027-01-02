@@ -1,9 +1,9 @@
 ---
 thread: capacity-economy
 status: active
-updated: 2026-12-27
+updated: 2027-01-02
 goal: Make enchantment pursuit viable without collapsing Drought tension
-next: **Run the first v3.2 playtest — check how the approved rules feel (VENUE OPEN).** Sam approved the v3.1 bundle by designer decision on 2026-11-13; canon is rulebook **v3.2** (now **v3.3**, clarifications only, 2026-11-16) (`meta/decisions/2026-11-13-v3-2-designer-approval.md`; A4 amended so returned cards can be learned the same turn, A6 dropped, flexible wilds + 2–4p Enchantment cap and Source-emptying timing written in). No confirm/kill or rollback any more. Venue options unchanged: the live Screentop table `@samjennings/Arcane-Drought` (still shows the v3.1 board panel — a v3.3-correct board image `card-design/export-screentop/board/board-a3-150dpi-v33.png` exists locally since 2026-11-18; Sam re-uploads it before the session), in person, or resume Tabletopia (ON HOLD, scene assembly in QUEUE Deferred). Kit: `meta/experiments/vnext-scoring-economy/dry-run-and-session-template.md` (drills D4/D6/D8 updated, D9–D10 added). Play the baseline CLEAN; Array Attunement (`meta/decisions/2026-07-17-array-attunement-tf-gate.md`, proposed) stays a variant for a second half or follow-on session. Still open: Echo tunables (5–6p wild count 4 vs 6; Conjuration under suit dilution), and the four test questions in the kit.
+next: **Run the first v3.2 playtest — check how the approved rules feel (VENUE OPEN).** Sam approved the v3.1 bundle by designer decision on 2026-11-13; canon is rulebook **v3.2** (now **v3.3**, clarifications only, 2026-11-16) (`meta/decisions/2026-11-13-v3-2-designer-approval.md`; A4 amended so returned cards can be learned the same turn, A6 dropped, flexible wilds + 2–4p Enchantment cap and Source-emptying timing written in). No confirm/kill or rollback any more. Venue: the online card table (`web-apps/v2/table/`) or in person (Tabletopia and Screentop dropped 2027-01-02). Kit: `meta/experiments/vnext-scoring-economy/dry-run-and-session-template.md` (drills D4/D6/D8 updated, D9–D10 added). Play the baseline CLEAN; Array Attunement (`meta/decisions/2026-07-17-array-attunement-tf-gate.md`, proposed) stays a variant for a second half or follow-on session. Still open: Echo tunables (5–6p wild count 4 vs 6; Conjuration under suit dilution), and the four test questions in the kit.
 hypothesis: If the round-trip counter redesign (placing a counter casts a spell; picking one up pays for a learning action — Recall becomes the payment, not a step) is pre-validated in the solo rig alongside partial unlearn, then a single combined fix can be chosen on paper and the next live session spent confirming experience rather than exploring options.
 ---
 
@@ -47,7 +47,8 @@ rulebook **v3.2** (decision `meta/decisions/2026-11-13-v3-2-designer-approval.md
 are now canon; the vnext experiment is concluded (folder kept for the kit and summary). v3.1 copies
 are in `_archive/*-v3.1-2026-11-13/`. Not decided: B9 Array Attunement, the four test questions,
 Echo tunables, Ascension Trials, counter redesign, and any explicit size-15 rule. Digital build
-brought to v3.2 on 2026-11-13 (`npm test` in `web-apps/archmage-ascension/`).
+brought to v3.2 on 2026-11-13 (the build, `web-apps/archmage-ascension/`, was deleted 2027-01-02;
+the online card table replaced it).
 
 ## Playtest prep kit — 2026-11-12
 
@@ -58,6 +59,12 @@ Tabletopia scene assembly + save (whether it was done is unknown), solo dry-run,
 open questions for Sam are listed at the end of that file (no measurable thresholds; 5p vs the
 2–4p Tabletopia table; F3 gate cost for a multi-spell RESHAPE; one session enough?).
 No rules or experiment status changed.
+
+## Screentop dropped — 2027-01-02
+
+Sam dropped Screentop as a playtest venue: the online card table replaced it. The two
+sections below are history. The local-only `card-design/export-screentop/` stays on Sam's
+PC, because its `cards/` are the source of the card table's card pictures.
 
 ## Board image brought to v3.3 — 2026-11-18
 
@@ -89,7 +96,7 @@ untouched — this is a screen-only export target).
 ## v3.1 applied (under-test) — 2026-07-09
 
 The vnext-scoring-economy bundle **shipped as rulebook v3.1** and is held **under-test**.
-It was executed end-to-end via the Kiro spec `.kiro/specs/v3-1-scoring-economy/`; governing
+It was executed end-to-end via the Kiro spec `.kiro/specs/v3-1-scoring-economy/` (finished; removed 2027-01-02, in git history); governing
 decision `meta/decisions/2026-07-09-v3-1-scoring-economy-bump.md` (status `experiment`).
 **Canon is now v3.1 (under-test), no longer v3.0.** What landed: the rebalanced score table
 (Conj15 = PT15 = 100, TF15 = 48, C3 = 0 floor, Enchantment 4/10/16), Unlimited Capacity
@@ -121,8 +128,8 @@ structural rethink than the tested levers may be needed.
 
 ## Context needed to resume
 
-- Rig: `simulation/` (assumptions + results documented alongside); the 2-player
-  digital build's code is reusable for self-play.
-- Analysis history: `_review/FIFTH_SUIT_ANALYSIS.md`, archived
-  `_archive/TWO_VERSION_PROPOSAL.md`, `_review/OPUS_TASK_enchantment_system.md`.
+- Rig: `simulation/` (assumptions + results documented alongside), and the simulated
+  players in `simulation/look-ahead/` that the card table's computer player uses.
+- Analysis history (in git history since 2027-01-02): `_review/FIFTH_SUIT_ANALYSIS.md`,
+  `_review/OPUS_TASK_enchantment_system.md`; archived locally `_archive/TWO_VERSION_PROPOSAL.md`.
 - Sessions are ~2–3 weeks apart: model first, spend live sessions on experience only.

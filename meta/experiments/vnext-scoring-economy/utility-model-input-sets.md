@@ -169,6 +169,9 @@ infeasibility; `_ench.py` diagnoses the Enchantment column. Weighting/crossover 
 judgment calls — adjust `blend_weight` or the re-tuned inputs (`RETUNED_B`) in
 `record_target_tables.py` to reshape.
 
+> **2027-01-02:** `_matchB.py`, `_shared_table.py` and `_ench.py` were deleted at Sam's request
+> (in git history). `record_target_tables.py` still regenerates the `shared_table` block.
+
 ### Mid-range (size 7–8) divergence — flagged, then addressed
 
 Sam flagged (2026-07-08) that size 7–8 is probably the most common end-of-game spell

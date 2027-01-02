@@ -6,7 +6,7 @@ status: draft-for-Sam
 players: 2 (Sam + one first-time player)
 version: current 2–4p ruleset (v3.0 per meta/canon.yml)
 purpose: Run the F1 "text vs structure" counter-comprehension test in its cleanest environment — 2 players, one genuine first-timer, written rules only. One killable question; everything else is observation.
-sources: rules-and-teaching thread `next`; QUEUE P1 (counter refresh rewrite); `_review/ARCHMAGE_SAM_DECISIONS_F3_F14_2026-07.md` (F1/F3/F10); `_review/STRANGER_EVIDENCE_PLAN_2026-07.md` (TS1 principles); operational how-to lives in `Playtest Guide - New Player Session.md` (do not duplicate it)
+sources: rules-and-teaching thread `next`; QUEUE P1 (counter refresh rewrite); `_review/ARCHMAGE_SAM_DECISIONS_F3_F14_2026-07.md` (F1/F3/F10; removed 2027-01-02, in git history); `_review/STRANGER_EVIDENCE_PLAN_2026-07.md` (TS1 principles); operational how-to lives in `Playtest Guide - New Player Session.md` (do not duplicate it)
 evidence_tags: "[FILE] · [INFER] · [GAP]"
 ---
 

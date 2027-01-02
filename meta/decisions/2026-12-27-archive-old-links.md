@@ -42,3 +42,10 @@ None.
 - [x] `web-apps/v2/data/library.js`, `data/site.js`, `data/strings.en.js`, `assets/js/rules-page.js`, `sw.js`, `DESIGN_BRIEF.md`
 - [x] Root `index.html` (`#archive` now opens the Studio)
 - [x] Notices on the three classic pages
+
+## Later: files removed (2027-01-02)
+
+In the repo tidy of 2027-01-02 some of the files above were deleted, so their old addresses no
+longer open (git history keeps them): the v2.8 copies under `meta/experiments/echo-option-2/`
+(the experiment concluded when the Echo deck became canon on 2026-11-13), the playtable layout
+sandbox, and the idea refinery review. The three classic pages are still there, with their notices.

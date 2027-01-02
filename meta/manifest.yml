@@ -4,7 +4,6 @@
 
 root_files:
   - PROJECT.md
-  - USING_THE_SYSTEM.md
   - index.html
   - Playtest Guide - New Player Session.md
   - .gitattributes
@@ -33,8 +32,6 @@ folders:
   - .github/
   - .obsidian/
   - .vscode/
-  - .venv/
-  - .codex-viewport-check/
 
 # Filename patterns enforced inside specific folders (JS regex, applied to filenames)
 patterns:
@@ -63,9 +60,10 @@ purposes:
   rulebook/: rules, glossary, scoring, trials variant, lore
   board/: physical components — A3 board PDF, printable reference cards
   card-design/: card visuals — renderer, procedural art (arcana), connector (beacon), exports
+  card-design/export-screentop/: local only (gitignored) — the old Screentop pack; keep it, because its cards/ are the source of the card table's card pictures (web-apps/v2/assets/art/table/)
   art/: raw offline art library; not referenced by the live renderer
   art/energy-symbols-export/light/: dark-ink energy symbols for parchment print (derived from ../*_simple.svg by make-light-symbols.mjs; see README)
-  web-apps/: player-facing tools + React/Vite 2-player digital build
+  web-apps/: player-facing site (v2, incl. the online card table), classic reference pages, tests
   simulation/: Python deck/economy rig with ASSUMPTIONS/RESULTS
   simulation/look-ahead/: C++ simulated players that plan ahead, and the replay of a real game from the online card table (review.mjs); no table codes here, the repo is public
   ascension-trials/: everything Ascension Trials — the advanced endgame variant. Consolidated 2026-07-13 (was split across simulation/ and _review/); rulebook/Ascension Trials.md (rules) and .kiro/specs/ascension-trials-* (Kiro specs) stay in their own conventional homes, referenced not copied.
@@ -87,4 +85,3 @@ purposes:
   _review/: items awaiting a decision; each must be referenced in meta/QUEUE.md
   _archive/: superseded material, gitignored, only grows
   outputs/: generated artifacts, gitignored
-  .codex-viewport-check/: viewport-test scratch; candidate for archiving

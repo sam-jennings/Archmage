@@ -65,9 +65,6 @@ export const STUDIO = [
       { title: 'Card playtable', text: 'Single card, grid, fanned hand, or print proof.', href: '../../card-design/playtable.html' },
       { title: 'Mobile playtable', text: 'The card renderer laid out for a phone.', href: '../../card-design/playtable-mobile.html' },
       { title: 'Card face alternatives', text: 'Side-by-side review, 30 September 2026.', href: '../../card-design/incoming/2026-09-30-card-face-alternatives.html' },
-      { title: 'Master style board', text: 'The visual system on one board.', href: '../../card-design/generated/Style%20Board.html' },
-      { title: 'Card review board', text: 'Cards laid out for review.', href: '../../card-design/generated/Review%20Board.html' },
-      { title: 'Production board', text: 'Production-ready card layout.', href: '../../card-design/generated/Production%20Board.html' },
       { title: 'Card back (print file)', text: 'PDF for the printer.', href: '../../card-design/export-printenbind/archmage-back.pdf' },
       { title: 'Card back (Component Studio)', text: 'PDF from the alternate export.', href: '../../card-design/export-cs3/card-back.pdf' },
     ],
@@ -76,7 +73,6 @@ export const STUDIO = [
     id: 'tools', title: 'Pitch, prototype and playtests',
     items: [
       { title: 'Pitch sheet', text: 'One-page overview for publishers.', href: '../../pitch/archmage_pitch_sheet.html' },
-      { title: 'Digital game', text: 'Parked solo prototype. Its rules may lag the current version.', href: '../archmage-ascension/Archmage%20Ascension.html' },
       { title: 'Spellbook Optimizer', text: 'Enter your hand, Spellbook and counters to find your best last turn. Uses the current scores.', href: '../spellbook-optimizer.html' },
       { title: 'French player reference', text: 'Référence du joueur, for the six-player session.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Reference-FR.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Reference-FR.pdf' },
       { title: 'French feedback sheet', text: 'Feuille de retour, for after the game.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Retour-Joueurs-FR.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Retour-Joueurs-FR.pdf' },

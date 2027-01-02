@@ -59,8 +59,8 @@ That is ~4 sessions/month sustained — one friends evening, one meetup, and ong
 **Channels:**
 
 1. **Local handoff:** lend a prototype + rulebook to a friend who hosts their own game night *without you* (TS6's unprompted-return test is the passive version). Debrief with the written question set below, not conversation.
-2. **Break My Game — weekly online playtesting** ([site](https://www.breakmygame.com/weekly-online-playtesting), [Discord](https://discord.com/invite/breakmygame)): free, designers post games a week ahead, sessions run on Screentop.gg / Tabletopia / Tabletop Playground. Build a Screentop version of the 2–4p deck (cards + counters port cleanly). This is the highest-volume blind channel available from a desk in Amsterdam.
-   - *Note:* the project's own React 2p build still implements the old enchantment ladder (tracked in QUEUE) — fix before using it as a blind-test vehicle, or use Screentop only.
+2. **Break My Game — weekly online playtesting** ([site](https://www.breakmygame.com/weekly-online-playtesting), [Discord](https://discord.com/invite/breakmygame)): free, designers post games a week ahead, sessions run on Screentop.gg / Tabletopia / Tabletop Playground. Use the project's own online card table (`web-apps/v2/table/`); Screentop was dropped 2027-01-02. This is the highest-volume blind channel available from a desk in Amsterdam.
+   - *Note (2027-01-02):* the React 2p build was deleted; the online card table replaced it.
 3. **BGG Works-in-Progress forum:** a WIP thread + print-and-play file recruits self-selecting blind testers and starts the game's public paper trail (publishers do look).
 4. **UK Games Expo playtest zone** ([booking](https://www.ukgamesexpo.co.uk/whats-on/publisherdesigner/book-playtest/)) — bookable blind-ish sessions with volunteer strangers, same trip as speed dating.
 

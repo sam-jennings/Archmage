@@ -134,7 +134,7 @@
         "status": "concept",
         "originalStatus": "shelf-ready-untested",
         "version": null,
-        "updated": "2026-07-02",
+        "updated": "2027-01-02",
         "updatedBasis": "latest date recorded in document/index (not filesystem time)",
         "base": "Not declared",
         "current": "v3.3"
@@ -324,7 +324,7 @@
       "status": "concept",
       "originalStatus": "shelf-ready-untested",
       "version": null,
-      "updated": "2026-07-02",
+      "updated": "2027-01-02",
       "updatedBasis": "latest date recorded in document/index (not filesystem time)",
       "base": "Not declared",
       "current": "v3.3"

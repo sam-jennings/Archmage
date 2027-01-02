@@ -55,7 +55,6 @@ export const STRINGS = {
       trials: { when: 'End of game · advanced', title: 'Ascension Trials', text: 'Swap the final score for six secret contests. The companion does the sums.', go: 'Open the Trials companion' },
     },
     board: 'The board (A3 print file)',
-    screentop: 'Free-form table on Screentop',
     start: 'Learn in five minutes',
     examples: 'See example plays',
   },

@@ -83,7 +83,7 @@ same-turn re-learning after Unlearn and the Source timing all changed in v3.2.
   `web-apps/v2/data/rules.v3.2.js` (Unlearn details); `learn/explainers/unlearn.js` (statuses
   `retype` and `conflict` stop being flagged) and strings `retypeNote`, `retypeMiddleNote`,
   `middleNote`; `tests/explainer.unlearn.test.mjs`; digital build
-  `web-apps/archmage-ascension/game/state.js` lines 407–423 and its test.
+  `web-apps/archmage-ascension/game/state.js` lines 407–423 and its test (that build was deleted 2027-01-02, in git history).
 
 ### 2. Capacity timing: one sentence for every case (Report 2, C + D + "waiting turn")
 

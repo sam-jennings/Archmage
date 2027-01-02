@@ -27,7 +27,6 @@ export const SITE = {
     trialsCompanion: 'trials/index.html',
     trialsRules: 'https://github.com/sam-jennings/Archmage/blob/main/rulebook/Ascension%20Trials.md',
     cardTable: 'table/index.html',
-    screentop: 'https://screentop.gg/@samjennings/Arcane-Drought',
     boardPdf: '../../board/archmage_a3_landscape_board.pdf',
   },
 

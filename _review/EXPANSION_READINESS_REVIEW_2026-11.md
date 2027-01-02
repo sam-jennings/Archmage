@@ -44,7 +44,7 @@ Five criteria, each scored 0–2. Total out of 10.
 
 **Applies to all concepts:**
 - **Printing:** F14 forbids export regeneration and new print runs. It *allows* temporary paper inserts and clearly labelled test aids, so every concept here can be tested with home-printed paper cards. The one printed set (5×20 + 4 Print & Bind) is shared, so two expansion tests can never run at two tables at once.
-- **Online:** the Screentop table (`@samjennings/Arcane-Drought`) is live for the base game. Any expansion would need its own assets added there. Tabletopia is on hold.
+- **Online:** the project's own online card table (`web-apps/v2/table/`) plays the base game and several expansions. Tabletopia and Screentop were dropped 2027-01-02.
 - **Live evidence:** no session log in `playtests/` (sessions 01–04) mentions any expansion, Ascension Trials included. Every rating below is a paper judgement.
 
 ---
@@ -175,7 +175,7 @@ Five criteria, each scored 0–2. Total out of 10.
 2. **Where it stands:** a full v2 ruleset in `expansion/Expansion Concepts - Player Interaction.md` (2026-06-04, untouched since). It is stale: written for 2–7p with a 7-card Array at 5–7p, while the current game is 2–6p with Echo at 5–6p. Its take-rule has since been absorbed into the proposed base-side 2p package "Rival's Gambit" (Array of 3 at 2p plus this take-rule, in `_review/2P_STRATEGIC_DEPTH_DEEP_DIVE_2026-07.md`). That package is not in the rulebook.
 3. **Fit:** deepens the core. It changes only how Collection feels and keeps spell building untouched.
 4. **Dependencies and risks:** no score or counter contact, and the clock is preserved by design. It does overlap two unsettled base-side proposals that also change the Collection take: Array Attunement (proposed 2026-07-17, planned for the second half of, or right after, the confirm/kill) and Rival's Gambit at 2p. Testing all three together would confound them. Residual risk from the doc: pressure on Transfiguration players, who rely on specific values.
-5. **Cost:** zero components. Works on the live Screentop table as-is. One session at 3–5p (the doc's sweet spot) gives a first read.
+5. **Cost:** zero components. Works on the online card table as-is. One session at 3–5p (the doc's sweet spot) gives a first read.
 6. **What it would teach:** the cheapest possible answer to "does more interaction make this game better or just noisier?" It also bears on the open 2p contention problem and the "interaction scales with player count" observation from Session 4.
 7. **Readiness: Ready now, 8/10** (A1 B1 C2 D2 E2). High as a test tool, thin as a product (no components to sell), which is why §12 recommends reclassifying it.
 8. **Smallest next step if picked:** a half-page reconciliation to 2–6p (Array sizes per count, interaction with Attunement and Rival's Gambit spelled out), then run it as a one-variable variant after the confirm/kill and Attunement reads.

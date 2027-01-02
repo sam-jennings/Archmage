@@ -1,7 +1,7 @@
 ---
 thread: card-visuals
 status: parked
-updated: 2026-09-30
+updated: 2027-01-02
 goal: Print-ready card set in the chosen visual system
 next: Sam reads the card-face review (`card-design/incoming/2026-09-30-card-face-alternatives.html`) and decides whether to adopt the Arcana+ (A) reading-layer fixes in the renderer (queued P2; renderer only — F14 export hold on print/exports still stands). B vs D is a separate P3 table-read test.
 hypothesis: n/a — design direction is decided; remaining work is production (now gated by F14 hold)
@@ -42,8 +42,8 @@ Recommendation: adopt A now (renderer only), let players pick B vs D, park C.
 
 - Renderer: `card-design/playtable.html` (+ mobile variant); tokens in
   `card-design/lib/`.
-- Print pipeline: `card-design/export-printenbind/` (final bundles),
-  `card-design/printenbind/` (session working files). Specs: 62×88mm, 0.705 ratio,
+- Print pipeline: `card-design/export-printenbind/` (card backs; the June 2026 print
+  bundles and session files are kept locally under `_archive/`). Specs: 62×88mm, 0.705 ratio,
   bleed/margin/resolution rules — see printenbind constraints.
 - Resolved 2026-07-03: the "Convergence" purge is done in all live source
   (renderer, arcana.js, tokens.css, VISUAL_SYSTEM.md; stray `arcana - Copy.js`
@@ -51,6 +51,8 @@ Recommendation: adopt A now (renderer only), let players pick B vs D, park C.
   (3=+1, 4=+3, 5=UC). Only the generated exports still carry old vocabulary —
   regenerating them **is on hold (F14, 2026-07-06)**: no export/print regeneration
   until F1 + F2 close; the oversized P&B deck serves as the prototype meanwhile.
-- Open P3 decision: promote `_review/VISUAL_SYSTEM_with_Echo.md` to canon or drop.
+- `_review/VISUAL_SYSTEM_with_Echo.md` was dropped on 2027-01-02 (in git history);
+  `card-design/VISUAL_SYSTEM.md` stays the one visual system. Echo's colour is part of the
+  Arcana+ P2 (pearl `#f2efe8`).
 - Reference-card legibility redesign is NOT parked — it lives in the
   rules-and-teaching thread as a P1.

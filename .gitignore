@@ -29,10 +29,13 @@ card-design/export-printenbind/*-[0-9][0-9].pdf
 card-design/export-printenbind/wild-*.pdf
 card-design/export-printenbind/_*.pdf
 
-# Generated per-card PDFs from Component Studio export
+# Generated per-card output from the Component Studio export (export.js / svg-to-pdf.js)
 card-design/export-cs3/print-ready/*.pdf
+card-design/export-cs3/svg-cards/
+card-design/export-cs3/pdf-cards/
+card-design/export-cs3/export-manifest.json
 
-# Generated Screentop export (superseded by Tabletopia 2026-07-20; ~26 MB, keep locally)
+# Generated Screentop export (~26 MB, kept locally; the card table's pictures were copied from it)
 card-design/export-screentop/
 
 # Oversized print deliverables (exceed GitHub 100MB limit — keep locally / use LFS or external storage)
@@ -43,6 +46,11 @@ card-design/export-printenbind/*.zip
 card-design/printenbind/.claude/
 card-design/printenbind/.audit-key
 card-design/printenbind/audit.jsonl
+
+# Published books and other copyrighted files: keep them private (the repo is public).
+# Sam's copy lives in _archive/private/.
+*.epub
+course-knowledge/External/*.epub
 
 # Editor / tool backup files
 *.bak

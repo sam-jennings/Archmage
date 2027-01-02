@@ -54,7 +54,7 @@ Every session so far needed verbal patching. Confirmed comprehension failures:
   answers to Q1–Q4 before it replaces `board/turn_ref.png` / `board/spell_ref.png`.
 - Web score table doesn't cover Perfect Transmutation size 15+ (hit in Session 1).
 - Deliberate players lose their place mid-turn — turn-stage tracker or stage summary
-  under consideration (P2; relates to `_review/OPUS_TASK_counter_and_tracker.md`).
+  under consideration (P2; the old counter/tracker proposal was dropped 2027-01-02, in git history).
 
 **2026-07-10 — online-reference clarity pass (done).** Reviewing
 `archmage-reference.html`, Sam caught a batch of issues; all fixed across both web

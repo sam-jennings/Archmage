@@ -119,7 +119,7 @@ When Sam says "ready to playtest", apply the whole bundle at once:
   (alpha 0.79, lambda 0.55, scale 3.0, TF-role 0.15; free scale) so B hugs A across sizes
   3–9, then A-favoured blend (wA=0.65 at ≤9 → 1.0 at 15). Cuts the common-size (7–8)
   per-deck error from ±2 to ≤±1. Updated `utility-model-input-sets.md` and the
-  `shared_table` block in `recorded_target_tables.json`; re-tune logic in `_matchB.py`.
+  `shared_table` block in `recorded_target_tables.json`; re-tune logic in `_matchB.py` (deleted 2027-01-02, in git history).
 - 2026-07-08 — **Promoted the shared table to be the current `proposed/score-table.md`**
   (supersedes the earlier candidate: flat low-end Conj 1,1,2,2, TF15=55, Enchantment at
   canon values). Also **decoupled Enchantment** from the Conj/TF/PT re-tune — the re-tune's

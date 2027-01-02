@@ -68,7 +68,7 @@ Three tiers, roughly by effort. Sam fills in which are actually reachable locall
 **Tier 3 — digital / remote (breaks the scarcity constraint — see §3)**
 - **Tabletopia** or **Tabletop Simulator** build + a Discord/Zoom group for remote
   blind tests (live or recorded).
-- The existing **digital build** (`web-apps/archmage-ascension/`) as a self-serve or
+- The existing **digital build** (`web-apps/archmage-ascension/`, deleted 2027-01-02; the online card table `web-apps/v2/table/` replaced it) as a self-serve or
   guided remote test once it tracks the current rules.
 - Async print-and-play: send the kit, collect the observation form + a short video.
 
