@@ -25,9 +25,10 @@ gate (Array only with a T or PT in the Spellbook), late (Enchantment changes cou
 - la=4 look-ahead: every option is played out 4 times with the unseen cards dealt at random, the worse half dropped, and the number doubled, up to 4 rounds. z=1: the usual choice is kept unless another is better by more than the error.
 - obj=1 plays to win (0: for its own points); know=1 remembers cards others took from the Array.
 - dla=N look-ahead in the Drought; lb=1 for the bound card; hz=1 stops looking when the Drought begins.
+- binds=2 binds the way Sam described (2027-01-02): the card that adds least to spells the rest of the hand can make with at most one more card, counting cards in the Array for more. binds=0 is the older rule of thumb, binds=1 another old try. `review.mjs` and `judge.cpp` use binds=2. `bind-test.cpp` compares two ways of binding on the same deals.
 - ban=E, open=E/until=3, open=n/until=3, eb, ep: as in engine_sim.py.
 
-**Finished player:** `eng/la=4/obj=1/know=1`
+**Finished player:** `eng/la=4/obj=1/know=1` (since 2027-01-02 with `/binds=2`; results.md has the older figures without it, except the section on binding)
 **Styles:** cautious `eng/keep=1`; greedy `eng/a=0/v=0/cw=0/nolook=1`; beginner `eng/noise=4/nolook=1`; Enchantment-heavy `eng/eb=6/ep=4/open=E/until=20`
 
 **Limits:** it looks ahead one choice at a time and assumes everyone then plays like a quick version of `eng`. So it can still miss plans that need several unusual choices in a row.

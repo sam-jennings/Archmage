@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { canAskComputer, collectionAdvice, collectionReason, createComputer, describe, known, loadPlayer } from '../table/computer.js';
-import { SWITCHES, TEST_RULES, rulesFor, apply, check, deal, fullDeck, pastGames, replay, score, totalCards, versionFor } from '../table/game.js';
+import { card as cardOf, SWITCHES, TEST_RULES, rulesFor, apply, check, deal, fullDeck, pastGames, replay, score, totalCards, versionFor } from '../table/game.js';
 
 const play = await loadPlayer(readFileSync(new URL('../table/computer.wasm', import.meta.url)));
 const numbers = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed; };
@@ -207,4 +207,19 @@ test('one Undo goes back past the computer to a person\'s move', () => {
   assert.equal(replay([...moves, { t: 'undo', p: 0, n: last }]).steps.length, replay(moves).steps.length - 1);
   assert.equal(replay([...moves, { t: 'undo', p: 0, n: last - 1, to: last - 2 }]).steps.length, replay(moves).steps.length, 'not the latest move');
   assert.equal(replay([...moves, { t: 'undo', p: 0, n: last, to: 1 }]).steps.length, replay(moves).steps.length - 1, 'never past the deal');
+});
+
+test('Steady and Strong bind the card that fits no spell with at most one more card', async () => {
+  const base = deal({ seed: 3, first: 0, at: 1 }, 4);
+  const wilds = base.players.flatMap((x) => x.hand).concat(base.source, base.array).filter((id) => id.startsWith('wild'));
+  const e = { R: 'radiance', V: 'void', F: 'flux', A: 'aether' };
+  const named = (x) => x === 'W' ? wilds[0] : fullDeck(4).find((id) => { const c = !id.startsWith('wild') && cardOf(id); return c && c.e === e[x[0]] && c.v === +x.slice(1); });
+  const hand = ['R1', 'R13', 'V2', 'V13', 'F3', 'F9', 'F12'].map(named), array = ['F2', 'A13', 'R4', 'W', 'V7'].map(named);
+  const used = new Set([...hand, ...array]), rest = fullDeck(4).filter((id) => !used.has(id));
+  const players = base.players.map((x, i) => ({ ...x, hand: i === 3 ? hand : rest.splice(0, 7) }));
+  const s = { ...base, players, array, source: rest };
+  for (const level of ['steady', 'strong']) {
+    const m = await createComputer(async (x) => play(x), numbers(5))([{ n: 0, s }], 3, level);
+    assert.deepEqual(m, { t: 'bind', p: 3, card: named('R1') }, level);
+  }
 });

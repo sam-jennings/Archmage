@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../.
 const flags = process.argv.slice(2).filter((x) => x.startsWith('--')), quick = flags.includes('--quick'), deep = flags.includes('--deep'); let [code, game, seat, level] = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 const stop = (why) => { console.error(why); process.exit(1); };
 if (!/^[A-Z]{6}$/.test(code || '') || (game !== undefined && !/^\d+$/.test(game)) || flags.some((x) => !['--quick', '--deep', '--seats'].includes(x) && !x.startsWith('--room=')) || (seat !== undefined && !/^[0-5]$/.test(seat))) stop('Usage: node review.mjs CODE [GAME] [SEAT] [strong|steady|gentle] [--quick | --deep | --seats]   (CODE in capitals, GAME is its number in the log)');
-const LEVELS = { strong: 'eng/la=4/obj=1/know=1', steady: 'eng/keep=1', gentle: 'eng/noise=4/nolook=1' }; if (level && !LEVELS[level]) stop(`Unknown level "${level}"`);
+const LEVELS = { strong: 'eng/la=4/obj=1/know=1/binds=2', steady: 'eng/keep=1/binds=2', gentle: 'eng/noise=4/nolook=1' }; if (level && !LEVELS[level]) stop(`Unknown level "${level}"`);
 const reviews = join(root, 'outputs/game-reviews'), bin = join(root, 'outputs/game-reviews/bin'); mkdirSync(bin, { recursive: true });
 const script = (name, ...args) => { const r = spawnSync(process.execPath, [join(here, name), table, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 }); if (r.status) stop(`${name} stopped:\n${r.stderr}`); return r.stdout; };
 

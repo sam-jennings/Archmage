@@ -55,3 +55,28 @@ b2_3_obj=1 [3p, 500 games] studied wins 34.2% (s.e. 2.1%), score 39.9 v 40.7
 b2_3_obj=1_know=1 [3p, 500 games] studied wins 33.3% (s.e. 2.1%), score 39.1 v 40.1
 ```
 obj=1: plays to win. know=1: also remembers cards taken. hz=1: stops planning at the Drought. lb=1: looks ahead for the bound card.
+
+## Binding the way Sam does (2027-01-02, binds=2)
+
+Sam's three checks: what the Array offers on the first turn, which two cards could make a spell with a new one, and bind a card that fits no spell with at most one more card. Weights: same energy 1, consecutive in one energy 2, same number 2, mixed run 0.1. They were fitted on half of 2,800 deals at 2 to 4 players (every card bound, played out by the quick player) and held on the other half. The games below are fresh deals: one seat binds the old way and then the new way, and nothing else changes. The two ways differ in 52 to 63% of deals; the rest count as 0.
+
+| Players, rules | Player | Deals | Win rate (s.e.) | Points (s.e.) |
+|---|---|---|---|---|
+| 2, today | Steady | 2,887 | +2.2% (0.8) | +1.6 (0.4) |
+| 3, today | Steady | 24,425 | +1.4% (0.25) | +0.65 (0.06) |
+| 4, today | Steady | 157,329 | +0.8% (0.08) | +0.25 (0.01) |
+| 5, today | Steady | 14,495 | +2.3% (0.3) | +0.6 (0.05) |
+| 6, today | Steady | 46,896 | +1.6% (0.13) | +0.3 (0.02) |
+| 3, test rules | Steady | 19,457 | +3.6% (0.3) | +1.6 (0.08) |
+| 4, test rules | Steady | 115,709 | +2.5% (0.1) | +0.8 (0.02) |
+| 4, test rules and Echo | Steady | 7,677 | +2.9% (0.4) | +1.3 (0.12) |
+| 2, today | Strong v Steady | 1,531 | +1.0% (0.8) | +1.0 (0.5) |
+| 3, today | Strong v Steady | 7,108 | +1.0% (0.5) | +0.8 (0.12) |
+| 3, today | Strong v Strong | 2,458 | -0.1% (0.9) | +0.2 (0.2) |
+| 4, today | Strong v Strong | 5,407 | +0.8% (0.5) | +0.3 (0.09) |
+| 4, test rules | Strong v Strong | 3,701 | +1.5% (0.6) | +0.7 (0.12) |
+
+Test rules here: hand5+nowild+whole.
+
+- Two cards of one energy matter most: without them the new way is worse than the old one. Consecutive numbers help in one energy, hardly at all in different energies. The Array check helps a little at 2 players and not measurably at 3 and 4.
+- Playing out every bound card 200 to 300 times with the quick player did better still, checked on separate random games: about 1 more percentage point of wins and 0.4 points above binds=2, at 3 and 4 players. The earlier finding that look-ahead for the bound card adds nothing (lb=1) used 32 play-outs, four cards and 500 games, too few to see a gain this small. Not built.

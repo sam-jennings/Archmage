@@ -12,7 +12,7 @@
 static int IO[4096];
 extern "C" __attribute__((export_name("io"))) int* io() { return IO; }
 
-static const char* LEVELS[] = {"eng/noise=4/nolook=1", "eng/keep=1", "eng/la=4/obj=1/know=1"};
+static const char* LEVELS[] = {"eng/noise=4/nolook=1", "eng/keep=1/binds=2", "eng/la=4/obj=1/know=1/binds=2"};
 enum { BIND = 9 };
 static int* in; static int* out;
 static int get() { return *in++; }
@@ -38,7 +38,7 @@ extern "C" __attribute__((export_name("decide"))) int decide() {
     int need = g.ns + g.nrr; for (int i = 0; i < n; i++) need += hidden[i]; if (need > np) return 0;
     g.rng.shuffle(pool, np); for (int i = 0; i < n; i++) while (hidden[i]--) g.p[i].h.add(pool[--np]); for (int i = 0; i < g.ns; i++) g.src[i] = pool[--np]; for (int i = 0; i < g.nrr; i++) g.rr[i] = pool[--np];
     Seat& s = g.p[me]; s.counters = counters; out = IO;
-    if (phase == BIND) { double bv = 1e9; int bc = 0; for (int x = 0; x <= WILD; x++) if (s.h.has(x)) { Hand o = s.h; o.del(x); double v = oldValue(o, x); if (v < bv) bv = v, bc = x; } *out++ = bc; return out - IO; }
+    if (phase == BIND) { *out++ = toBind(g, c, me); return out - IO; }
     Opt o = look(g, c, me);
     if (phase != LEARN) { for (int i = 0; i < 3; i++) *out++ = o.c[i]; return out - IO; }
     // The choice is where to end up; find the steps that lead there.
