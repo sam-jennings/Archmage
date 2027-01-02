@@ -174,5 +174,5 @@ Sam chose these after a review of the table:
 - **Since your last turn.** Every other turn since yours is listed at the top, open until your first move, and new or changed spells are marked (`sinceTurn` in `game.js`).
 - **The Drought.** A warning when it could start before your next turn (`droughtNear`), a notice when it starts, then the turns left (`turnsLeft`). The Schism gets only the notice, because it plays the Drought in its own way.
 - **Hints.** Off by default and remembered on each device. When on, Array cards that fit the picked cards are marked. The playtest log doesn't record whether hints were on.
-- **Scores.** A tab at the right edge pulls out everyone's score, spell by spell, and what each spell scores.
+- **Points.** A tab at the right edge pulls out what each spell type scores at each size. Everyone's scores are already on the table, so Sam didn't want them there too.
 - **The site's menu** is hidden during a game (More has the rulebook and the theme). For 12 hours after a table was open on a device, the other pages show "Back to your table". The table is still not linked for anyone else.

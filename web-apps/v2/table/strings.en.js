@@ -201,7 +201,7 @@ export const S = {
     lastNow: 'This is your last turn.', leftNow: 'You have {n} turns left, counting this one.', left: ['You have {n} turn left.', 'You have {n} turns left.'], none: 'You have no turns left.',
     all: ['{n} turn left in the game.', '{n} turns left in the game.'], about: 'Some effects can change this.',
   },
-  scores: { tab: 'Scores', title: 'Scores now', close: 'Close the scores', none: 'No spells yet', other: 'Other points', table: 'What each spell scores' },
+  pointsPane: { tab: 'Points', title: 'Points by size', close: 'Close the points table' },
   hints: { on: 'Hints: on', off: 'Hints: off', label: 'Mark cards in the Array that fit what you pick', pick: 'Pick cards first to see what fits.', array: 'Nothing in your hand finishes this, but the marked Array cards would.' },
   say: {
     collection: 'Collect 1 card: tap the Source or a card in the Array.',

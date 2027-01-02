@@ -563,28 +563,16 @@ function pile(key, name, count, top, tappable) {
     ? h('button', { type: 'button', class: 'ct-pile', 'aria-label': say, 'aria-pressed': String(sel.pile === key), dataset: { fk: 'pile-' + key }, onclick: () => { sel = { ...none(), pile: sel.pile === key ? null : key }; paint(); } }, text)
     : h('div', { class: 'ct-pile', role: 'img', 'aria-label': say }, text);
 }
-let scoresOpen = false;
-let scoresMoved = false; // it slides in once, not every time the table is drawn again
-let tableOpen = false; // the score table at the foot of the panel
-function showScores(yes) { scoresOpen = yes; scoresMoved = yes; paint(); scoresMoved = false; main.querySelector(yes ? '.ct-pane h2' : '.ct-scoretab')?.focus({ preventScroll: true }); }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scoresOpen && !document.querySelector('dialog[open]')) showScores(false); });
-/** The tab at the side of the table, and the panel it pulls out: everyone's score, spell by spell, highest first. */
-const scoreTab = () => btn(S.scores.tab, () => showScores(!scoresOpen), 'quiet ct-scoretab', { 'aria-expanded': String(scoresOpen), 'data-fk': 'scores' });
-function scorePane(s) {
-  if (!scoresOpen) return null;
-  const rows = s.players.map((q, i) => ({ q, i, all: score(s, i) })).sort((a, b) => b.all - a.all);
-  const line = (name, pts) => h('li', null, h('span', null, name), h('b', null, t('pts', { n: pts })));
-  const help = h('details', { class: 'ct-help', open: tableOpen || null }, h('summary', null, S.scores.table), scoreTable(groupFor(s.players.length, s.rules).id));
-  help.addEventListener('toggle', () => { tableOpen = help.open; });
-  return [h('div', { class: 'ct-scrim', onclick: () => showScores(false) }),
-    h('aside', { class: 'ct-pane', 'aria-label': S.scores.title, dataset: { slide: scoresMoved ? '' : null } },
-      h('header', null, h('h2', { tabindex: -1 }, S.scores.title), btn('×', () => showScores(false), 'quiet', { 'aria-label': S.scores.close, 'data-fk': 'scores-close' })),
-      rows.map(({ q, i, all }) => {
-        const other = all - q.book.reduce((n, sp) => n + spellPoints(sp), 0);
-        return h('section', { dataset: { you: isYou(i) ? '' : null } }, h('h3', null, h('span', null, who(i)), h('b', null, t('pts', { n: all }))),
-          q.book.length || other ? h('ul', null, q.book.map((sp) => line(spellName(sp, sp.cards.length), spellPoints(sp))), other ? line(S.scores.other, other) : null) : h('p', { class: 'ax-note' }, S.scores.none));
-      }), help)];
-}
+let pointsOpen = false;
+let pointsMoved = false; // it slides in once, not every time the table is drawn again
+function showPoints(yes) { pointsOpen = yes; pointsMoved = yes; paint(); pointsMoved = false; main.querySelector(yes ? '.ct-pane h2' : '.ct-pointstab')?.focus({ preventScroll: true }); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pointsOpen && !document.querySelector('dialog[open]')) showPoints(false); });
+/** The tab at the side of the table, and the panel it pulls out: what each type of spell scores at each size. */
+const pointsTab = () => btn(S.pointsPane.tab, () => showPoints(!pointsOpen), 'quiet ct-pointstab', { 'aria-expanded': String(pointsOpen), 'data-fk': 'points' });
+const pointsPane = (s) => (pointsOpen ? [h('div', { class: 'ct-scrim', onclick: () => showPoints(false) }),
+  h('aside', { class: 'ct-pane', 'aria-label': S.pointsPane.title, dataset: { slide: pointsMoved ? '' : null } },
+    h('header', null, h('h2', { tabindex: -1 }, S.pointsPane.title), btn('×', () => showPoints(false), 'quiet', { 'aria-label': S.pointsPane.close, 'data-fk': 'points-close' })),
+    scoreTable(groupFor(s.players.length, s.rules).id))] : null);
 let hints = store.get('table:hints', false); // marks cards in the Array that fit what you have picked
 function shared(s, mine, p) {
   const next = mine && !sel.pile && !sel.hand.length && !sel.spell; // show where to tap
@@ -701,7 +689,7 @@ function mine(s, p) {
   const castable = (sp) => s.turn === p && step(s) === 'casting' && !s.trade && !s.peek && sp.kind && sp.kind !== 'enchantment' && !check(s, { t: 'cast', p, spell: sp.id }).length;
   const canTap = live || (s.phase === 'binding' && !m.bound);
   return [
-    h('section', { class: 'ct-mine' }, live ? scoreTab() : null,
+    h('section', { class: 'ct-mine' }, live ? pointsTab() : null,
       label(S.book, badge(s, p), h('b', null, t('pts', { n: score(s, p) }))),
       h('div', { class: 'ct-book' }, m.book.length ? m.book.map((sp) => h(live ? 'button' : 'div', {
         type: live ? 'button' : null, class: 'ct-spell', 'data-ready': castable(sp) ? '' : null, 'aria-pressed': live ? String(sel.spell === sp.id) : null, dataset: { fk: sp.id },
@@ -1298,7 +1286,7 @@ function table(s) {
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
     h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [narrow.matches ? null : rivals, h('div', { class: 'ct-mid' }, s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek, p) : null, book, narrow.matches ? rivals : hand)]),
     narrow.matches ? h('div', { class: 'ct-dock' }, hand, under) : under,
-    live ? scorePane(s) : null);
+    live ? pointsPane(s) : null);
 }
 
 let wasMine = false;
