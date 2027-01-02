@@ -6,7 +6,6 @@ created: 2026-07-16
 relates_to:
   - "[[EXPANSION_INDEX]]"
   - "[[Expansion Directions - Post-Echo Exploration]]"
-  - "[[old-expansion-thread-review]]"
   - "[[Ascension Trials]]"
 ---
 

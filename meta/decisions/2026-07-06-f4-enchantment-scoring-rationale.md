@@ -25,7 +25,8 @@ Source: `_review/ARCHMAGE_SAM_DECISIONS_F3_F14_2026-07.md`, §F4.
 ## Decision
 
 Keep Enchantment scoring at **6 / 12 / 18** (3 / 4 / 5-component). Do **not** reopen the
-15/26 recommendation from `simulation/SCORING_REBALANCE.md`. Record the override
+15/26 recommendation from `simulation/SCORING_REBALANCE.md` (now Part 1 of
+`simulation/SCORING_ANALYSIS_2026-07.md`). Record the override
 rationale and treat the value as a **live-play watch item**, not a settled balance proof.
 
 ## Why
@@ -50,5 +51,5 @@ records *why* the SCORING_REBALANCE verdict was overridden.
 
 ## Propagation
 
-- [x] `simulation/SCORING_REBALANCE.md` — override note present (added 2026-07-03; verified)
+- [x] `simulation/SCORING_REBALANCE.md` (merged 2027-01-02 into `simulation/SCORING_ANALYSIS_2026-07.md` Part 1, override note kept) — override note present (added 2026-07-03; verified)
 - [x] `_review/DECISION_REGISTER_2026-07.md` F4 status updated (2026-07-06)

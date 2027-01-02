@@ -37,7 +37,7 @@ Full detail, propagation map, and execution steps: **`.kiro/specs/v3-1-scoring-e
 ## Why
 Fixes the Transfiguration over-pricing / end-game concentration exploit (the "T15" problem) at the
 table-level, removes the unbounded Unlimited-Capacity state, and makes RESHAPE/UNLEARN cost track
-what they tear down. Analysis: `simulation/SCORING_EV_vnext.md`.
+what they tear down. Analysis: `simulation/SCORING_ANALYSIS_2026-07.md` Part 3 (was `SCORING_EV_vnext.md`).
 
 ## Status
 `canon` (2026-11-13, designer approval — see banner). Previously `experiment` (under-test) pending a

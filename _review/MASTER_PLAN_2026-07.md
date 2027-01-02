@@ -217,7 +217,7 @@ Work to pause now because it risks local optimization. Each names the evidence t
   exists to review.
 - **Simulation expansion.** The rig can't perceive fun/teach/theme and its agent never plays
   Transfiguration or PT — two of four spell types, including the one that made the only great
-  moment [FILE: L2; SCORING_REBALANCE method note]. **Unpause when:** a *confirmed table finding*
+  moment [FILE: L2; SCORING_REBALANCE method note, now `simulation/SCORING_ANALYSIS_2026-07.md` Part 1]. **Unpause when:** a *confirmed table finding*
   raises a specific balance question only the rig can answer.
 - **Rulebook polishing that does not support a test.** A third counter-prose pass is the
   definitional local optimum — comprehension failure already survived three written surfaces +
