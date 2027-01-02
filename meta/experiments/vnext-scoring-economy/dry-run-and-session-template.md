@@ -20,12 +20,11 @@ quoted are from `rulebook/Archmage Ascension - Complete Rulebook.md` and
 
 ## Order of work
 
-1. **Table** — the online card table (`web-apps/v2/table/`), or in person. (Tabletopia was
-   dropped 2027-01-02, never finished.)
+1. **Table** — the online card table (`web-apps/v2/table/`), or in person. (Tabletopia and
+   Screentop were dropped 2027-01-02; the card table replaced them.)
 2. **Solo dry-run** (this file, Part A, ~60–90 min) — two seats, hot-seat, 2–4p deck.
 3. **Recruit** 1–3 others — `_review/STRANGER_RECRUITMENT_AND_LOGISTICS_2026-07.md` (channels, ask
-   wording); measures in `_review/STRANGER_EVIDENCE_PLAN_2026-07.md`. Fallback table: Screentop
-   `@samjennings/Arcane-Drought`.
+   wording); measures in `_review/STRANGER_EVIDENCE_PLAN_2026-07.md`.
 4. **Live session** — play v3.2 **clean** (no Array Attunement, no Trials). Log with Part B.
 
 ---

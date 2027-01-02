@@ -51,6 +51,8 @@ Recommendation: adopt A now (renderer only), let players pick B vs D, park C.
   (3=+1, 4=+3, 5=UC). Only the generated exports still carry old vocabulary —
   regenerating them **is on hold (F14, 2026-07-06)**: no export/print regeneration
   until F1 + F2 close; the oversized P&B deck serves as the prototype meanwhile.
-- Open P3 decision: promote `_review/VISUAL_SYSTEM_with_Echo.md` to canon or drop.
+- `_review/VISUAL_SYSTEM_with_Echo.md` was dropped on 2027-01-02 (in git history);
+  `card-design/VISUAL_SYSTEM.md` stays the one visual system. Echo's colour is part of the
+  Arcana+ P2 (pearl `#f2efe8`).
 - Reference-card legibility redesign is NOT parked — it lives in the
   rules-and-teaching thread as a P1.

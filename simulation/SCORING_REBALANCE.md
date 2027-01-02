@@ -16,7 +16,7 @@ relates_to:
 > `rulebook/Scoring System Reference.md`). Rationale: Enchantment's real payment is the
 > capacity ladder, so pricing Unlimited Capacity at rarity value (26) double-pays the
 > game's most dominant mechanical advantage and re-creates the rich-get-richer Drought
-> the ladder was designed to fix (argued in `_review/DESIGN_REVIEW_2026-07-03.md` §4 as
+> the ladder was designed to fix (argued in `_review/DESIGN_REVIEW_2026-07-03.md`, removed 2027-01-02 and in git history, §4 as
 > *analysis*, not adopted here). This file is preserved as the historical analysis; the
 > 15/26 verdict below is superseded. (Decision-register ref: F4.)
 

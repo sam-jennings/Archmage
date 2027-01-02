@@ -5,6 +5,12 @@ date: 2026-07-19
 status: superseded
 ---
 
+> **2027-01-02: Screentop dropped as a venue.** Sam dropped it: the project's own online card
+> table (`web-apps/v2/table/`, decision `2026-12-27-shared-card-table.md`) replaced it for
+> online playtests. The Screentop.gg table itself was not touched. The local-only export
+> `card-design/export-screentop/` is kept on Sam's PC, because its `cards/` are the source of
+> the card table's card pictures (`web-apps/v2/assets/art/table/`).
+
 > **SUPERSEDED 2026-07-20** by `2026-07-20-tabletopia-switch.md`: the online
 > playtest platform is now Tabletopia. The asset-pack decisions here (screen-only
 > export target, F14 print hold untouched, 2–4p scope, board stopgap patch) carry

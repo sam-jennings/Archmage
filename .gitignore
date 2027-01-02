@@ -47,6 +47,11 @@ card-design/printenbind/.claude/
 card-design/printenbind/.audit-key
 card-design/printenbind/audit.jsonl
 
+# Published books and other copyrighted files: keep them private (the repo is public).
+# Sam's copy lives in _archive/private/.
+*.epub
+course-knowledge/External/*.epub
+
 # Editor / tool backup files
 *.bak
 *.bak-*

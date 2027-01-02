@@ -21,9 +21,8 @@ only limits two things: running **two tables at once** (e.g. a meetup with eight
 
 Check the set before the day: the existing Print & Bind deck (5×20 + 4) is a prototype, not
 canon — pull the 2–4p cards (four energies, 1–15, plus the wilds) and leave the rest in the
-box. The **A3 board PDF is pre-v3.1** (old Enchantment scores, retired "Opening" step — QUEUE
-P2). For an in-person v3.1 game, print the v3.1-patched board image
-`card-design/export-screentop/board/board-a3-150dpi-v31.png` instead, and have the online
+box. The A3 board PDF (`board/archmage_a3_landscape_board.pdf`) was brought to v3.3 on
+2026-11-21, so print that for an in-person game, and have the online
 reference (`web-apps/archmage-reference.html`) on a phone or tablet. Counters: any 20 tokens.
 
 ## 2. Three routes
@@ -31,12 +30,12 @@ reference (`web-apps/archmage-reference.html`) on a phone or tablet. Counters: a
 | Route | What it is | Sam's effort | Cost | Gives |
 |---|---|---|---|---|
 | **(a) In person, Sam silent** | Sam hosts with the one set, 2–3 strangers, Sam only points at the written text (blind teach, grade (b) in the evidence plan) | Find a venue/group, ~2.5 h on the day | Travel + a drink; reprint nothing | Best observation: faces, hesitations, table talk, a real replay choice |
-| **(b) Online, Screentop** | The fully built table `@samjennings/Arcane-Drought` (2–4p, v3.1: deck on the Source, Array, 20 counters, 4 seats). Recruit through Break My Game's weekly sessions, their Discord, or a BGG Works-in-Progress thread | One solo dry-run on the table, a post a week ahead, ~2 h per session | Free | Highest volume; strangers anywhere; easy to repeat weekly. Weaker: less body language, platform friction mixes with rules friction |
+| **(b) Online, card table** | The project's own online card table (`web-apps/v2/table/`, 2–6 seats, deals, hides hands, counts and scores). Hidden hands rely on trust (anyone technical with the table's code can read the room), so decide whether that is acceptable for strangers. Recruit through Break My Game's weekly sessions, their Discord, or a BGG Works-in-Progress thread | One solo dry-run on the table, a post a week ahead, ~2 h per session | Free | Highest volume; strangers anywhere; easy to repeat weekly. Weaker: less body language, platform friction mixes with rules friction |
 | **(c) Second set (print-and-play)** | Print the existing deck file again (`card-design/export-printenbind/`) as-is, plus the v3.1 board image | Print + cut, or one order | Home printing, or a print order | Parallel tables, or a copy to lend to a friend who hosts without Sam (the cleanest replay signal) |
 
 Notes:
-- **Tabletopia was dropped** (Sam, 2027-01-02; it was on hold from 2026-11-13). Since
-  2026-12-27 the project's own online card table (`web-apps/v2/table/`) is also a route.
+- **Tabletopia and Screentop were dropped** (Sam, 2027-01-02): the online card table
+  (`web-apps/v2/table/`, built 2026-12-27) replaced both.
 - **Route (c) and F14.** The F14 hold (`meta/decisions/2026-07-06-f14-export-hold.md`, canon)
   forbids *regenerating* exports and *new print runs*, and allows "temporary test aids". A
   home-printed copy of the unchanged deck file looks like a test aid; ordering a new printed
@@ -47,7 +46,7 @@ Notes:
 
 ## 3. Recommended first session — doubles as the first v3.2 playtest
 
-- **Route:** (b) Screentop, or (a) in person if Sam has a group within reach — both work with
+- **Route:** (b) the online card table, or (a) in person if Sam has a group within reach — both work with
   what exists. Pick by the open questions in §6.
 - **Players:** 2–4 (Sam may play one seat online; in person he observes). At least one player
   who knows rummy-style games.
@@ -74,11 +73,11 @@ Note fields for the session log, on top of the v3.1 criteria table in the templa
 ## 4. Recruiting steps
 
 1. **Solo dry-run** on the chosen table — Part A of the session template (~60–90 min). Online:
-   confirm a guest can join the Screentop room and see their own hand only.
+   confirm a guest can join the card table and see their own hand only.
 2. **Write one ask** (from the logistics doc): *"Unpublished card game, ~45 min, looking for
    people who like rummy-style games to try it cold and show me where it confuses them."*
 3. **Post it.** Online: Break My Game's weekly-session sign-up (a week ahead) and Discord; a
-   BGG WIP thread with the Screentop link. In person: one local game night or café (Sam to name).
+   BGG WIP thread with the card table link. In person: one local game night or café (Sam to name).
 4. **Confirm 2–3 players** for one date; ask permission to take notes (and to record, if
    online); names become P1/P2/P3 in the log.
 
@@ -102,7 +101,7 @@ state, every rule lookup, the TS1/TS2 fields, and `category: strangers`, `new_pl
 
 ## 6. Open questions for Sam
 
-1. **In person or online first?** Screentop is ready today; in person needs a venue.
+1. **In person or online first?** The online card table is ready today; in person needs a venue.
 2. **Where are you based, and which venues or groups can you reach?** (The evidence plan
    lists Amsterdam venues — confirm whether those apply.)
 3. **How many strangers** for the first session — 2 (a 3-seat game with you) or 3–4?

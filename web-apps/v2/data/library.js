@@ -73,7 +73,6 @@ export const STUDIO = [
     id: 'tools', title: 'Pitch, prototype and playtests',
     items: [
       { title: 'Pitch sheet', text: 'One-page overview for publishers.', href: '../../pitch/archmage_pitch_sheet.html' },
-      { title: 'Digital game', text: 'Parked solo prototype. Its rules may lag the current version.', href: '../archmage-ascension/Archmage%20Ascension.html' },
       { title: 'Spellbook Optimizer', text: 'Enter your hand, Spellbook and counters to find your best last turn. Uses the current scores.', href: '../spellbook-optimizer.html' },
       { title: 'French player reference', text: 'Référence du joueur, for the six-player session.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Reference-FR.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Reference-FR.pdf' },
       { title: 'French feedback sheet', text: 'Feuille de retour, for after the game.', href: '../../_review/FR_6P_SESSION_2026-08/AA-Retour-Joueurs-FR.html', pdf: '../../_review/FR_6P_SESSION_2026-08/AA-Retour-Joueurs-FR.pdf' },

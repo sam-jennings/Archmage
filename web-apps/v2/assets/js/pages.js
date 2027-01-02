@@ -39,7 +39,6 @@ function home() {
     h('div', { class: 'ax-aside' },
       h('a', { class: 'ax-btn ax-btn-quiet', href: url('examples/index.html') }, t(H + 'examples')),
       h('a', { class: 'ax-btn ax-btn-quiet', href: url(SITE.links.boardPdf) }, t(H + 'board')),
-      h('a', { class: 'ax-btn ax-btn-quiet', href: SITE.links.screentop }, t(H + 'screentop')),
     ),
     h('div', { dataset: { mount: 'home' } }),
   ];
