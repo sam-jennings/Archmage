@@ -178,7 +178,7 @@ The next step then was the live confirm/kill playtest; v3.2's designer approval 
 normal rule changes (decision + version bump). Watch points, kept from the old confirm criteria:
 - **Transfiguration is still worth playing** live (not merely an end-game Reshape target).
 - **The end-game concentration ("T15") play is controlled** — no new dominant exploit replaces it.
-  The rig says RESHAPE-per-spell is a weak bound at 2p (≈+27, `simulation/SCORING_EV_vnext.md`).
+  The rig says RESHAPE-per-spell is a weak bound at 2p (≈+27, `simulation/SCORING_ANALYSIS_2026-07.md` (Part 3)).
 - **Low-end scores read sensibly as integers** (C3 = 0 floor, every other spell ≥ 1).
 - **Enchantment pursuit feels good without Unlimited Capacity** — uptake above 2 of 5 (the
   Session 3 low-water mark) and the Drought stays tense.

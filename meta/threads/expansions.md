@@ -45,8 +45,8 @@ lifted; only **Ascension Trials** is confirmed; no settled sequencing — "Schoo
 Rites first" is a recommendation on paper, nothing more.
 
 Work done 2026-07-16:
-- `expansion/old-expansion-thread.md` (Dec 2025 ChatGPT brainstorm) reviewed →
-  `expansion/old-expansion-thread-review.md`. Salvage: 4 combination-governance rules
+- The old expansion thread (Dec 2025 ChatGPT brainstorm) was reviewed; the review's salvage
+  now lives in `expansion/EXPANSION_INDEX.md`, section "Salvage from the old expansion thread". Salvage: 4 combination-governance rules
   added to EXPANSION_INDEX; social-deduction identified as the one unowned axis;
   base-game micro-tweaks (Round definition, Source-depth markers) noted for Convergence.
 - **Two new v0.1 modules developed from the salvage**, both with fit analyses,
