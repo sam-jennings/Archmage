@@ -62,3 +62,6 @@ course-knowledge/External/*.epub
 # Windows
 Thumbs.db
 desktop.ini
+
+# The key that opens testers' logs (see playtests/inbox/README.md): never public
+private-key.json

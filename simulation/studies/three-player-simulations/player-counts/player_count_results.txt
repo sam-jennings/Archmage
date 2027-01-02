@@ -1,0 +1,122 @@
+Base game, 2 to 6 players, rulebook v3.3, all seats strong players
+
+== 2 players, 1100 games, seed 20261231
+  turns each before the Drought 8.4 (rounds 8.7), in it 5.4; Drought share of turns 39%
+  score 84.5; by place 98.8 / 70.3; margin first to second mean 28.5; won by 5 or less 11%; ties for first 1.0%
+  before the Drought 42.5, share of points gained in it 50%
+  leader at the Drought wins 77% (even chance 50%)
+  casts 8.4; casting counters unused 20%; counters at the Drought 1.8; learned an Enchantment before it 40%
+  cards owned 31.0, in Spellbook 25.8
+  points from P 59%, E 2%, T 14%, C 25%; longest PT, all 7.0, winner 8.5; players with no spell 0.0%
+  5-card Enchantments per player 0.000
+  by turn order: 1: win 61.2% (s.e. 1.5%), score 89.9, turns 8.71+5.37; 2: win 38.8% (s.e. 1.5%), score 79.2, turns 8.18+5.39
+    only games with equal turns before the Drought (518): wins 58% / 42% (s.e. 2.2%)
+    only games with equal turns in the whole game (542): wins 61% / 39% (s.e. 2.1%)
+    score after 1 turn each: 1.7 / 1.7
+    score after 2 turns each: 4.4 / 4.5
+  Drought arms (250 games): full 84.5 (start 42.6); no look 70.7, wins 35%; LE only 62.9, wins 27%; +Unlearn 84.5, wins 50%; +Reshape 63.3, wins 28%
+
+== 3 players, 2000 games, seed 20261231
+  turns each before the Drought 5.6 (rounds 6.0), in it 3.6; Drought share of turns 39%
+  score 36.0; by place 48.6 / 34.6 / 24.7; margin first to second mean 14.0; won by 5 or less 27%; ties for first 2.6%
+  before the Drought 20.0, share of points gained in it 44%
+  leader at the Drought wins 69% (even chance 33%)
+  casts 4.6; casting counters unused 27%; counters at the Drought 1.4; learned an Enchantment before it 23%
+  cards owned 20.7, in Spellbook 15.8
+  points from P 58%, E 7%, T 20%, C 15%; longest PT, all 4.3, winner 5.6; players with no spell 0.0%
+  5-card Enchantments per player 0.000
+  by turn order: 1: win 46.9% (s.e. 1.1%), score 40.3, turns 5.98+3.55; 2: win 30.6% (s.e. 1.0%), score 35.4, turns 5.64+3.55; 3: win 22.4% (s.e. 0.9%), score 32.2, turns 5.25+3.58
+    only games with equal turns before the Drought (555): wins 38% / 35% / 27% (s.e. 2.0%)
+    only games with equal turns in the whole game (634): wins 41% / 34% / 25% (s.e. 1.9%)
+    score after 1 turn each: 1.7 / 1.6 / 1.6
+    score after 2 turns each: 4.6 / 4.5 / 4.4
+  Drought arms (600 games): full 35.8 (start 19.9); no look 30.4, wins 24%; LE only 28.0, wins 20%; +Unlearn 35.8, wins 33%; +Reshape 28.3, wins 20%
+
+== 4 players, 3000 games, seed 20261231
+  turns each before the Drought 3.9 (rounds 4.1), in it 2.7; Drought share of turns 41%
+  score 19.7; by place 30.2 / 21.2 / 15.9 / 11.5; margin first to second mean 9.0; won by 5 or less 43%; ties for first 5.5%
+  before the Drought 11.2, share of points gained in it 43%
+  leader at the Drought wins 66% (even chance 25%)
+  casts 2.7; casting counters unused 36%; counters at the Drought 1.3; learned an Enchantment before it 16%
+  cards owned 15.5, in Spellbook 10.8
+  points from P 58%, E 10%, T 22%, C 11%; longest PT, all 3.1, winner 4.9; players with no spell 0.0%
+  5-card Enchantments per player 0.000
+  by turn order: 1: win 36.0% (s.e. 0.9%), score 22.4, turns 4.12+2.87; 2: win 28.4% (s.e. 0.8%), score 20.8, turns 4.00+2.72; 3: win 20.5% (s.e. 0.7%), score 18.6, turns 3.88+2.54; 4: win 15.0% (s.e. 0.6%), score 17.0, turns 3.50+2.67
+    only games with equal turns before the Drought (1153): wins 32% / 26% / 24% / 18% (s.e. 1.3%)
+    only games with equal turns in the whole game (548): wins 33% / 31% / 21% / 14% (s.e. 2.0%)
+    score after 1 turn each: 1.7 / 1.7 / 1.7 / 2.0
+    score after 2 turns each: 4.5 / 4.5 / 4.4 / 4.8
+  Drought arms (600 games): full 19.6 (start 11.1); no look 16.9, wins 19%; LE only 15.5, wins 16%; +Unlearn 19.6, wins 25%; +Reshape 15.7, wins 16%
+
+== 5 players, 3000 games, seed 20261231
+  turns each before the Drought 3.6 (rounds 4.0), in it 3.3; Drought share of turns 48%
+  score 22.8; by place 36.4 / 26.7 / 21.2 / 16.8 / 12.8; margin first to second mean 9.7; won by 5 or less 40%; ties for first 4.3%
+  before the Drought 14.1, share of points gained in it 38%
+  leader at the Drought wins 66% (even chance 20%)
+  casts 3.4; casting counters unused 56%; counters at the Drought 2.7; learned an Enchantment before it 29%
+  cards owned 15.8, in Spellbook 11.6
+  points from P 57%, E 16%, T 23%, C 3%; longest PT, all 3.3, winner 5.7; players with no spell 0.0%
+  5-card Enchantments per player 0.051
+  by turn order: 1: win 36.7% (s.e. 0.9%), score 28.1, turns 4.01+3.29; 2: win 26.2% (s.e. 0.8%), score 25.1, turns 3.92+3.18; 3: win 16.3% (s.e. 0.7%), score 21.8, turns 3.60+3.30; 4: win 11.6% (s.e. 0.6%), score 19.9, turns 3.23+3.46; 5: win 9.3% (s.e. 0.5%), score 18.9, turns 3.06+3.45
+    only games with equal turns before the Drought (149): wins 31% / 22% / 16% / 23% / 9% (s.e. 3.7%)
+    only games with equal turns in the whole game (615): wins 34% / 27% / 14% / 13% / 11% (s.e. 1.9%)
+    score after 1 turn each: 2.8 / 2.6 / 2.7 / 3.0 / 3.1
+    score after 2 turns each: 5.7 / 5.4 / 5.5 / 6.1 / 6.4
+  Drought arms (600 games): full 22.6 (start 14.0); no look 22.0, wins 19%; LE only 18.0, wins 12%; +Unlearn 22.6, wins 20%; +Reshape 18.1, wins 12%
+
+== 6 players, 3000 games, seed 20261231
+  turns each before the Drought 2.8 (rounds 3.1), in it 2.8; Drought share of turns 50%
+  score 16.4; by place 27.9 / 20.7 / 16.5 / 13.6 / 11.0 / 8.4; margin first to second mean 7.3; won by 5 or less 49%; ties for first 6.1%
+  before the Drought 10.7, share of points gained in it 34%
+  leader at the Drought wins 65% (even chance 17%)
+  casts 2.1; casting counters unused 66%; counters at the Drought 2.7; learned an Enchantment before it 29%
+  cards owned 13.2, in Spellbook 9.1
+  points from P 54%, E 18%, T 24%, C 2%; longest PT, all 2.6, winner 5.2; players with no spell 0.0%
+  5-card Enchantments per player 0.043
+  by turn order: 1: win 28.3% (s.e. 0.8%), score 19.6, turns 3.06+2.94; 2: win 21.5% (s.e. 0.7%), score 18.3, turns 3.01+2.83; 3: win 18.1% (s.e. 0.7%), score 17.2, turns 2.99+2.66; 4: win 14.8% (s.e. 0.6%), score 16.1, turns 2.89+2.57; 5: win 10.4% (s.e. 0.5%), score 14.1, turns 2.56+2.72; 6: win 6.9% (s.e. 0.5%), score 12.9, turns 2.21+2.92
+    only games with equal turns before the Drought (466): wins 29% / 20% / 15% / 14% / 12% / 10% (s.e. 2.1%)
+    only games with equal turns in the whole game (421): wins 24% / 18% / 20% / 14% / 14% / 9% (s.e. 2.0%)
+    score after 1 turn each: 3.0 / 3.1 / 3.3 / 3.3 / 3.6 / 4.0
+    score after 2 turns each: 6.7 / 6.8 / 7.1 / 7.4 / 7.8 / 8.2
+  Drought arms (600 games): full 16.4 (start 10.8); no look 16.0, wins 16%; LE only 13.5, wins 11%; +Unlearn 16.4, wins 17%; +Reshape 13.5, wins 11%
+
+== One player changes strategy before the Drought (even chance 25% / 20% / 17%)
+4 players, opponents 'eng'; 1500 games each, seed 4242
+eng                          win 25.5% (s.e. 1.1%); score 19.7 v 19.6; cards 15.5; casts 2.7, unused 36%; at Drought: counters 1.3, Ench 0.17, score 11.1; rounds 4.1
+eng/ban=E                    win 24.8% (s.e. 1.1%); score 19.5 v 19.6; cards 15.5; casts 2.7, unused 31%; at Drought: counters 1.0, Ench 0.00, score 10.4; rounds 4.1
+eng/ban=T                    win 27.4% (s.e. 1.1%); score 20.1 v 19.6; cards 15.6; casts 2.7, unused 36%; at Drought: counters 1.3, Ench 0.19, score 10.3; rounds 4.1
+eng/ban=C                    win 18.6% (s.e. 1.0%); score 18.1 v 21.7; cards 13.4; casts 1.7, unused 64%; at Drought: counters 1.5, Ench 0.31, score 11.9; rounds 4.3
+eng/ban=P                    win 22.1% (s.e. 1.1%); score 18.6 v 19.5; cards 15.6; casts 2.7, unused 37%; at Drought: counters 1.4, Ench 0.21, score 8.2; rounds 4.1
+eng/ban=ET                   win 26.5% (s.e. 1.1%); score 19.9 v 19.6; cards 15.6; casts 2.7, unused 31%; at Drought: counters 1.0, Ench 0.00, score 9.6; rounds 4.1
+eng/cw=20/ep=4               win 16.1% (s.e. 0.9%); score 17.3 v 20.0; cards 14.9; casts 2.2, unused 64%; at Drought: counters 2.1, Ench 0.66, score 10.2; rounds 4.3
+5 players, opponents 'eng'; 1500 games each, seed 4242
+eng                          win 19.8% (s.e. 1.0%); score 22.8 v 22.8; cards 15.8; casts 3.4, unused 57%; at Drought: counters 2.8, Ench 0.34, score 14.1; rounds 4.0
+eng/ban=E                    win 20.6% (s.e. 1.0%); score 23.0 v 22.8; cards 15.9; casts 3.5, unused 50%; at Drought: counters 2.0, Ench 0.00, score 12.8; rounds 4.0
+eng/ban=T                    win 20.2% (s.e. 1.0%); score 22.8 v 22.7; cards 16.0; casts 3.3, unused 59%; at Drought: counters 2.9, Ench 0.39, score 12.6; rounds 4.0
+eng/ban=C                    win 12.0% (s.e. 0.8%); score 19.4 v 24.2; cards 13.6; casts 1.7, unused 80%; at Drought: counters 2.8, Ench 0.39, score 14.6; rounds 4.0
+eng/ban=P                    win 18.1% (s.e. 1.0%); score 22.2 v 22.8; cards 15.8; casts 3.4, unused 60%; at Drought: counters 3.1, Ench 0.46, score 9.9; rounds 4.0
+eng/ban=ET                   win 20.5% (s.e. 1.0%); score 23.1 v 22.7; cards 16.1; casts 3.4, unused 52%; at Drought: counters 2.0, Ench 0.00, score 11.2; rounds 4.0
+eng/cw=20/ep=4               win 9.7% (s.e. 0.7%); score 19.0 v 23.4; cards 14.7; casts 2.2, unused 78%; at Drought: counters 4.1, Ench 0.94, score 11.8; rounds 4.0
+6 players, opponents 'eng'; 1500 games each, seed 4242
+eng                          win 17.2% (s.e. 1.0%); score 16.5 v 16.3; cards 13.1; casts 2.1, unused 66%; at Drought: counters 2.6, Ench 0.29, score 10.7; rounds 3.1
+eng/ban=E                    win 18.7% (s.e. 1.0%); score 16.7 v 16.3; cards 13.2; casts 2.2, unused 60%; at Drought: counters 2.0, Ench 0.00, score 9.5; rounds 3.0
+6 players, opponents 'eng'; 1000 games each, seed 4242
+eng/ban=C                    win 13.4% (s.e. 1.1%); score 15.0 v 16.8; cards 11.9; casts 1.1, unused 82%; at Drought: counters 2.7, Ench 0.34, score 11.6; rounds 3.1
+eng/cw=20/ep=4               win 10.1% (s.e. 0.9%); score 14.1 v 16.5; cards 12.6; casts 1.3, unused 82%; at Drought: counters 3.6, Ench 0.80, score 9.1; rounds 3.1
+eng/ban=T                    win 17.9% (s.e. 1.2%); score 16.5 v 16.2; cards 13.3; casts 2.0, unused 68%; at Drought: counters 2.7, Ench 0.31, score 9.2; rounds 3.1
+eng/ban=P                    win 17.0% (s.e. 1.2%); score 16.0 v 16.3; cards 13.2; casts 2.0, unused 68%; at Drought: counters 2.9, Ench 0.44, score 7.6; rounds 3.1
+
+== Early Enchantment or not, same deals
+4 players, first 2 turns, settings '', field eng, seed 777: chance came in 504 of 1200 games
+  3-card          n= 449: win 24% with, 33% without (-9.2%, s.e. 2.5%); score 19.9 v 21.7 (-1.7, s.e. 0.4); casts 2.2 v 2.7; counters at Drought 2.8 v 1.3; cards 14.7 v 15.6; rounds 4.3
+  4-card          n=  55: win 35% with, 43% without (-8.2%, s.e. 7.8%); score 23.7 v 24.7 (-1.0, s.e. 1.2); casts 1.7 v 2.7; counters at Drought 4.0 v 1.6; cards 14.4 v 15.4; rounds 4.4
+  all             n= 504: win 25% with, 34% without (-9.1%, s.e. 2.4%); score 20.3 v 22.0 (-1.7, s.e. 0.4); casts 2.2 v 2.7; counters at Drought 2.9 v 1.3; cards 14.7 v 15.6; rounds 4.3
+5 players, first 2 turns, settings '', field eng, seed 777: chance came in 622 of 1200 games
+  3-card          n= 527: win 11% with, 23% without (-11.3%, s.e. 1.8%); score 20.9 v 24.2 (-3.3, s.e. 0.4); casts 2.0 v 3.6; counters at Drought 3.6 v 2.6; cards 14.6 v 15.9; rounds 4.0
+  4-card          n=  92: win 18% with, 38% without (-19.6%, s.e. 5.6%); score 24.1 v 28.7 (-4.6, s.e. 1.1); casts 1.4 v 3.3; counters at Drought 4.6 v 3.3; cards 14.2 v 15.9; rounds 4.0
+  all             n= 622: win 13% with, 25% without (-12.4%, s.e. 1.8%); score 21.4 v 24.9 (-3.5, s.e. 0.4); casts 1.9 v 3.6; counters at Drought 3.8 v 2.7; cards 14.5 v 15.9; rounds 4.0
+6 players, first 2 turns, settings '', field eng, seed 777: chance came in 567 of 1000 games
+  3-card          n= 465: win 13% with, 25% without (-12.0%, s.e. 1.9%); score 15.8 v 18.1 (-2.3, s.e. 0.3); casts 0.9 v 2.3; counters at Drought 3.3 v 2.4; cards 12.3 v 13.3; rounds 3.1
+  4-card          n=  95: win 26% with, 36% without (-10.2%, s.e. 4.5%); score 19.0 v 21.9 (-2.9, s.e. 0.6); casts 0.5 v 2.2; counters at Drought 5.3 v 3.1; cards 12.0 v 13.4; rounds 3.2
+  all             n= 567: win 15% with, 27% without (-11.8%, s.e. 1.7%); score 16.4 v 18.8 (-2.4, s.e. 0.3); casts 0.8 v 2.3; counters at Drought 3.7 v 2.5; cards 12.2 v 13.4; rounds 3.2
+2 and 3 players: see ../strong_player_results.txt

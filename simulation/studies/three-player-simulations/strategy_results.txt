@@ -1,0 +1,26 @@
+field: mixed; 600 games each
+strategy: win rate (s.e.), strategist's mean score, opponents' mean score | win rate when nobody plans | Drought start: score, counters, cards owned at end, casts
+mixed     : 36.1% (1.9%), 32.7, 31.7 | 35.3% | 17.1, 2.9, 20.8, 3.1
+runs      : 44.8% (2.0%), 35.8, 30.7 | 43.4% | 17.1, 3.2, 21.5, 3.8
+P first   : 36.1% (1.9%), 33.8, 33.0 | 38.6% | 18.3, 2.0, 20.5, 3.7
+P without : 27.0% (1.8%), 29.1, 32.0 | 18.8% | 12.9, 3.0, 20.4, 1.8
+E first   : 26.4% (1.8%), 29.5, 33.2 | 27.5% | 15.5, 3.5, 20.0, 2.4
+E without : 46.2% (2.0%), 36.2, 30.3 | 48.7% | 17.1, 1.0, 21.9, 4.4
+T first   : 20.4% (1.6%), 27.6, 33.8 | 13.5% | 13.5, 2.3, 19.6, 1.9
+T without : 41.8% (2.0%), 34.7, 30.8 | 39.8% | 16.3, 3.3, 21.4, 3.7
+C first   : 45.7% (2.0%), 36.6, 30.9 | 34.6% | 16.4, 2.6, 22.0, 4.8
+C without : 25.5% (1.8%), 30.1, 33.4 | 30.9% | 17.0, 2.8, 19.8, 2.0
+
+field: mixed; 600 games each
+strategy: win rate (s.e.), strategist's mean score, opponents' mean score | win rate when nobody plans | Drought start: score, counters, cards owned at end, casts
+runs E-   : 57.5% (2.0%), 40.6, 29.2 | 58.1% | 17.6, 1.0, 22.7, 5.1
+runs E-C+ : 55.8% (2.0%), 39.9, 29.9 | 38.7% | 14.6, 1.0, 23.0, 5.3
+E+C+      : 35.6% (1.9%), 32.5, 32.2 | 26.8% | 15.1, 3.2, 21.1, 3.7
+E+P+      : 28.3% (1.8%), 31.0, 34.2 | 32.0% | 16.7, 3.0, 20.0, 2.8
+
+field: runs E-; 500 games each
+strategy: win rate (s.e.), strategist's mean score, opponents' mean score | win rate when nobody plans | Drought start: score, counters, cards owned at end, casts
+runs E-   : 31.9% (2.1%), 34.4, 35.5 | 29.4% | 13.8, 1.0, 20.6, 4.1
+mixed     : 17.5% (1.7%), 28.3, 36.9 | 17.5% | 14.3, 2.5, 19.0, 2.3
+runs      : 24.1% (1.9%), 30.5, 36.0 | 22.3% | 13.8, 2.7, 19.6, 2.9
+runs E-C+ : 30.3% (2.0%), 35.4, 36.1 | 20.5% | 11.8, 1.0, 21.0, 4.2

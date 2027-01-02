@@ -1,0 +1,133 @@
+
+## Bind, bind   (score now 0)
+   hand R3 R13 V6 V9 V13 A4 A13; spells nothing; array A11 A9 A6 V12 R15; source 29
+YOU  15.1 pts  10.8% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | bind R3
+     15.2 pts  10.8% win | vs yours +0.1 (0.0) pts, +0.0 (0.2) win | bind A4
+     14.1 pts   9.0% win | vs yours -1.0 (0.0) pts, -1.8 (0.2) win | bind R13
+     14.3 pts   7.5% win | vs yours -0.7 (0.0) pts, -3.3 (0.2) win | bind V6
+
+## Round 1, collect   (score now 0)
+   hand R13 V6 V9 V13 A4 A13; spells nothing; array A11 R7 R2 V12 R15; source 26
+YOU  13.4 pts   8.9% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | take V12
+     12.6 pts   6.1% win | vs yours -0.8 (0.0) pts, -2.8 (0.2) win | take R7
+     12.7 pts   6.4% win | vs yours -0.7 (0.0) pts, -2.4 (0.2) win | draw from the Source
+     12.3 pts   6.0% win | vs yours -1.1 (0.0) pts, -2.9 (0.2) win | take A11
+    computer picks  3/20: draw from the Source
+    computer picks  1/20: take R2
+    computer picks  1/20: take R7
+    computer picks 15/20: take V12
+
+## Round 1, learn   (score now 0)
+   hand R13 V6 V9 V12 V13 A4 A13; spells nothing; array A11 R7 R2 R1 R15; source 25
+     13.1 pts   8.1% win | vs yours -0.3 (0.0) pts, +0.4 (0.2) win | C4(V6 V9 V12 V13) | hand R13 A4 A13
+     13.2 pts   7.8% win | vs yours -0.2 (0.0) pts, +0.1 (0.2) win | C3(V9 V12 V13) | hand R13 V6 A4 A13
+     13.1 pts   7.8% win | vs yours -0.3 (0.0) pts, +0.1 (0.2) win | C3(V6 V12 V13) | hand R13 V9 A4 A13
+YOU  13.4 pts   7.7% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | C3(V6 V9 V12) | hand R13 V13 A4 A13
+    computer picks  2/20: C3(V6 V12 V13) | hand R13 V9 A4 A13
+    computer picks  2/20: C3(V6 V9 V12) | hand R13 V13 A4 A13
+    computer picks  1/20: C3(V9 V12 V13) | hand R13 V6 A4 A13
+    computer picks 14/20: C4(V6 V9 V12 V13) | hand R13 A4 A13
+    computer picks  1/20: E3(R13 V13 A13) | hand V6 V9 V12 A4
+
+## Round 2, collect   (score now 0)
+   hand R13 V13 A4 A13; spells C3(V6 V9 V12); array A11 F3 R2 R1 R6; source 19
+YOU  13.9 pts   9.7% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | draw from the Source
+     13.8 pts   8.1% win | vs yours -0.1 (0.0) pts, -1.5 (0.2) win | take F3
+     13.7 pts   9.7% win | vs yours -0.2 (0.0) pts, -0.0 (0.2) win | take A11
+     13.6 pts   7.1% win | vs yours -0.3 (0.0) pts, -2.6 (0.2) win | take R2
+    computer picks 14/20: draw from the Source
+    computer picks  5/20: take A11
+    computer picks  1/20: take F3
+
+## Round 2, cast   (score now 0)
+   hand R13 V13 A4 A10 A13; spells C3(V6 V9 V12); array A11 F3 R2 R1 R6; source 18
+YOU  13.8 pts  11.4% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | cast spell 1
+     12.8 pts   6.5% win | vs yours -1.0 (0.0) pts, -5.0 (0.3) win | don't cast
+    computer picks 20/20: cast spell 1
+
+## Round 2, learn   (score now 0)
+   hand R13 V13 A2 A4 A10 A13; spells C3(V6 V9 V12); array A11 F3 R2 R1 R6; source 17
+     13.8 pts  11.2% win | vs yours -0.0 (0.0) pts, +0.4 (0.2) win | C3(V6 V9 V12) + C3(A2 A4 A10) | hand R13 V13 A13
+YOU  13.8 pts  10.8% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | C3(V6 V9 V12) + E3(R13 V13 A13) | hand A2 A4 A10
+     13.5 pts   7.9% win | vs yours -0.3 (0.0) pts, -2.9 (0.2) win | C3(V6 V9 V12) | hand R13 V13 A2 A4 A10 A13
+     11.9 pts   6.3% win | vs yours -1.9 (0.0) pts, -4.5 (0.2) win | C4(V6 V9 V12 V13) | hand R13 A2 A4 A10 A13
+    computer picks  5/20: C3(V6 V9 V12) + C3(A2 A4 A10) | hand R13 V13 A13
+    computer picks 15/20: C3(V6 V9 V12) + E3(R13 V13 A13) | hand A2 A4 A10
+
+## Round 3, collect   (score now 4)
+   hand A2 A4 A10; spells C3(V6 V9 V12) + E3(R13 V13 A13); array A11 F14 R2 R1 A12; source 11
+YOU  15.3 pts  19.6% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | take A11
+     14.9 pts  17.4% win | vs yours -0.4 (0.0) pts, -2.2 (0.2) win | take A12
+     14.3 pts  16.5% win | vs yours -1.0 (0.0) pts, -3.0 (0.3) win | draw from the Source
+     13.5 pts  12.3% win | vs yours -1.8 (0.0) pts, -7.2 (0.3) win | take R1
+    computer picks  1/20: draw from the Source
+    computer picks  5/20: take A11
+    computer picks 14/20: take A12
+
+## Round 3, cast   (score now 4)
+   hand A2 A4 A10 A11; spells C3(V6 V9 V12) + E3(R13 V13 A13); array F4 F14 R2 R1 A12; source 10
+YOU  15.3 pts  18.2% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | cast spell 1
+     13.6 pts   6.7% win | vs yours -1.7 (0.0) pts, -11.5 (0.3) win | don't cast
+    computer picks 20/20: cast spell 1
+
+## Round 3, learn   (score now 4)
+   hand F1 A2 A4 A10 A11; spells C3(V6 V9 V12) + E3(R13 V13 A13); array F4 F14 R2 R1 A12; source 9
+YOU  14.2 pts  13.8% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | C3(V6 V9 V12) + E3(R13 V13 A13) + C4(A2 A4 A10 A11) | hand F1
+     14.2 pts  13.8% win | vs yours -0.0 (0.0) pts, -0.1 (0.1) win | C3(V6 V9 V12) + E3(R13 V13 A13) + C3(A2 A10 A11) | hand F1 A4
+     14.2 pts  13.8% win | vs yours -0.0 (0.0) pts, -0.1 (0.1) win | C3(V6 V9 V12) + E3(R13 V13 A13) + C3(A2 A4 A10) | hand F1 A11
+     14.2 pts  13.6% win | vs yours -0.1 (0.0) pts, -0.2 (0.1) win | C3(V6 V9 V12) + E3(R13 V13 A13) + C3(A2 A4 A11) | hand F1 A10
+    computer picks  1/20: C3(V6 V9 V12) + E3(R13 V13 A13) + C3(A2 A10 A11) | hand F1 A4
+    computer picks  3/20: C3(V6 V9 V12) + E3(R13 V13 A13) + C3(A2 A4 A10) | hand F1 A11
+    computer picks 16/20: C3(V6 V9 V12) + E3(R13 V13 A13) + C4(A2 A4 A10 A11) | hand F1
+
+## Round 4, collect   (score now 5)
+   hand F1; spells C3(V6 V9 V12) + E3(R13 V13 A13) + C4(A2 A4 A10 A11); array A14 F14 R2 R1 A12; source 4
+YOU  13.8 pts  13.8% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | take A12
+     13.2 pts  12.7% win | vs yours -0.6 (0.0) pts, -1.1 (0.2) win | draw from the Source
+     12.4 pts   8.7% win | vs yours -1.4 (0.0) pts, -5.1 (0.2) win | take R1
+     12.1 pts   7.3% win | vs yours -1.7 (0.0) pts, -6.5 (0.2) win | take F14
+    computer picks  1/20: draw from the Source
+    computer picks 19/20: take A12
+
+## Round 4, cast   (score now 5)
+   hand F1 A12; spells C3(V6 V9 V12) + E3(R13 V13 A13) + C4(A2 A4 A10 A11); array A14 F14 R2 R1 F8; source 3
+YOU  13.8 pts  13.2% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | cast spell 1
+     13.8 pts  13.2% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | cast spell 3
+     12.7 pts   3.7% win | vs yours -1.1 (0.0) pts, -9.5 (0.2) win | don't cast
+    computer picks 20/20: cast spell 1
+
+## Round 4, cast   (score now 5)
+   hand V1 F1 A12; spells C3(V6 V9 V12) + E3(R13 V13 A13) + C4(A2 A4 A10 A11); array A14 F14 R2 R1 F8; source 2
+YOU  12.9 pts   7.3% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | cast spell 3
+     11.6 pts   2.2% win | vs yours -1.3 (0.0) pts, -5.1 (0.1) win | don't cast
+    computer picks 20/20: cast spell 3
+
+## Round 4, learn   (score now 5)
+   hand R4 V1 F1 A12; spells C3(V6 V9 V12) + E3(R13 V13 A13) + C4(A2 A4 A10 A11); array A14 F14 R2 R1 F8; source 1
+     13.8 pts  13.0% win | vs yours +0.4 (0.0) pts, +1.1 (0.1) win | C4(V1 V6 V9 V12) + E3(R13 V13 A13) | hand R4 F1 A2 A4 A10 A11 A12
+     13.3 pts  11.9% win | vs yours +0.0 (0.0) pts, +0.0 (0.1) win | C3(V6 V9 V12) + E3(R13 V13 A13) + P3(A10 A11 A12) | hand R4 V1 F1 A2 A4
+YOU  13.3 pts  11.9% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) | hand R4 V1 V6 V9 V12 F1 A2 A4 A10 A11 A12
+     11.8 pts   3.9% win | vs yours -1.6 (0.0) pts, -8.0 (0.2) win | C5(A2 A4 A10 A11 A12) + E3(R13 V13 A13) | hand R4 V1 V6 V9 V12 F1
+    computer picks 13/20: C3(V6 V9 V12) + E3(R13 V13 A13) + P3(A10 A11 A12) | hand R4 V1 F1 A2 A4
+    computer picks  7/20: C4(V1 V6 V9 V12) + E3(R13 V13 A13) | hand R4 F1 A2 A4 A10 A11 A12
+
+## Round 5 Drought, learn   (score now 4)
+   hand R2 R4 V1 V6 V9 V12 F1 A2 A4 A10 A11 A12; spells E3(R13 V13 A13); array; source 0
+YOU  11.4 pts   3.3% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) + P3(A10 A11 A12) | hand R2 R4 V1 V6 V9 V12 F1 A2 A4
+     11.4 pts   3.3% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) + P3(A10 A11 A12) + C4(V1 V6 V9 V12) | hand R2 R4 F1 A2 A4
+     11.2 pts   2.9% win | vs yours -0.3 (0.0) pts, -0.4 (0.0) win | E3(R13 V13 A13) + C4(V1 V6 V9 V12) | hand R2 R4 F1 A2 A4 A10 A11 A12
+     11.2 pts   2.2% win | vs yours -0.2 (0.0) pts, -1.1 (0.1) win | nothing | hand R2 R4 R13 V1 V6 V9 V12 V13 F1 A2 A4 A10 A11 A12 A13
+    computer picks 20/20: nothing | hand R2 R4 R13 V1 V6 V9 V12 V13 F1 A2 A4 A10 A11 A12 A13
+
+## Round 6 Drought, learn   (score now 9)
+   hand R2 R4 V1 V6 V9 V12 F1 F14 A2 A4; spells E3(R13 V13 A13) + P3(A10 A11 A12); array; source 0
+YOU  10.0 pts   0.0% win | vs yours +0.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) + P3(A10 A11 A12) + C4(V1 V6 V9 V12) | hand R2 R4 F1 F14 A2 A4
+      9.0 pts   0.0% win | vs yours -1.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) + P3(A10 A11 A12) | hand R2 R4 V1 V6 V9 V12 F1 F14 A2 A4
+      9.0 pts   0.0% win | vs yours -1.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) + P3(A10 A11 A12) + C3(V6 V9 V12) | hand R2 R4 V1 F1 F14 A2 A4
+      9.0 pts   0.0% win | vs yours -1.0 (0.0) pts, +0.0 (0.0) win | E3(R13 V13 A13) + P3(A10 A11 A12) + C3(V1 V9 V12) | hand R2 R4 V6 F1 F14 A2 A4
+    computer picks 20/20: E3(R13 V13 A13) + P3(A10 A11 A12) + C4(V1 V6 V9 V12) | hand R2 R4 F1 F14 A2 A4
+
+## Strong computers in every seat, 300-400 games each (seats in turn order)
+real, eng/la=4/obj=1/know=1 in seat 4:  15.8 pts 6%  23.6 pts 59%  20.7 pts 28%  15.8 pts 7%  | its score, lowest tenth to highest tenth: 11 15 22
+hand, eng/la=4/obj=1/know=1 in seat 4:  21.7 pts 32%  21.4 pts 34%  19.6 pts 22%  16.0 pts 11%  | its score, lowest tenth to highest tenth: 9 15 24
+any, eng/la=4/obj=1/know=1 in seat 4:  22.4 pts 35%  21.4 pts 32%  19.1 pts 18%  17.0 pts 15%  | last: 15% 18% 27% 41%  | its score, lowest tenth to highest tenth: 9 16 26

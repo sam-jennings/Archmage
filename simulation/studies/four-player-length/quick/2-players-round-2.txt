@@ -1,0 +1,10 @@
+2-hand5+nowild+fair           700 wins 52/48        gap    3±4 last-seat-bottom  52% before 9.9 (last seat 9.9) drought 4.0 total 13.9 (1st 13.9 last 13.9) score 83.1 margin 35.8 rebuilds 1.64 casts 10.0 leadwins 85%
+2-hand5+nowild+rotate+whole    700 wins 51/49        gap    1±4 last-seat-bottom  51% before 9.7 (last seat 9.7) drought 5.1 total 14.8 (1st 14.8 last 14.8) score 82.8 margin 32.7 rebuilds 2.18 casts 9.3 leadwins 78%
+2-hand5+nowild+rotate         700 wins 50/50        gap   -1±4 last-seat-bottom  50% before 9.7 (last seat 9.7) drought 5.3 total 15.0 (1st 15.0 last 15.0) score 84.4 margin 33.5 rebuilds 2.25 casts 9.3 leadwins 79%
+2-hand5+nowild+whole          700 wins 55/45        gap   11±4 last-seat-bottom  55% before 9.7 (last seat 9.4) drought 5.0 total 14.7 (1st 14.7 last 14.7) score 84.0 margin 33.6 rebuilds 2.10 casts 9.3 leadwins 83%
+2-hand5+nowild                700 wins 59/41        gap   18±4 last-seat-bottom  59% before 9.7 (last seat 9.4) drought 5.3 total 15.0 (1st 15.2 last 14.7) score 85.7 margin 34.4 rebuilds 2.18 casts 9.3 leadwins 82%
+2-hand6+nowild+whole          700 wins 56/44        gap   12±4 last-seat-bottom  56% before 9.0 (last seat 8.8) drought 4.9 total 13.9 (1st 13.9 last 13.9) score 83.0 margin 29.3 rebuilds 2.07 casts 9.0 leadwins 77%
+2-hand6+nowild                700 wins 60/40        gap   20±4 last-seat-bottom  60% before 9.0 (last seat 8.8) drought 5.2 total 14.2 (1st 14.4 last 13.9) score 84.7 margin 29.9 rebuilds 2.15 casts 9.0 leadwins 77%
+2-now                         700 wins 58/42        gap   17±4 last-seat-bottom  58% before 8.5 (last seat 8.2) drought 5.2 total 13.7 (1st 13.9 last 13.4) score 84.7 margin 27.3 rebuilds 2.17 casts 8.5 leadwins 79%
+2-nowild+whole               1000 wins 55/45        gap   11±3 last-seat-bottom  55% before 8.5 (last seat 8.2) drought 4.9 total 13.4 (1st 13.4 last 13.4) score 82.7 margin 28.1 rebuilds 2.11 casts 8.5 leadwins 79%
+2-nowild                      300 wins 59/41        gap   17±6 last-seat-bottom  59% before 8.5 (last seat 8.2) drought 5.2 total 13.7 (1st 13.9 last 13.5) score 83.7 margin 26.9 rebuilds 2.12 casts 8.5 leadwins 79%

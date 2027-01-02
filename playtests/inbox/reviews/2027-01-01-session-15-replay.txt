@@ -1,0 +1,23 @@
+game 1 of 1; finished; expansion: none (plain); rule switches on: none; computer level: strong
+seat 0: ddddd, place 6 of 6, score 8
+seat 1: Computer 1 (computer), place 1 of 6, score 22
+seat 2: Computer 2 (computer), place 2 of 6, score 23
+seat 3: Computer 3 (computer), place 3 of 6, score 30
+seat 4: Computer 4 (computer), place 4 of 6, score 8
+seat 5: Computer 5 (computer), place 5 of 6, score 18
+Judging 9 choices. This takes a few minutes; progress is in /home/user/archmage/outputs/game-reviews/session-15/seat-0-every-choice.txt
+## Costly choices: 0 of 9
+None.
+
+## Looked costly to the quick player, but not when a Strong player finishes the game
+- Round 1, collect: draw from the Source
+
+## How it went, after the first choice of each round (rough, from quick players)
+Bind 2% win, 11 points expected; Round 1 0% win, 9 points expected; Round 2 0% win, 9 points expected; Round 3 Drought 0% win, 10 points expected; Round 4 Drought 0% win, 9 points expected; Round 5 Drought 0% win, 8 points expected.
+
+## Luck: a Strong player in this seat (an even share is 17%; win rates can be off by about 5)
+- Random cards, this place in the turn order: 12.4 points, wins 7% (8 games in 10 score 7 to 21)
+- This hand and opening Array, the rest random: 10.6 points, wins 1% (8 games in 10 score 8 to 15)
+- The real deal: 9.7 points, wins 0% (8 games in 10 score 8 to 11)
+
+Took 142 seconds. Everything is in /home/user/archmage/outputs/game-reviews/session-15

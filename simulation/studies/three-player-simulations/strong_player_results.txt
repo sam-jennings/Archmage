@@ -1,0 +1,50 @@
+== Strategies, 3 players, strong opponents
+3 players, opponents 'eng'; 900 games each, seed 4242
+eng                          win 34.2% (s.e. 1.6%); score 36.3 v 35.8; cards 20.7; casts 4.7, unused 27%; at Drought: counters 1.5, Ench 0.28, score 20.1; rounds 6.0
+eng/ban=E                    win 33.2% (s.e. 1.6%); score 35.8 v 36.0; cards 20.6; casts 4.5, unused 21%; at Drought: counters 1.0, Ench 0.00, score 19.1; rounds 6.0
+eng/ban=ET                   win 36.1% (s.e. 1.6%); score 36.6 v 36.2; cards 20.7; casts 4.4, unused 22%; at Drought: counters 1.0, Ench 0.00, score 18.8; rounds 6.0
+eng/ban=T                    win 37.8% (s.e. 1.6%); score 37.2 v 35.8; cards 20.9; casts 4.7, unused 29%; at Drought: counters 1.6, Ench 0.34, score 19.8; rounds 6.0
+eng/ban=C                    win 16.9% (s.e. 1.2%); score 30.6 v 42.2; cards 17.3; casts 3.1, unused 60%; at Drought: counters 1.7, Ench 0.40, score 17.7; rounds 6.1
+eng/ban=P                    win 33.6% (s.e. 1.6%); score 35.0 v 35.0; cards 20.9; casts 4.8, unused 27%; at Drought: counters 1.5, Ench 0.30, score 15.8; rounds 6.0
+eng/open=E/until=20          win 29.9% (s.e. 1.5%); score 34.4 v 36.0; cards 20.4; casts 4.9, unused 47%; at Drought: counters 2.2, Ench 0.72, score 18.6; rounds 6.0
+eng/cw=20/ep=4               win 25.2% (s.e. 1.4%); score 32.3 v 36.7; cards 19.9; casts 4.5, unused 59%; at Drought: counters 3.0, Ench 1.02, score 17.7; rounds 6.1
+runs E-                      win 23.3% (s.e. 1.4%); score 31.9 v 37.9; cards 19.2; casts 4.0, unused 30%; at Drought: counters 1.0, Ench 0.00, score 15.7; rounds 6.0
+mixed                        win 10.4% (s.e. 1.0%); score 25.5 v 40.1; cards 17.4; casts 2.1, unused 81%; at Drought: counters 2.7, Ench 0.94, score 14.8; rounds 6.4
+
+== Strong and old players against two old all-round players
+3 players, opponents 'mixed'; 600 games each, seed 4242
+eng                          win 75.2% (s.e. 1.7%); score 46.9 v 26.6; cards 24.7; casts 6.1, unused 24%; at Drought: counters 1.6, Ench 0.36, score 24.5; rounds 7.1
+runs E-                      win 57.9% (s.e. 2.0%); score 40.9 v 29.2; cards 22.8; casts 5.1, unused 25%; at Drought: counters 1.0, Ench 0.00, score 18.7; rounds 7.2
+
+== 2 players
+2 players, opponents 'eng'; 300 games each, seed 4444
+eng/ban=E                    win 43.2% (s.e. 2.8%); score 82.1 v 89.1; cards 30.5; casts 7.5, unused 14%; at Drought: counters 1.0, Ench 0.00, score 40.4; rounds 9.0
+eng/open=E/until=20          win 52.2% (s.e. 2.9%); score 84.4 v 84.0; cards 31.1; casts 9.6, unused 34%; at Drought: counters 2.6, Ench 0.81, score 39.9; rounds 8.6
+
+== Early Enchantment or not, same deals (3 players, second set of deals)
+3 players, first 3 turns, settings '', field eng, seed 777: chance came in 480 of 1000 games
+  3-card          n= 436: win 34% with, 39% without (-5.2%, s.e. 2.6%); score 36.3 v 38.6 (-2.2, s.e. 0.7); casts 5.2 v 4.5; counters at Drought 3.0 v 1.5; cards 20.3 v 20.7; rounds 6.1
+  3-card, turn 1  n= 358: win 33% with, 41% without (-7.5%, s.e. 2.9%); score 36.0 v 39.1 (-3.1, s.e. 0.8); casts 5.1 v 4.5; counters at Drought 3.0 v 1.4; cards 20.1 v 20.7; rounds 6.1
+  3-card, turn 3  n=  44: win 32% with, 38% without (-5.7%, s.e. 7.3%); score 36.2 v 36.0 (+0.1, s.e. 1.6); casts 5.7 v 4.6; counters at Drought 3.0 v 1.8; cards 20.8 v 20.8; rounds 5.9
+  4-card          n=  44: win 51% with, 55% without (-3.4%, s.e. 7.0%); score 37.1 v 39.7 (-2.6, s.e. 1.6); casts 4.7 v 4.5; counters at Drought 3.5 v 1.8; cards 19.9 v 20.3; rounds 6.1
+  4-card, turn 1  n=  41: win 52% with, 56% without (-3.7%, s.e. 7.5%); score 37.3 v 40.0 (-2.7, s.e. 1.7); casts 4.5 v 4.5; counters at Drought 3.4 v 1.7; cards 19.8 v 20.3; rounds 6.1
+  all             n= 480: win 36% with, 41% without (-5.0%, s.e. 2.5%); score 36.4 v 38.7 (-2.3, s.e. 0.7); casts 5.2 v 4.5; counters at Drought 3.1 v 1.5; cards 20.2 v 20.7; rounds 6.1
+  turn 1          n= 399: win 35% with, 42% without (-7.1%, s.e. 2.7%); score 36.1 v 39.2 (-3.1, s.e. 0.8); casts 5.1 v 4.5; counters at Drought 3.1 v 1.4; cards 20.1 v 20.7; rounds 6.1
+  turn 3          n=  46: win 30% with, 36% without (-5.4%, s.e. 7.0%); score 35.8 v 35.7 (+0.2, s.e. 1.6); casts 5.7 v 4.6; counters at Drought 3.0 v 1.9; cards 20.8 v 20.7; rounds 5.9
+
+== The same, 2 players (second set of deals)
+2 players, first 3 turns, settings '', field eng, seed 777: chance came in 155 of 330 games
+  3-card          n= 134: win 63% with, 56% without (+7.5%, s.e. 5.3%); score 88.5 v 84.7 (+3.8, s.e. 2.3); casts 10.9 v 8.0; counters at Drought 3.1 v 1.6; cards 31.6 v 30.7; rounds 8.4
+  3-card, turn 1  n= 116: win 59% with, 55% without (+4.3%, s.e. 5.7%); score 87.0 v 84.1 (+2.9, s.e. 2.6); casts 10.9 v 8.0; counters at Drought 3.2 v 1.6; cards 31.4 v 30.7; rounds 8.5
+  all             n= 155: win 66% with, 57% without (+9.0%, s.e. 4.9%); score 89.3 v 85.5 (+3.8, s.e. 2.1); casts 11.0 v 8.0; counters at Drought 3.2 v 1.6; cards 31.8 v 30.7; rounds 8.4
+  turn 1          n= 134: win 62% with, 55% without (+6.7%, s.e. 5.3%); score 87.8 v 85.0 (+2.8, s.e. 2.3); casts 10.9 v 8.0; counters at Drought 3.2 v 1.6; cards 31.5 v 30.7; rounds 8.5
+
+First sets of deals, seed 20261500: 3 players, 250 games, -2.7% (s.e. 3.7%); 2 players, 153 games, +11.1% (s.e. 4.8%)
+
+== Blocking and copying, strong players (studied / next / last)
+nothing special  win 33.4% / 31.0% / 35.6% (s.e. 1.6%); score 36.7 / 35.8 / 36.7
+next blocks      win 29.8% / 32.9% / 37.3% (s.e. 1.5%); score 34.1 / 34.6 / 36.2
+last blocks      win 28.0% / 36.3% / 35.7% (s.e. 1.5%); score 33.3 / 35.8 / 35.0
+both block       win 27.8% / 36.0% / 36.1% (s.e. 1.5%); score 32.0 / 34.8 / 35.0
+last copies      win 33.4% / 31.7% / 34.9% (s.e. 1.6%); score 36.7 / 35.9 / 36.6
+both copy        win 32.8% / 31.3% / 35.9% (s.e. 1.5%); score 36.0 / 35.9 / 36.7

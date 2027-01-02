@@ -1,0 +1,59 @@
+Trials packages on 1,000 three-player games between three strong players (engine_sim.py), 2026-12-27.
+Replaces trials_results_old_players_withdrawn.txt, whose players wasted most of their extra counters.
+Package-N = Energy Purity worth N (8 is current). fav = favourite's chance; sure = favourite above 95%; best/last = best/lowest normal score wins the Trials.
+
+current-8    n=1000 fav 73.1%±1.2% sure 23.7%±2.6% best 60.9%±1.9% last 13.3%±1.1% casualbest 41.4%±0.8% corr 69.9%±2.8% unc 35.4%±0.7% punc 28.5%±1.5%
+C1-8         n=1000 fav 77.5%±1.1% sure 26.3%±2.7% best 63.7%±2.0% last 12.0%±1.1% casualbest 44.6%±0.9% corr 71.5%±2.8% unc 34.8%±0.7% punc 31.8%±1.7%
+Undivided-8  n=1000 fav 69.5%±1.2% sure 15.9%±2.3% best 56.6%±1.8% last 17.1%±1.1% casualbest 40.0%±0.8% corr 67.1%±2.9% unc 37.3%±0.7% punc 35.6%±1.4%
+current-6    n=1000 fav 71.1%±1.2% sure 18.2%±2.4% best 59.6%±1.8% last 13.6%±1.0% casualbest 41.8%±0.8% corr 70.6%±2.8% unc 35.4%±0.6% punc 30.0%±1.4%
+C1-6         n=1000 fav 73.8%±1.2% sure 20.0%±2.5% best 60.6%±1.9% last 14.6%±1.2% casualbest 46.6%±0.9% corr 69.9%±2.8% unc 34.4%±0.7% punc 33.8%±1.5%
+Undivided-6  n=1000 fav 68.5%±1.1% sure 12.6%±2.1% best 52.2%±1.8% last 19.6%±1.3% casualbest 41.2%±0.8% corr 60.8%±3.0% unc 38.6%±0.7% punc 39.7%±1.2%
+current-4    n=1000 fav 72.1%±1.2% sure 18.1%±2.4% best 59.5%±1.8% last 13.7%±1.0% casualbest 41.7%±0.8% corr 70.0%±2.8% unc 35.9%±0.6% punc 31.8%±1.3%
+C1-4         n=1000 fav 68.2%±1.2% sure 13.8%±2.1% best 55.2%±1.8% last 17.4%±1.2% casualbest 44.6%±0.9% corr 64.7%±3.0% unc 35.5%±0.7% punc 41.8%±1.2%
+Undivided-4  n=1000 fav 65.2%±1.1% sure 10.2%±1.9% best 49.1%±1.7% last 22.1%±1.3% casualbest 40.4%±0.8% corr 55.4%±3.1% unc 39.2%±0.7% punc 44.7%±1.1%
+paired differences
+  current-8 -> C1-8: fav +4.4±1.1 sure +2.6±2.9 best +2.8±1.2 last -1.3±0.8
+  current-8 -> Undivided-8: fav -3.7±1.5 sure -7.8±3.2 best -4.3±2.0 last +3.7±1.2
+  C1-8 -> Undivided-8: fav -8.0±1.3 sure -10.4±2.9 best -7.1±1.9 last +5.1±1.1
+  Undivided-8 -> Undivided-6: fav -1.0±1.0 sure -3.3±2.2 best -4.4±1.1 last +2.6±0.8
+  Undivided-6 -> Undivided-4: fav -3.3±0.7 sure -2.4±1.4 best -3.2±0.8 last +2.4±0.6
+  C1-8 -> C1-6: fav -3.7±1.0 sure -6.3±2.5 best -3.1±1.2 last +2.6±0.9
+  current-8 -> current-6: fav -2.0±0.9 sure -5.5±2.5 best -1.3±1.0 last +0.2±0.6
+feature: seats, normal win rate, then Trials win rate by package
+                         current-8         C1-8  Undivided-8    current-6         C1-6  Undivided-6    current-4         C1-4  Undivided-4
+Conjuration 7+      643  34%          31%          29%          43%          26%          23%          38%          24%          22%          34%
+Ench 0             1977  35%          34%          31%          31%          33%          29%          28%          33%          28%          27%
+Ench 1              771  33%          37%          41%          41%          37%          45%          45%          38%          46%          47%
+Ench 2              252  21%          20%          26%          32%          21%          32%          37%          22%          37%          42%
+PTs 0               622  29%          17%          19%          33%          18%          20%          35%          17%          21%          34%
+PTs 1              1233  31%          32%          32%          34%          31%          32%          34%          31%          32%          34%
+PTs 2               815  37%          43%          41%          33%          44%          41%          33%          44%          40%          33%
+PTs 3+              330  42%          45%          45%          33%          46%          45%          29%          47%          43%          30%
+Transfiguration 7+  498  39%          25%          26%          40%          31%          32%          46%          32%          33%          45%
+longest PT 0-5     2051  22%          22%          22%          29%          23%          24%          30%          23%          26%          31%
+longest PT 6+       949  58%          57%          58%          43%          56%          54%          40%          55%          50%          38%
+spells 0-3         1735  39%          34%          33%          34%          34%          31%          32%          33%          30%          31%
+spells 4           1006  26%          32%          34%          32%          33%          35%          34%          34%          36%          34%
+spells 5+           259  22%          30%          36%          36%          31%          40%          40%          32%          42%          43%
+
+== one player on 'same' (same = same-energy only, no Enchantments; early = Enchantment at first chance), 400 games
+current-8    n=400 strategist  34.6%±3.1% base 33.6% change   1.0%±3.9% | casual 35.1% | normal winner wins 59% lowest wins 14% favourite 72% foregone(>95%) 24% | uncontested 35% purity: uncontested 30%, strategist wins 34%
+C1-8         n=400 strategist  33.5%±3.3% base 33.6% change  -0.1%±3.9% | casual 34.6% | normal winner wins 63% lowest wins 12% favourite 77% foregone(>95%) 29% | uncontested 34% purity: uncontested 33%, strategist wins 37%
+Undivided-8  n=400 strategist  32.5%±2.9% base 33.6% change  -1.2%±4.1% | casual 33.7% | normal winner wins 54% lowest wins 18% favourite 70% foregone(>95%) 16% | uncontested 37% purity: uncontested 35%, strategist wins 36%
+current-6    n=400 strategist  34.1%±2.8% base 33.6% change   0.5%±3.7% | casual 35.0% | normal winner wins 58% lowest wins 15% favourite 68% foregone(>95%) 14% | uncontested 34% purity: uncontested 30%, strategist wins 35%
+C1-6         n=400 strategist  31.9%±3.0% base 33.6% change  -1.7%±3.8% | casual 33.9% | normal winner wins 60% lowest wins 15% favourite 73% foregone(>95%) 22% | uncontested 33% purity: uncontested 33%, strategist wins 34%
+Undivided-6  n=400 strategist  31.4%±2.8% base 33.6% change  -2.3%±4.3% | casual 33.2% | normal winner wins 51% lowest wins 21% favourite 69% foregone(>95%) 16% | uncontested 38% purity: uncontested 40%, strategist wins 34%
+current-4    n=400 strategist  33.9%±2.9% base 33.6% change   0.3%±3.7% | casual 34.7% | normal winner wins 58% lowest wins 15% favourite 69% foregone(>95%) 14% | uncontested 35% purity: uncontested 32%, strategist wins 34%
+C1-4         n=400 strategist  32.5%±2.7% base 33.6% change  -1.1%±3.9% | casual 33.9% | normal winner wins 54% lowest wins 19% favourite 67% foregone(>95%) 12% | uncontested 34% purity: uncontested 42%, strategist wins 32%
+Undivided-4  n=400 strategist  31.4%±2.6% base 33.6% change  -2.2%±4.4% | casual 33.1% | normal winner wins 47% lowest wins 23% favourite 65% foregone(>95%) 13% | uncontested 39% purity: uncontested 46%, strategist wins 30%
+
+== one player on 'early' (same = same-energy only, no Enchantments; early = Enchantment at first chance), 400 games
+current-8    n=400 strategist  29.5%±2.9% base 26.9% change   2.6%±3.8% | casual 32.8% | normal winner wins 59% lowest wins 14% favourite 74% foregone(>95%) 22% | uncontested 36% purity: uncontested 31%, strategist wins 28%
+C1-8         n=400 strategist  30.5%±3.4% base 26.9% change   3.6%±3.9% | casual 33.0% | normal winner wins 62% lowest wins 12% favourite 79% foregone(>95%) 28% | uncontested 36% purity: uncontested 33%, strategist wins 32%
+Undivided-8  n=400 strategist  31.0%±2.9% base 26.9% change   4.1%±4.1% | casual 33.1% | normal winner wins 54% lowest wins 19% favourite 70% foregone(>95%) 14% | uncontested 38% purity: uncontested 35%, strategist wins 31%
+current-6    n=400 strategist  30.7%±2.8% base 26.9% change   3.8%±3.6% | casual 32.7% | normal winner wins 58% lowest wins 15% favourite 70% foregone(>95%) 13% | uncontested 36% purity: uncontested 30%, strategist wins 31%
+C1-6         n=400 strategist  29.9%±3.0% base 26.9% change   3.1%±3.8% | casual 32.4% | normal winner wins 59% lowest wins 15% favourite 74% foregone(>95%) 20% | uncontested 35% purity: uncontested 34%, strategist wins 31%
+Undivided-6  n=400 strategist  31.4%±2.8% base 26.9% change   4.6%±4.4% | casual 32.9% | normal winner wins 49% lowest wins 22% favourite 69% foregone(>95%) 14% | uncontested 39% purity: uncontested 42%, strategist wins 32%
+current-4    n=400 strategist  30.8%±2.8% base 26.9% change   3.9%±3.7% | casual 32.8% | normal winner wins 58% lowest wins 15% favourite 70% foregone(>95%) 14% | uncontested 36% purity: uncontested 32%, strategist wins 32%
+C1-4         n=400 strategist  30.6%±2.7% base 26.9% change   3.7%±4.0% | casual 32.6% | normal winner wins 54% lowest wins 18% favourite 68% foregone(>95%) 13% | uncontested 36% purity: uncontested 43%, strategist wins 29%
+Undivided-4  n=400 strategist  31.9%±2.6% base 26.9% change   5.0%±4.4% | casual 32.9% | normal winner wins 46% lowest wins 24% favourite 66% foregone(>95%) 10% | uncontested 39% purity: uncontested 46%, strategist wins 30%

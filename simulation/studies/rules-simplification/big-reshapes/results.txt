@@ -1,0 +1,58 @@
+Counting Enchantments once per turn (late) against today's timing (now), with Reshape of any number of spells allowed. 2027-01-01, v3.3.
+Lines starting 'last turns' belong to the configuration named below them. 'pairs' = at most two spells per Reshape, as in the earlier runs.
+'counting once adds' compares the best result of the same last turn under both timings.
+
+## 3 players, 800 games
+      last turns: counting once adds +0.09 (any gain 2.8%, 10+ points 0.1%, most 23); 3+ spells changed in 0.2% now, 1.0% counting once
+  3p now                                          score 36.3; seats 45%/32%/24%; turns 5.6+3.6; casts C3.78 T0.08 P0.75; reserve 10.8; points P60% T20% E7% C14%; margin 14.7
+      last turns: counting once adds +0.09 (any gain 2.7%, 10+ points 0.1%, most 23); 3+ spells changed in 0.2% now, 1.0% counting once
+      against the first row: 0% of scores differ, 0.0% by 10+; winner differs in 0.1%
+  3p now+pairs                                    score 36.3 (-0.0 s.e. 0.0); seats 45%/32%/24%; turns 5.6+3.6; casts C3.78 T0.08 P0.75; reserve 10.8; points P60% T20% E7% C14%; margin 14.7
+      last turns: counting once adds +0.31 (any gain 4.9%, 10+ points 1.2%, most 30); 3+ spells changed in 0.2% now, 0.9% counting once
+      against the first row: 14% of scores differ, 2.5% by 10+; winner differs in 3.9%
+  3p late                                         score 36.6 (+0.3 s.e. 0.1); seats 46%/30%/24%; turns 5.6+3.6; casts C3.76 T0.08 P0.76; reserve 10.8; points P60% T20% E6% C14%; margin 14.8
+
+## 4 players, 600 games
+      last turns: counting once adds +0.06 (any gain 1.9%, 10+ points 0.0%, most 11); 3+ spells changed in 0.1% now, 0.2% counting once
+  4p now                                          score 20.1; seats 39%/25%/22%/14%; turns 3.9+2.7; casts C2.28 T0.02 P0.39; reserve 10.9; points P59% T21% E10% C9%; margin 9.4
+      last turns: counting once adds +0.09 (any gain 1.9%, 10+ points 0.1%, most 14); 3+ spells changed in 0.0% now, 0.1% counting once
+      against the first row: 6% of scores differ, 0.4% by 10+; winner differs in 3.2%
+  4p late                                         score 20.2 (+0.1 s.e. 0.0); seats 39%/25%/22%/15%; turns 3.9+2.7; casts C2.27 T0.02 P0.39; reserve 10.9; points P60% T21% E9% C9%; margin 9.5
+
+## 2 players, 240 games
+      last turns: counting once adds +0.17 (any gain 4.2%, 10+ points 0.6%, most 13); 3+ spells changed in 1.0% now, 1.7% counting once
+  2p now                                          score 84.9; seats 67%/33%; turns 8.5+5.3; casts C6.83 T0.27 P1.34; reserve 10.6; points P59% T14% E2% C25%; margin 29.3
+      last turns: counting once adds +0.15 (any gain 3.3%, 10+ points 0.6%, most 13); 3+ spells changed in 0.8% now, 1.2% counting once
+      against the first row: 6% of scores differ, 0.8% by 10+; winner differs in 0.4%
+  2p now+pairs                                    score 84.7 (-0.1 s.e. 0.1); seats 68%/32%; turns 8.5+5.3; casts C6.84 T0.28 P1.34; reserve 10.6; points P58% T14% E2% C25%; margin 29.3
+      last turns: counting once adds +0.78 (any gain 7.7%, 10+ points 3.5%, most 34); 3+ spells changed in 0.6% now, 1.9% counting once
+      against the first row: 32% of scores differ, 9.8% by 10+; winner differs in 6.7%
+  2p late                                         score 85.8 (+0.9 s.e. 0.3); seats 65%/35%; turns 8.5+5.3; casts C6.79 T0.26 P1.35; reserve 10.6; points P58% T15% E2% C25%; margin 29.7
+
+## 2 players, 320 games, last turns split by counters held
+      last turns: counting once adds +0.21 (any gain 4.8%, 10+ points 0.6%, most 13); 3+ spells changed in 1.1% now, 1.7% counting once
+        with 1-1 counters: 73% of last turns, counting once adds +0.00, any gain 0%, 10+ points 0.0%
+        with 2-3 counters: 17% of last turns, counting once adds +0.33, any gain 12%, 10+ points 0.0%
+        with 4-99 counters: 10% of last turns, counting once adds +1.56, any gain 30%, 10+ points 6.6%
+  2p now                                          score 85.0; seats 66%/34%; turns 8.5+5.4; casts C6.72 T0.26 P1.42; reserve 10.7; points P60% T14% E2% C24%; margin 28.5
+      last turns: counting once adds +0.71 (any gain 7.0%, 10+ points 3.0%, most 47); 3+ spells changed in 0.6% now, 1.6% counting once
+        with 1-1 counters: 74% of last turns, counting once adds +0.00, any gain 0%, 10+ points 0.0%
+        with 2-3 counters: 15% of last turns, counting once adds +0.41, any gain 9%, 10+ points 1.1%
+        with 4-99 counters: 11% of last turns, counting once adds +5.70, any gain 49%, 10+ points 24.7%
+      against the first row: 31% of scores differ, 8.8% by 10+; winner differs in 6.2%
+  2p late                                         score 85.9 (+0.9 s.e. 0.2); seats 65%/35%; turns 8.5+5.3; casts C6.68 T0.25 P1.43; reserve 10.7; points P60% T14% E2% C24%; margin 29.0
+
+## 3 players, 400 games: one seat favours Enchantments (eb)
+  3p now/eb=3                       studied seat wins 34.6% (s.e. 2.3%), score 37.4; counters on its last turn 1.7; counting once adds +0.10 there, 10+ points in 0.2%
+  3p late/eb=3                      studied seat wins 35.4% (s.e. 2.4%), score 38.0; counters on its last turn 1.8; counting once adds +0.32 there, 10+ points in 0.8%
+  3p now/eb=6                       studied seat wins 33.5% (s.e. 2.3%), score 37.2; counters on its last turn 1.8; counting once adds +0.14 there, 10+ points in 0.2%
+  3p late/eb=6                      studied seat wins 34.2% (s.e. 2.3%), score 37.8; counters on its last turn 1.8; counting once adds +0.31 there, 10+ points in 0.8%
+
+## 2 players, 200 games: the same, then every seat (allE)
+  2p now/eb=6                       studied seat wins 55.8% (s.e. 3.5%), score 86.2; counters on its last turn 1.6; counting once adds +0.23 there, 10+ points in 0.0%
+  2p late/eb=6                      studied seat wins 54.8% (s.e. 3.5%), score 87.3; counters on its last turn 1.6; counting once adds +0.59 there, 10+ points in 2.5%
+      last turns: counting once adds +0.22 (any gain 6.5%, 10+ points 0.5%, most 14); 3+ spells changed in 0.8% now, 2.2% counting once
+  2p now+allE                                     score 85.2; seats 65%/35%; turns 8.4+5.5; casts C7.08 T0.39 P1.31; reserve 10.9; points P58% T14% E3% C24%; margin 31.2
+      last turns: counting once adds +0.40 (any gain 5.8%, 10+ points 1.5%, most 25); 3+ spells changed in 0.8% now, 1.8% counting once
+      against the first row: 41% of scores differ, 9.5% by 10+; winner differs in 5.5%
+  2p late+allE                                    score 86.4 (+1.2 s.e. 0.4); seats 64%/36%; turns 8.4+5.5; casts C7.04 T0.37 P1.33; reserve 10.9; points P59% T15% E2% C24%; margin 31.3

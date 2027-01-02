@@ -1,0 +1,31 @@
+game 1 of 2; finished; expansion: none (plain); rule switches on: five, nowild, endcheck; computer level: strong
+seat 0: ddddd, place 4 of 4, score 22
+seat 1: Computer 1 (computer), place 1 of 4, score 21
+seat 2: Computer 2 (computer), place 2 of 4, score 11
+seat 3: Computer 3 (computer), place 3 of 4, score 14
+Judging 17 choices. This takes a few minutes; progress is in /home/user/archmage/outputs/game-reviews/session-16/seat-0-every-choice.txt
+## Costly choices: 4 of 17
+- Round 5, learn: you chose to learn nothing. Better: have Enchantment (Radiance 4, Void 4, Wild) + Perfect Transmutation (Radiance 12, 13, 14), by 4.5 points (give or take 0.7) and 24% win chance (give or take 8).
+  Hand Void 2, 7, Flux 7, 10; Conjuration (Radiance 8, 10, 12, 13, 14) + Enchantment (Radiance 4, Void 4, Wild).
+- Round 4, learn: you chose to have Conjuration (Radiance 8, 10, 12, 13, 14) + Enchantment (Radiance 4, Void 4, Wild). Better: have Conjuration (Radiance 4, 8, 10, 12, 13, 14, Wild), by 4.2 points (give or take 1.6) and 20% win chance (give or take 8).
+  Hand Radiance 4, Void 2, 4, Flux 10, Wild; Conjuration (Radiance 8, 10, 12, 13, 14).
+- Round 3, learn: you chose to have Conjuration (Radiance 8, 10, 12, 13, 14). Better: have Conjuration (Radiance 8, 10, 12, 13, 14, Wild), by 2.6 points (give or take 1.6) and 4% win chance (give or take 5).
+  Hand Radiance 10, 13, Void 2, 4, Wild; Conjuration (Radiance 8, 12, 14).
+- Round 4, collect: you chose to take Radiance 4. Better: take Flux 3, by 2.2 points (give or take 1.3) and 4% win chance (give or take 4).
+  Hand Void 2, 4, Wild; Conjuration (Radiance 8, 10, 12, 13, 14).
+
+## Too close to call: do not report these as costly
+- Round 1, learn: you chose to have Conjuration (Radiance 8, 12, 14). Perhaps better: have Conjuration (Radiance 8, 12, 14, Wild), by 0.7 points (give or take 0.8) and 1% win chance (give or take 4).
+  Hand Radiance 8, 12, 14, Void 2, Wild; no spells.
+- Round 2, collect: you chose to take Radiance 13. Perhaps better: take Radiance 10, by 1.0 points (give or take 1.2) and 3% win chance (give or take 4).
+  Hand Void 2, Wild; Conjuration (Radiance 8, 12, 14).
+
+## How it went, after the first choice of each round (rough, from quick players)
+Bind 50% win, 26 points expected; Round 1 52% win, 28 points expected; Round 2 72% win, 32 points expected; Round 3 93% win, 37 points expected; Round 4 86% win, 33 points expected; Round 5 38% win, 21 points expected; Round 6 Drought 46% win, 24 points expected; Round 7 Drought 100% win, 22 points expected.
+
+## Luck: a Strong player in this seat (an even share is 25%; win rates can be off by about 5)
+- Random cards, this place in the turn order: 18.6 points, wins 18% (8 games in 10 score 10 to 29)
+- This hand and opening Array, the rest random: 22.0 points, wins 38% (8 games in 10 score 14 to 32)
+- The real deal: 21.7 points, wins 40% (8 games in 10 score 15 to 30)
+
+Took 115 seconds. Everything is in /home/user/archmage/outputs/game-reviews/session-16

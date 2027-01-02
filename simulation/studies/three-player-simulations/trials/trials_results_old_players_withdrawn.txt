@@ -1,0 +1,69 @@
+Trials packages on simulated three-player games, 2026-12-27. Names: package-value of Energy Purity (8 is the current value).
+base = share of the same games the strategist wins on normal score. Books from trials_books.py (put it beside strategy_sim.py), solver: ./trials_solver books.txt part of 400 150
+0 mismatches in 1,800 random and learned allocations against the companion's engine. 120 games re-run with ~4x plans and rounds: strategist rates within 2 points.
+
+== top strategy (runs E-), 1200 games
+current-8    n=1200 strategist  54.1%±2.1% base 57.4% change  -3.3%±2.1% | casual 42.7% | normal winner wins 67% lowest wins 10% favourite 78% foregone(>95%) 31% | uncontested 38% purity: uncontested 35%, strategist wins 53%
+C1-8         n=1200 strategist  53.6%±2.2% base 57.4% change  -3.9%±2.2% | casual 42.5% | normal winner wins 69% lowest wins 9% favourite 83% foregone(>95%) 34% | uncontested 38% purity: uncontested 37%, strategist wins 58%
+Undivided-8  n=1200 strategist  51.2%±2.0% base 57.4% change  -6.2%±2.2% | casual 41.1% | normal winner wins 63% lowest wins 13% favourite 76% foregone(>95%) 23% | uncontested 40% purity: uncontested 41%, strategist wins 54%
+current-6    n=1200 strategist  52.3%±1.9% base 57.4% change  -5.1%±2.1% | casual 42.1% | normal winner wins 66% lowest wins 11% favourite 74% foregone(>95%) 24% | uncontested 37% purity: uncontested 35%, strategist wins 47%
+C1-6         n=1200 strategist  49.5%±2.0% base 57.4% change  -8.0%±2.1% | casual 41.1% | normal winner wins 65% lowest wins 12% favourite 76% foregone(>95%) 24% | uncontested 36% purity: uncontested 37%, strategist wins 49%
+Undivided-6  n=1200 strategist  47.6%±1.9% base 57.4% change  -9.8%±2.4% | casual 38.9% | normal winner wins 59% lowest wins 15% favourite 73% foregone(>95%) 19% | uncontested 40% purity: uncontested 44%, strategist wins 45%
+current-4    n=1200 strategist  52.3%±1.9% base 57.4% change  -5.1%±2.1% | casual 41.5% | normal winner wins 66% lowest wins 11% favourite 75% foregone(>95%) 24% | uncontested 38% purity: uncontested 36%, strategist wins 44%
+C1-4         n=1200 strategist  45.8%±1.8% base 57.4% change -11.7%±2.2% | casual 39.8% | normal winner wins 59% lowest wins 16% favourite 69% foregone(>95%) 15% | uncontested 37% purity: uncontested 44%, strategist wins 37%
+Undivided-4  n=1200 strategist  44.3%±1.7% base 57.4% change -13.1%±2.4% | casual 38.0% | normal winner wins 54% lowest wins 19% favourite 69% foregone(>95%) 14% | uncontested 41% purity: uncontested 46%, strategist wins 33%
+
+== mixed, 350 games
+current-8    n=350 strategist  38.7%±3.9% base 39.4% change  -0.7%±3.6% | casual 34.8% | normal winner wins 70% lowest wins 9% favourite 79% foregone(>95%) 35% | uncontested 38% purity: uncontested 38%, strategist wins 37%
+C1-8         n=350 strategist  38.5%±4.1% base 39.4% change  -1.0%±3.4% | casual 34.8% | normal winner wins 71% lowest wins 7% favourite 82% foregone(>95%) 31% | uncontested 37% purity: uncontested 40%, strategist wins 38%
+Undivided-8  n=350 strategist  36.4%±3.7% base 39.4% change  -3.0%±3.8% | casual 34.0% | normal winner wins 64% lowest wins 12% favourite 77% foregone(>95%) 25% | uncontested 39% purity: uncontested 41%, strategist wins 35%
+current-6    n=350 strategist  37.7%±3.8% base 39.4% change  -1.7%±3.6% | casual 35.0% | normal winner wins 68% lowest wins 9% favourite 76% foregone(>95%) 29% | uncontested 37% purity: uncontested 37%, strategist wins 33%
+C1-6         n=350 strategist  39.1%±3.8% base 39.4% change  -0.3%±3.7% | casual 35.2% | normal winner wins 67% lowest wins 10% favourite 77% foregone(>95%) 24% | uncontested 37% purity: uncontested 39%, strategist wins 35%
+Undivided-6  n=350 strategist  35.6%±3.5% base 39.4% change  -3.8%±4.4% | casual 34.0% | normal winner wins 58% lowest wins 16% favourite 75% foregone(>95%) 22% | uncontested 40% purity: uncontested 46%, strategist wins 33%
+current-4    n=350 strategist  38.1%±3.8% base 39.4% change  -1.3%±3.5% | casual 35.1% | normal winner wins 68% lowest wins 9% favourite 77% foregone(>95%) 29% | uncontested 37% purity: uncontested 36%, strategist wins 30%
+C1-4         n=350 strategist  36.8%±3.3% base 39.4% change  -2.7%±4.0% | casual 34.7% | normal winner wins 60% lowest wins 14% favourite 70% foregone(>95%) 15% | uncontested 37% purity: uncontested 46%, strategist wins 28%
+Undivided-4  n=350 strategist  35.7%±3.4% base 39.4% change  -3.7%±4.5% | casual 33.9% | normal winner wins 55% lowest wins 17% favourite 71% foregone(>95%) 19% | uncontested 40% purity: uncontested 47%, strategist wins 27%
+
+== E_first, 350 games
+current-8    n=350 strategist  28.3%±3.5% base 27.5% change   0.8%±3.2% | casual 31.7% | normal winner wins 69% lowest wins 9% favourite 79% foregone(>95%) 33% | uncontested 36% purity: uncontested 35%, strategist wins 30%
+C1-8         n=350 strategist  27.8%±3.7% base 27.5% change   0.3%±3.2% | casual 31.6% | normal winner wins 70% lowest wins 8% favourite 83% foregone(>95%) 33% | uncontested 37% purity: uncontested 40%, strategist wins 29%
+Undivided-8  n=350 strategist  27.1%±3.2% base 27.5% change  -0.4%±3.4% | casual 31.1% | normal winner wins 62% lowest wins 13% favourite 76% foregone(>95%) 22% | uncontested 38% purity: uncontested 40%, strategist wins 28%
+current-6    n=350 strategist  28.6%±3.5% base 27.5% change   1.0%±3.0% | casual 31.9% | normal winner wins 70% lowest wins 9% favourite 77% foregone(>95%) 25% | uncontested 37% purity: uncontested 34%, strategist wins 29%
+C1-6         n=350 strategist  29.8%±3.4% base 27.5% change   2.2%±3.0% | casual 31.7% | normal winner wins 67% lowest wins 11% favourite 77% foregone(>95%) 19% | uncontested 36% purity: uncontested 39%, strategist wins 28%
+Undivided-6  n=350 strategist  28.1%±3.2% base 27.5% change   0.6%±3.7% | casual 30.9% | normal winner wins 59% lowest wins 15% favourite 74% foregone(>95%) 20% | uncontested 39% purity: uncontested 43%, strategist wins 25%
+current-4    n=350 strategist  28.6%±3.4% base 27.5% change   1.1%±3.0% | casual 31.6% | normal winner wins 70% lowest wins 9% favourite 77% foregone(>95%) 26% | uncontested 37% purity: uncontested 34%, strategist wins 28%
+C1-4         n=350 strategist  29.8%±2.9% base 27.5% change   2.2%±3.3% | casual 32.1% | normal winner wins 61% lowest wins 15% favourite 69% foregone(>95%) 12% | uncontested 36% purity: uncontested 45%, strategist wins 26%
+Undivided-4  n=350 strategist  29.0%±2.9% base 27.5% change   1.5%±3.7% | casual 31.3% | normal winner wins 57% lowest wins 17% favourite 69% foregone(>95%) 15% | uncontested 39% purity: uncontested 46%, strategist wins 24%
+
+== T_first, 350 games
+current-8    n=350 strategist  24.9%±3.3% base 23.6% change   1.4%±3.2% | casual 28.0% | normal winner wins 67% lowest wins 10% favourite 79% foregone(>95%) 31% | uncontested 37% purity: uncontested 37%, strategist wins 24%
+C1-8         n=350 strategist  23.4%±3.4% base 23.6% change  -0.1%±3.1% | casual 27.2% | normal winner wins 69% lowest wins 9% favourite 82% foregone(>95%) 31% | uncontested 38% purity: uncontested 45%, strategist wins 24%
+Undivided-8  n=350 strategist  23.7%±3.0% base 23.6% change   0.1%±3.8% | casual 27.4% | normal winner wins 60% lowest wins 13% favourite 75% foregone(>95%) 26% | uncontested 38% purity: uncontested 42%, strategist wins 25%
+current-6    n=350 strategist  25.4%±3.0% base 23.6% change   1.8%±3.2% | casual 28.0% | normal winner wins 65% lowest wins 11% favourite 73% foregone(>95%) 21% | uncontested 37% purity: uncontested 37%, strategist wins 25%
+C1-6         n=350 strategist  24.0%±3.0% base 23.6% change   0.4%±3.3% | casual 27.0% | normal winner wins 64% lowest wins 12% favourite 75% foregone(>95%) 22% | uncontested 36% purity: uncontested 41%, strategist wins 24%
+Undivided-6  n=350 strategist  24.0%±2.8% base 23.6% change   0.4%±3.9% | casual 27.7% | normal winner wins 56% lowest wins 16% favourite 72% foregone(>95%) 18% | uncontested 39% purity: uncontested 44%, strategist wins 26%
+current-4    n=350 strategist  25.3%±3.0% base 23.6% change   1.7%±3.2% | casual 28.5% | normal winner wins 64% lowest wins 12% favourite 73% foregone(>95%) 22% | uncontested 37% purity: uncontested 37%, strategist wins 26%
+C1-4         n=350 strategist  24.6%±2.6% base 23.6% change   1.0%±3.6% | casual 27.3% | normal winner wins 57% lowest wins 15% favourite 69% foregone(>95%) 14% | uncontested 37% purity: uncontested 45%, strategist wins 22%
+Undivided-4  n=350 strategist  24.6%±2.5% base 23.6% change   1.0%±4.0% | casual 28.0% | normal winner wins 52% lowest wins 18% favourite 67% foregone(>95%) 16% | uncontested 39% purity: uncontested 46%, strategist wins 22%
+
+== C_first, 350 games
+current-8    n=350 strategist  43.6%±3.9% base 44.3% change  -0.7%±3.7% | casual 38.9% | normal winner wins 68% lowest wins 8% favourite 78% foregone(>95%) 32% | uncontested 37% purity: uncontested 36%, strategist wins 46%
+C1-8         n=350 strategist  45.0%±4.1% base 44.3% change   0.7%±3.6% | casual 39.7% | normal winner wins 69% lowest wins 8% favourite 81% foregone(>95%) 29% | uncontested 36% purity: uncontested 38%, strategist wins 48%
+Undivided-8  n=350 strategist  48.0%±3.7% base 44.3% change   3.7%±4.1% | casual 40.9% | normal winner wins 62% lowest wins 13% favourite 75% foregone(>95%) 22% | uncontested 38% purity: uncontested 38%, strategist wins 47%
+current-6    n=350 strategist  42.0%±3.6% base 44.3% change  -2.3%±3.7% | casual 38.4% | normal winner wins 66% lowest wins 9% favourite 75% foregone(>95%) 23% | uncontested 37% purity: uncontested 35%, strategist wins 42%
+C1-6         n=350 strategist  43.4%±3.8% base 44.3% change  -0.9%±3.6% | casual 38.8% | normal winner wins 67% lowest wins 10% favourite 77% foregone(>95%) 22% | uncontested 36% purity: uncontested 36%, strategist wins 42%
+Undivided-6  n=350 strategist  45.9%±3.6% base 44.3% change   1.6%±4.5% | casual 39.5% | normal winner wins 58% lowest wins 15% favourite 74% foregone(>95%) 21% | uncontested 40% purity: uncontested 44%, strategist wins 42%
+current-4    n=350 strategist  42.2%±3.6% base 44.3% change  -2.1%±3.8% | casual 37.8% | normal winner wins 65% lowest wins 10% favourite 75% foregone(>95%) 24% | uncontested 37% purity: uncontested 37%, strategist wins 40%
+C1-4         n=350 strategist  41.4%±3.4% base 44.3% change  -2.9%±4.0% | casual 38.2% | normal winner wins 60% lowest wins 13% favourite 71% foregone(>95%) 16% | uncontested 37% purity: uncontested 44%, strategist wins 35%
+Undivided-4  n=350 strategist  43.1%±3.4% base 44.3% change  -1.2%±4.4% | casual 39.0% | normal winner wins 55% lowest wins 17% favourite 70% foregone(>95%) 17% | uncontested 40% purity: uncontested 47%, strategist wins 33%
+
+== P_first, 350 games
+current-8    n=350 strategist  38.6%±3.9% base 36.7% change   2.0%±3.4% | casual 35.6% | normal winner wins 69% lowest wins 9% favourite 79% foregone(>95%) 35% | uncontested 36% purity: uncontested 34%, strategist wins 35%
+C1-8         n=350 strategist  37.4%±3.9% base 36.7% change   0.7%±3.4% | casual 35.7% | normal winner wins 69% lowest wins 8% favourite 81% foregone(>95%) 28% | uncontested 35% purity: uncontested 36%, strategist wins 38%
+Undivided-8  n=350 strategist  34.6%±3.6% base 36.7% change  -2.1%±3.7% | casual 34.4% | normal winner wins 63% lowest wins 13% favourite 75% foregone(>95%) 22% | uncontested 37% purity: uncontested 36%, strategist wins 34%
+current-6    n=350 strategist  38.0%±3.6% base 36.7% change   1.3%±3.5% | casual 35.5% | normal winner wins 66% lowest wins 10% favourite 75% foregone(>95%) 25% | uncontested 36% purity: uncontested 33%, strategist wins 33%
+C1-6         n=350 strategist  38.1%±3.7% base 36.7% change   1.4%±3.6% | casual 35.3% | normal winner wins 65% lowest wins 11% favourite 77% foregone(>95%) 23% | uncontested 35% purity: uncontested 35%, strategist wins 35%
+Undivided-6  n=350 strategist  36.0%±3.5% base 36.7% change  -0.7%±4.0% | casual 33.7% | normal winner wins 59% lowest wins 16% favourite 73% foregone(>95%) 19% | uncontested 39% purity: uncontested 41%, strategist wins 33%
+current-4    n=350 strategist  38.1%±3.7% base 36.7% change   1.4%±3.5% | casual 35.5% | normal winner wins 66% lowest wins 10% favourite 75% foregone(>95%) 23% | uncontested 37% purity: uncontested 35%, strategist wins 33%
+C1-4         n=350 strategist  37.2%±3.2% base 36.7% change   0.6%±3.8% | casual 34.9% | normal winner wins 59% lowest wins 15% favourite 69% foregone(>95%) 12% | uncontested 36% purity: uncontested 42%, strategist wins 30%
+Undivided-4  n=350 strategist  35.8%±3.3% base 36.7% change  -0.9%±4.2% | casual 33.7% | normal winner wins 55% lowest wins 19% favourite 69% foregone(>95%) 16% | uncontested 41% purity: uncontested 46%, strategist wins 27%

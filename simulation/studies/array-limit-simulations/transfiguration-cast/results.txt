@@ -1,0 +1,234 @@
+Transfiguration casts that always discard: simulated results, 31 December 2026 (rulebook v3.3, engine_sim.py, player eng/acc=0.5)
+Names: a-b:c-d = 3 cards: discard a, take b; 4+ cards: discard c, take d. 'at 6' = the step comes at 6 cards. '+pt' = Perfect Transmutations use the same exchange.
+now = 2-1:1-1. free4 = 2-1:0-1. Released Reserve = 5 Array + 1 bound card each + discards. See ../results.txt for the limits of the player.
+
+
+[now] 3 players, 300 games
+  score 36.0; places 48.3 / 35.0 / 24.7; rounds pre 5.95; casts 4.66; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.49; paid 0.00
+  Arcane Reserve: Released Reserve starts at 10.6 cards; discarded by T 0.27, by PT 2.28 per game
+  T: learned before Drought 62% (by turn 2 30%, mean turn 3.0); casts/player 0.06, ever cast 6%; in book at Drought 60%, at end 69%; points 19%
+  P: learned before Drought 55% (by turn 2 18%, mean turn 3.4); casts/player 0.72, ever cast 30%; in book at Drought 55%, at end 80%; points 59%
+  E: learned before Drought 24% (by turn 2 9%, mean turn 3.2); casts/player 0.00, ever cast 0%; in book at Drought 24%, at end 35%; points 7%
+  C: learned before Drought 93% (by turn 2 91%, mean turn 1.1); casts/player 3.88, ever cast 92%; in book at Drought 75%, at end 41%; points 14%
+  has had a T or PT by end of own turn: 1: 10%, 2: 46%, 3: 62%, 4: 74%, 5: 85%, 6: 87%, 7: 87%
+  win rate by turn the first T/PT is learned: 1: 51% (n 86), 2: 24% (n 327), 3-4: 33% (n 257), later/never: 41% (n 230)
+  win rate by turn order: 50.3% / 31.7% / 18.0% (s.e. 2.9%)
+
+[free4] 3 players, 300 games
+  score 37.9; places 50.9 / 36.4 / 26.3; rounds pre 6.19; casts 4.84; cards 20.7
+  Collection: Array 79%; wanted Array 79%; locked turns 0% (0.00 per player); edge/turn 2.74; paid 0.00
+  Arcane Reserve: Released Reserve starts at 10.2 cards; discarded by T 0.15, by PT 2.05 per game
+  T: learned before Drought 79% (by turn 2 59%, mean turn 1.9); casts/player 2.25, ever cast 64%; in book at Drought 75%, at end 69%; points 18%
+  P: learned before Drought 50% (by turn 2 15%, mean turn 3.7); casts/player 0.64, ever cast 26%; in book at Drought 50%, at end 84%; points 63%
+  E: learned before Drought 29% (by turn 2 9%, mean turn 3.4); casts/player 0.00, ever cast 0%; in book at Drought 29%, at end 35%; points 7%
+  C: learned before Drought 63% (by turn 2 50%, mean turn 1.7); casts/player 1.95, ever cast 57%; in book at Drought 51%, at end 35%; points 11%
+  has had a T or PT by end of own turn: 1: 52%, 2: 68%, 3: 77%, 4: 84%, 5: 89%, 6: 92%, 7: 92%
+  win rate by turn the first T/PT is learned: 1: 34% (n 468), 2: 32% (n 146), 3-4: 29% (n 146), later/never: 39% (n 140)
+  win rate by turn order: 46.5% / 33.3% / 20.2% (s.e. 2.9%)
+
+[2-2:1-2] 3 players, 300 games
+  score 39.0; places 51.2 / 37.8 / 28.0; rounds pre 5.88; casts 3.86; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.84; paid 0.00
+  Arcane Reserve: Released Reserve starts at 14.9 cards; discarded by T 5.65, by PT 1.27 per game
+  T: learned before Drought 85% (by turn 2 65%, mean turn 1.8); casts/player 1.82, ever cast 73%; in book at Drought 82%, at end 69%; points 17%
+  P: learned before Drought 45% (by turn 2 10%, mean turn 3.7); casts/player 0.33, ever cast 19%; in book at Drought 44%, at end 89%; points 68%
+  E: learned before Drought 25% (by turn 2 9%, mean turn 3.2); casts/player 0.00, ever cast 0%; in book at Drought 25%, at end 33%; points 6%
+  C: learned before Drought 55% (by turn 2 48%, mean turn 1.4); casts/player 1.71, ever cast 52%; in book at Drought 45%, at end 32%; points 9%
+  has had a T or PT by end of own turn: 1: 54%, 2: 69%, 3: 80%, 4: 87%, 5: 92%, 6: 93%, 7: 93%
+  win rate by turn the first T/PT is learned: 1: 34% (n 488), 2: 25% (n 134), 3-4: 38% (n 163), later/never: 35% (n 115)
+  win rate by turn order: 47.2% / 33.2% / 19.7% (s.e. 2.9%)
+
+[2-2:2-3] 3 players, 300 games
+  score 40.1; places 52.0 / 39.6 / 28.6; rounds pre 5.73; casts 3.28; cards 20.7
+  Collection: Array 79%; wanted Array 79%; locked turns 0% (0.00 per player); edge/turn 3.07; paid 0.00
+  Arcane Reserve: Released Reserve starts at 17.4 cards; discarded by T 7.85, by PT 1.54 per game
+  T: learned before Drought 86% (by turn 2 68%, mean turn 1.7); casts/player 1.31, ever cast 72%; in book at Drought 80%, at end 74%; points 17%
+  P: learned before Drought 44% (by turn 2 9%, mean turn 3.8); casts/player 0.35, ever cast 21%; in book at Drought 44%, at end 88%; points 69%
+  E: learned before Drought 21% (by turn 2 9%, mean turn 3.0); casts/player 0.00, ever cast 0%; in book at Drought 21%, at end 31%; points 6%
+  C: learned before Drought 52% (by turn 2 46%, mean turn 1.3); casts/player 1.62, ever cast 49%; in book at Drought 42%, at end 28%; points 9%
+  has had a T or PT by end of own turn: 1: 56%, 2: 71%, 3: 81%, 4: 87%, 5: 91%, 6: 92%, 7: 92%
+  win rate by turn the first T/PT is learned: 1: 32% (n 502), 2: 30% (n 139), 3-4: 32% (n 146), later/never: 44% (n 113)
+  win rate by turn order: 45.9% / 33.1% / 20.9% (s.e. 2.9%)
+
+[1-1:1-2] 3 players, 300 games
+  score 39.1; places 51.7 / 38.0 / 27.6; rounds pre 5.85; casts 3.92; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.88; paid 0.00
+  Arcane Reserve: Released Reserve starts at 14.8 cards; discarded by T 5.49, by PT 1.28 per game
+  T: learned before Drought 84% (by turn 2 64%, mean turn 1.8); casts/player 1.83, ever cast 72%; in book at Drought 81%, at end 70%; points 16%
+  P: learned before Drought 46% (by turn 2 10%, mean turn 3.8); casts/player 0.33, ever cast 19%; in book at Drought 45%, at end 88%; points 68%
+  E: learned before Drought 25% (by turn 2 9%, mean turn 3.2); casts/player 0.00, ever cast 0%; in book at Drought 25%, at end 34%; points 7%
+  C: learned before Drought 56% (by turn 2 49%, mean turn 1.4); casts/player 1.76, ever cast 53%; in book at Drought 46%, at end 32%; points 10%
+  has had a T or PT by end of own turn: 1: 53%, 2: 68%, 3: 79%, 4: 87%, 5: 92%, 6: 93%, 7: 93%
+  win rate by turn the first T/PT is learned: 1: 34% (n 476), 2: 24% (n 140), 3-4: 37% (n 165), later/never: 37% (n 119)
+  win rate by turn order: 45.8% / 33.0% / 21.2% (s.e. 2.9%)
+
+[1-1:2-2] 3 players, 300 games
+  score 36.3; places 49.0 / 35.5 / 24.4; rounds pre 5.98; casts 4.60; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.43; paid 0.00
+  Arcane Reserve: Released Reserve starts at 10.8 cards; discarded by T 0.63, by PT 2.22 per game
+  T: learned before Drought 64% (by turn 2 32%, mean turn 2.9); casts/player 0.14, ever cast 10%; in book at Drought 63%, at end 69%; points 19%
+  P: learned before Drought 54% (by turn 2 17%, mean turn 3.4); casts/player 0.70, ever cast 30%; in book at Drought 54%, at end 80%; points 59%
+  E: learned before Drought 24% (by turn 2 9%, mean turn 3.3); casts/player 0.00, ever cast 0%; in book at Drought 24%, at end 35%; points 7%
+  C: learned before Drought 91% (by turn 2 88%, mean turn 1.1); casts/player 3.76, ever cast 90%; in book at Drought 73%, at end 40%; points 15%
+  has had a T or PT by end of own turn: 1: 12%, 2: 46%, 3: 63%, 4: 76%, 5: 85%, 6: 87%, 7: 87%
+  win rate by turn the first T/PT is learned: 1: 47% (n 109), 2: 23% (n 308), 3-4: 34% (n 267), later/never: 42% (n 216)
+  win rate by turn order: 51.0% / 30.0% / 19.0% (s.e. 2.9%)
+
+[2-2:3-3] 3 players, 300 games
+  score 39.0; places 52.9 / 37.8 / 26.4; rounds pre 6.26; casts 3.47; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.29; paid 0.00
+  Arcane Reserve: Released Reserve starts at 16.5 cards; discarded by T 5.63, by PT 2.85 per game
+  T: learned before Drought 79% (by turn 2 60%, mean turn 1.9); casts/player 0.67, ever cast 47%; in book at Drought 76%, at end 70%; points 19%
+  P: learned before Drought 49% (by turn 2 15%, mean turn 3.6); casts/player 0.77, ever cast 30%; in book at Drought 49%, at end 86%; points 64%
+  E: learned before Drought 23% (by turn 2 8%, mean turn 3.3); casts/player 0.00, ever cast 0%; in book at Drought 23%, at end 33%; points 6%
+  C: learned before Drought 53% (by turn 2 48%, mean turn 1.4); casts/player 2.02, ever cast 51%; in book at Drought 43%, at end 34%; points 11%
+  has had a T or PT by end of own turn: 1: 54%, 2: 69%, 3: 78%, 4: 86%, 5: 91%, 6: 92%, 7: 92%
+  win rate by turn the first T/PT is learned: 1: 27% (n 482), 2: 36% (n 135), 3-4: 38% (n 157), later/never: 51% (n 126)
+  win rate by turn order: 41.5% / 33.7% / 24.8% (s.e. 2.8%)
+
+[2-1:2-2] 3 players, 300 games
+  score 36.5; places 49.3 / 35.5 / 24.6; rounds pre 6.00; casts 4.58; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 2.46; paid 0.00
+  Arcane Reserve: Released Reserve starts at 10.9 cards; discarded by T 0.62, by PT 2.24 per game
+  T: learned before Drought 63% (by turn 2 32%, mean turn 2.9); casts/player 0.10, ever cast 8%; in book at Drought 62%, at end 69%; points 20%
+  P: learned before Drought 54% (by turn 2 17%, mean turn 3.4); casts/player 0.71, ever cast 30%; in book at Drought 54%, at end 80%; points 59%
+  E: learned before Drought 24% (by turn 2 9%, mean turn 3.3); casts/player 0.00, ever cast 0%; in book at Drought 24%, at end 34%; points 7%
+  C: learned before Drought 91% (by turn 2 89%, mean turn 1.1); casts/player 3.77, ever cast 90%; in book at Drought 72%, at end 41%; points 15%
+  has had a T or PT by end of own turn: 1: 12%, 2: 46%, 3: 62%, 4: 76%, 5: 85%, 6: 87%, 7: 87%
+  win rate by turn the first T/PT is learned: 1: 46% (n 105), 2: 24% (n 310), 3-4: 33% (n 266), later/never: 41% (n 219)
+  win rate by turn order: 51.2% / 30.2% / 18.7% (s.e. 2.9%)
+
+[2-1:2-3] 3 players, 300 games
+  score 40.0; places 51.9 / 39.5 / 28.7; rounds pre 5.76; casts 3.33; cards 20.7
+  Collection: Array 79%; wanted Array 79%; locked turns 0% (0.00 per player); edge/turn 3.12; paid 0.00
+  Arcane Reserve: Released Reserve starts at 17.2 cards; discarded by T 7.59, by PT 1.61 per game
+  T: learned before Drought 84% (by turn 2 67%, mean turn 1.7); casts/player 1.27, ever cast 69%; in book at Drought 79%, at end 72%; points 16%
+  P: learned before Drought 43% (by turn 2 9%, mean turn 3.8); casts/player 0.36, ever cast 22%; in book at Drought 42%, at end 89%; points 68%
+  E: learned before Drought 21% (by turn 2 9%, mean turn 3.1); casts/player 0.00, ever cast 0%; in book at Drought 21%, at end 31%; points 6%
+  C: learned before Drought 53% (by turn 2 47%, mean turn 1.3); casts/player 1.70, ever cast 51%; in book at Drought 44%, at end 29%; points 9%
+  has had a T or PT by end of own turn: 1: 54%, 2: 70%, 3: 80%, 4: 87%, 5: 91%, 6: 91%, 7: 91%
+  win rate by turn the first T/PT is learned: 1: 32% (n 488), 2: 31% (n 144), 3-4: 34% (n 149), later/never: 41% (n 119)
+  win rate by turn order: 44.8% / 32.6% / 22.6% (s.e. 2.9%)
+
+[1-1:2-3] 3 players, 300 games
+  score 40.0; places 51.8 / 39.4 / 28.9; rounds pre 5.75; casts 3.35; cards 20.7
+  Collection: Array 79%; wanted Array 79%; locked turns 0% (0.00 per player); edge/turn 3.09; paid 0.00
+  Arcane Reserve: Released Reserve starts at 17.3 cards; discarded by T 7.66, by PT 1.63 per game
+  T: learned before Drought 85% (by turn 2 68%, mean turn 1.7); casts/player 1.32, ever cast 71%; in book at Drought 80%, at end 73%; points 17%
+  P: learned before Drought 43% (by turn 2 9%, mean turn 3.8); casts/player 0.36, ever cast 22%; in book at Drought 43%, at end 88%; points 68%
+  E: learned before Drought 21% (by turn 2 9%, mean turn 3.0); casts/player 0.00, ever cast 0%; in book at Drought 21%, at end 31%; points 6%
+  C: learned before Drought 52% (by turn 2 47%, mean turn 1.3); casts/player 1.67, ever cast 50%; in book at Drought 43%, at end 29%; points 9%
+  has had a T or PT by end of own turn: 1: 55%, 2: 71%, 3: 81%, 4: 87%, 5: 90%, 6: 91%, 7: 91%
+  win rate by turn the first T/PT is learned: 1: 32% (n 493), 2: 32% (n 143), 3-4: 33% (n 145), later/never: 39% (n 119)
+  win rate by turn order: 43.6% / 31.8% / 24.6% (s.e. 2.8%)
+
+[1-1:1-2 at 6] 3 players, 300 games
+  score 36.8; places 49.9 / 35.5 / 24.9; rounds pre 5.97; casts 4.53; cards 20.7
+  Collection: Array 79%; wanted Array 79%; locked turns 0% (0.00 per player); edge/turn 2.56; paid 0.00
+  Arcane Reserve: Released Reserve starts at 11.1 cards; discarded by T 1.09, by PT 1.97 per game
+  T: learned before Drought 64% (by turn 2 34%, mean turn 2.8); casts/player 0.36, ever cast 20%; in book at Drought 62%, at end 69%; points 19%
+  P: learned before Drought 52% (by turn 2 16%, mean turn 3.5); casts/player 0.62, ever cast 28%; in book at Drought 52%, at end 81%; points 61%
+  E: learned before Drought 24% (by turn 2 9%, mean turn 3.2); casts/player 0.00, ever cast 0%; in book at Drought 24%, at end 35%; points 7%
+  C: learned before Drought 88% (by turn 2 86%, mean turn 1.1); casts/player 3.55, ever cast 87%; in book at Drought 71%, at end 38%; points 13%
+  has had a T or PT by end of own turn: 1: 15%, 2: 47%, 3: 63%, 4: 75%, 5: 85%, 6: 87%, 7: 87%
+  win rate by turn the first T/PT is learned: 1: 41% (n 131), 2: 26% (n 292), 3-4: 34% (n 255), later/never: 38% (n 222)
+  win rate by turn order: 50.3% / 30.3% / 19.3% (s.e. 2.9%)
+
+[1-1:1-2+pt] 3 players, 300 games
+  score 39.7; places 54.4 / 38.2 / 26.6; rounds pre 5.52; casts 3.65; cards 20.7
+  Collection: Array 77%; wanted Array 77%; locked turns 0% (0.00 per player); edge/turn 3.15; paid 0.00
+  Arcane Reserve: Released Reserve starts at 15.1 cards; discarded by T 4.50, by PT 2.55 per game
+  T: learned before Drought 80% (by turn 2 60%, mean turn 1.9); casts/player 1.50, ever cast 64%; in book at Drought 77%, at end 68%; points 15%
+  P: learned before Drought 53% (by turn 2 24%, mean turn 2.8); casts/player 0.85, ever cast 35%; in book at Drought 52%, at end 90%; points 69%
+  E: learned before Drought 25% (by turn 2 10%, mean turn 3.1); casts/player 0.00, ever cast 0%; in book at Drought 25%, at end 34%; points 6%
+  C: learned before Drought 52% (by turn 2 42%, mean turn 1.6); casts/player 1.30, ever cast 45%; in book at Drought 44%, at end 29%; points 9%
+  has had a T or PT by end of own turn: 1: 62%, 2: 75%, 3: 84%, 4: 90%, 5: 93%, 6: 94%, 7: 94%
+  win rate by turn the first T/PT is learned: 1: 38% (n 554), 2: 21% (n 119), 3-4: 27% (n 140), later/never: 30% (n 87)
+  win rate by turn order: 49.0% / 31.8% / 19.2% (s.e. 2.9%)
+
+[2-2:2-3+pt] 3 players, 300 games
+  score 39.5; places 53.9 / 37.8 / 26.9; rounds pre 5.19; casts 2.92; cards 20.7
+  Collection: Array 78%; wanted Array 78%; locked turns 0% (0.00 per player); edge/turn 3.42; paid 0.00
+  Arcane Reserve: Released Reserve starts at 18.6 cards; discarded by T 5.73, by PT 4.86 per game
+  T: learned before Drought 79% (by turn 2 62%, mean turn 1.8); casts/player 0.95, ever cast 55%; in book at Drought 76%, at end 72%; points 16%
+  P: learned before Drought 52% (by turn 2 26%, mean turn 2.6); casts/player 0.81, ever cast 39%; in book at Drought 51%, at end 89%; points 71%
+  E: learned before Drought 20% (by turn 2 9%, mean turn 2.9); casts/player 0.00, ever cast 0%; in book at Drought 20%, at end 32%; points 6%
+  C: learned before Drought 45% (by turn 2 39%, mean turn 1.4); casts/player 1.15, ever cast 41%; in book at Drought 37%, at end 28%; points 7%
+  has had a T or PT by end of own turn: 1: 64%, 2: 76%, 3: 86%, 4: 91%, 5: 93%, 6: 94%, 7: 94%
+  win rate by turn the first T/PT is learned: 1: 37% (n 572), 2: 28% (n 115), 3-4: 23% (n 134), later/never: 35% (n 79)
+  win rate by turn order: 46.3% / 31.2% / 22.5% (s.e. 2.9%)
+
+## 2 players
+
+[now] 2 players, 150 games
+  score 84.8; places 98.5 / 71.0; rounds pre 8.67; casts 8.36; cards 31.0
+  Collection: Array 74%; wanted Array 74%; locked turns 0% (0.00 per player); edge/turn 3.15; paid 0.00
+  Arcane Reserve: Released Reserve starts at 11.0 cards; discarded by T 0.67, by PT 3.32 per game
+  T: learned before Drought 73% (by turn 2 29%, mean turn 3.6); casts/player 0.24, ever cast 19%; in book at Drought 69%, at end 61%; points 16%
+  P: learned before Drought 72% (by turn 2 19%, mean turn 4.6); casts/player 1.53, ever cast 45%; in book at Drought 71%, at end 91%; points 58%
+  E: learned before Drought 37% (by turn 2 7%, mean turn 4.6); casts/player 0.00, ever cast 0%; in book at Drought 37%, at end 24%; points 2%
+  C: learned before Drought 93% (by turn 2 90%, mean turn 1.2); casts/player 6.59, ever cast 93%; in book at Drought 79%, at end 60%; points 24%
+  has had a T or PT by end of own turn: 1: 11%, 2: 44%, 3: 61%, 4: 72%, 5: 81%, 6: 89%, 7: 93%
+  win rate by turn the first T/PT is learned: 1: 66% (n 34), 2: 32% (n 98), 3-4: 51% (n 84), later/never: 64% (n 84)
+  win rate by turn order: 68.0% / 32.0% (s.e. 3.8%)
+
+[1-1:1-2] 2 players, 150 games
+  score 92.7; places 107.0 / 78.4; rounds pre 8.73; casts 7.35; cards 31.0
+  Collection: Array 73%; wanted Array 73%; locked turns 0% (0.00 per player); edge/turn 3.61; paid 0.00
+  Arcane Reserve: Released Reserve starts at 15.2 cards; discarded by T 6.39, by PT 1.76 per game
+  T: learned before Drought 87% (by turn 2 63%, mean turn 2.1); casts/player 3.20, ever cast 80%; in book at Drought 85%, at end 53%; points 12%
+  P: learned before Drought 68% (by turn 2 7%, mean turn 5.5); casts/player 0.74, ever cast 36%; in book at Drought 68%, at end 95%; points 67%
+  E: learned before Drought 37% (by turn 2 9%, mean turn 4.4); casts/player 0.00, ever cast 0%; in book at Drought 37%, at end 21%; points 2%
+  C: learned before Drought 67% (by turn 2 53%, mean turn 1.9); casts/player 3.41, ever cast 63%; in book at Drought 54%, at end 52%; points 20%
+  has had a T or PT by end of own turn: 1: 49%, 2: 66%, 3: 76%, 4: 83%, 5: 89%, 6: 93%, 7: 94%
+  win rate by turn the first T/PT is learned: 1: 40% (n 146), 2: 49% (n 52), 3-4: 56% (n 51), later/never: 75% (n 51)
+  win rate by turn order: 60.7% / 39.3% (s.e. 4.0%)
+
+[2-2:2-3] 2 players, 150 games
+  score 91.9; places 105.9 / 77.9; rounds pre 8.79; casts 6.06; cards 31.0
+  Collection: Array 73%; wanted Array 73%; locked turns 0% (0.00 per player); edge/turn 3.78; paid 0.00
+  Arcane Reserve: Released Reserve starts at 19.4 cards; discarded by T 9.69, by PT 2.69 per game
+  T: learned before Drought 91% (by turn 2 65%, mean turn 2.1); casts/player 2.42, ever cast 86%; in book at Drought 89%, at end 57%; points 12%
+  P: learned before Drought 67% (by turn 2 7%, mean turn 5.5); casts/player 0.96, ever cast 42%; in book at Drought 66%, at end 96%; points 70%
+  E: learned before Drought 26% (by turn 2 8%, mean turn 4.1); casts/player 0.00, ever cast 0%; in book at Drought 26%, at end 19%; points 2%
+  C: learned before Drought 60% (by turn 2 49%, mean turn 1.9); casts/player 2.68, ever cast 56%; in book at Drought 45%, at end 51%; points 16%
+  has had a T or PT by end of own turn: 1: 51%, 2: 68%, 3: 79%, 4: 86%, 5: 91%, 6: 94%, 7: 95%
+  win rate by turn the first T/PT is learned: 1: 41% (n 154), 2: 47% (n 49), 3-4: 58% (n 55), later/never: 77% (n 42)
+  win rate by turn order: 54.0% / 46.0% (s.e. 4.1%)
+
+[1-1:1-2+pt] 2 players, 150 games
+  score 95.0; places 113.0 / 77.0; rounds pre 7.87; casts 6.68; cards 31.0
+  Collection: Array 73%; wanted Array 73%; locked turns 0% (0.00 per player); edge/turn 4.22; paid 0.00
+  Arcane Reserve: Released Reserve starts at 15.9 cards; discarded by T 4.51, by PT 4.41 per game
+  T: learned before Drought 85% (by turn 2 60%, mean turn 2.2); casts/player 2.25, ever cast 70%; in book at Drought 79%, at end 48%; points 8%
+  P: learned before Drought 80% (by turn 2 29%, mean turn 3.8); casts/player 2.20, ever cast 64%; in book at Drought 79%, at end 97%; points 71%
+  E: learned before Drought 39% (by turn 2 11%, mean turn 3.9); casts/player 0.00, ever cast 0%; in book at Drought 39%, at end 22%; points 2%
+  C: learned before Drought 59% (by turn 2 42%, mean turn 2.2); casts/player 2.22, ever cast 53%; in book at Drought 48%, at end 55%; points 20%
+  has had a T or PT by end of own turn: 1: 61%, 2: 75%, 3: 85%, 4: 89%, 5: 93%, 6: 95%, 7: 97%
+  win rate by turn the first T/PT is learned: 1: 49% (n 184), 2: 45% (n 42), 3-4: 55% (n 41), later/never: 55% (n 33)
+  win rate by turn order: 59.0% / 41.0% (s.e. 4.0%)
+
+## Strategies, 3 players (never learn that type before the Drought)
+== 1-1:1-2
+eng/acc=0.5/ban=T            win 34.4% (s.e. 2.1%); score 38.5 v 38.1; cards 21.2; casts 4.4, unused 31%; at Drought: counters 1.6, Ench 0.33, score 18.6; rounds 5.9
+eng/acc=0.5/ban=C            win 24.8% (s.e. 1.9%); score 36.5 v 42.4; cards 19.3; casts 3.2, unused 53%; at Drought: counters 1.7, Ench 0.37, score 17.3; rounds 5.9
+eng/acc=0.5/ban=P            win 30.7% (s.e. 2.0%); score 38.4 v 40.2; cards 20.6; casts 3.8, unused 39%; at Drought: counters 1.6, Ench 0.30, score 14.8; rounds 5.9
+eng/acc=0.5/ban=E            win 30.8% (s.e. 2.1%); score 38.7 v 40.3; cards 20.5; casts 3.8, unused 30%; at Drought: counters 1.0, Ench 0.00, score 16.2; rounds 5.8
+== 2-2:2-3
+eng/acc=0.5/ban=T            win 38.4% (s.e. 2.2%); score 41.3 v 38.2; cards 21.8; casts 4.4, unused 31%; at Drought: counters 1.5, Ench 0.30, score 19.3; rounds 5.8
+eng/acc=0.5/ban=C            win 24.8% (s.e. 1.9%); score 36.1 v 41.9; cards 19.4; casts 2.3, unused 65%; at Drought: counters 1.6, Ench 0.34, score 15.8; rounds 5.8
+eng/acc=0.5/ban=P            win 33.6% (s.e. 2.1%); score 39.4 v 39.7; cards 20.6; casts 3.1, unused 50%; at Drought: counters 1.5, Ench 0.25, score 14.0; rounds 5.8
+eng/acc=0.5/ban=E            win 33.6% (s.e. 2.1%); score 39.8 v 39.5; cards 20.7; casts 3.2, unused 40%; at Drought: counters 1.0, Ench 0.00, score 15.8; rounds 5.7
+== 1-1:1-2+pt
+eng/acc=0.5/ban=T            win 38.2% (s.e. 2.0%); score 40.5 v 39.3; cards 21.1; casts 4.0, unused 32%; at Drought: counters 1.5, Ench 0.32, score 19.0; rounds 5.4
+eng/acc=0.5/ban=P            win 26.4% (s.e. 1.8%); score 37.7 v 41.1; cards 20.2; casts 3.6, unused 39%; at Drought: counters 1.5, Ench 0.27, score 13.7; rounds 5.6
+eng/acc=0.5/ban=C            win 29.1% (s.e. 1.8%); score 38.1 v 42.0; cards 19.8; casts 3.1, unused 51%; at Drought: counters 1.6, Ench 0.37, score 18.2; rounds 5.5
+eng/acc=0.5/ban=TP           win 29.7% (s.e. 1.9%); score 36.6 v 39.4; cards 21.0; casts 4.2, unused 33%; at Drought: counters 1.7, Ench 0.39, score 12.7; rounds 5.6
+## Liking Transfiguration casts less or more (tc)
+== 1-1:1-2
+eng/acc=0.5/tc=-0.8          win 35.5% (s.e. 2.4%); score 38.5 v 39.4; cards 20.7; casts 4.1, unused 34%; at Drought: counters 1.5, Ench 0.28, score 18.5; rounds 5.8
+eng/acc=0.5/tc=0.8           win 26.4% (s.e. 2.2%); score 37.2 v 42.1; cards 19.8; casts 3.6, unused 42%; at Drought: counters 1.6, Ench 0.30, score 16.6; rounds 5.9
+== 2-2:2-3
+eng/acc=0.5/tc=-0.8          win 37.8% (s.e. 2.4%); score 40.7 v 39.2; cards 20.9; casts 3.5, unused 43%; at Drought: counters 1.4, Ench 0.24, score 18.1; rounds 5.7
+eng/acc=0.5/tc=0.8           win 29.6% (s.e. 2.3%); score 37.8 v 40.7; cards 19.9; casts 2.8, unused 54%; at Drought: counters 1.4, Ench 0.22, score 15.8; rounds 5.7
