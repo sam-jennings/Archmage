@@ -166,3 +166,13 @@ Sam asked whether testers' notes could come in automatically instead of by copy 
 - **The inbox is public but locked.** It is `rooms/playtest-inbox` in the same database, so no access setting had to change. Each log is encrypted in the page (`table/inbox.js`), and only the private key opens it. That key must never be put in this repository. Someone technical could delete logs waiting in the inbox or add junk, but not read them.
 - Sending the same game again from the same browser replaces the earlier version, so a note or a Trials result added later can be sent too.
 - **Testers' logs stay out of this repository.** It is public; keep names, notes and table codes in the private project.
+
+## 2027-01-02: easier to follow
+
+Sam chose these after a review of the table:
+
+- **Since your last turn.** Every other turn since yours is listed at the top, open until your first move, and new or changed spells are marked (`sinceTurn` in `game.js`).
+- **The Drought.** A warning when it could start before your next turn (`droughtNear`), a notice when it starts, then the turns left (`turnsLeft`). The Schism gets only the notice, because it plays the Drought in its own way.
+- **Hints.** Off by default and remembered on each device. When on, Array cards that fit the picked cards are marked. The playtest log doesn't record whether hints were on.
+- **Scores.** A tab at the right edge pulls out everyone's score, spell by spell, and what each spell scores.
+- **The site's menu** is hidden during a game (More has the rulebook and the theme). For 12 hours after a table was open on a device, the other pages show "Back to your table". The table is still not linked for anyone else.

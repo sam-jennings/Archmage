@@ -151,7 +151,7 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-spell[data-ready] .ct-spell-does span { color: var(--ax-gold); font-weight: 600; }
 .ct-spell-name { display: block; width: 0; min-width: 100%; margin-top: 5px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-text-soft); }
 .ct-spell-does { align-items: center; row-gap: 3px; }
-.ct-spell-does b { padding: 1px 7px 2px; border-radius: 999px; background: var(--ax-gold); color: var(--ax-on-gold, #1a1330); font-size: 0.9375rem; white-space: nowrap; }
+.ct-spell-does b { padding: 1px 7px 2px; border-radius: 999px; background: var(--ax-gold); color: var(--ax-on-accent); font-size: 0.9375rem; white-space: nowrap; }
 .ct-spell-does .ct-mark { display: inline-block; margin: 0; }
 .ct-mark[data-news] { border-color: var(--ax-gold-bright); color: var(--ax-gold); font-weight: 600; }
 .ct-news { width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--ax-gold-bright); }
