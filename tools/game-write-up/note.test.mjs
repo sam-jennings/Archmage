@@ -5,14 +5,16 @@ import { check, replay, step, versionFor } from '../../web-apps/v2/table/game.js
 import { clean, facts, gameName, noteFor, pickGame, readRows, resultsPage, rowFor, seating, withRow } from './note.mjs';
 
 /** A whole game in which everyone draws, learns their first three cards when they can, and ends the turn. */
-function play(seats, { rules = [], after = [] } = {}) {
+function play(seats, { rules = [], after = [], assisted = false } = {}) {
   const at = 1_800_000_000_000;
   const moves = [...seats.map((x) => ({ t: 'sit', ...x })), { t: 'start', v: versionFor(seats.length, null, { rules, computers: seats.some((x) => x.bot) }), seed: 7, first: 1, level: 'strong', at, ...(rules.length ? { rules } : {}) }];
   const now = () => replay(moves).table;
   const add = (m) => { const s = now(); if (check(s, m).length) return false; moves.push({ ...m, at: at + moves.length * 1000 }); return now() !== s; };
   seats.forEach((_, p) => assert.ok(add({ t: 'bind', p, card: now().players[p].hand[0] })));
+  let asked = false;
   for (let i = 0; i < 400 && now().phase !== 'over'; i++) {
     const p = now().turn;
+    if (step(now()) === 'collection' && assisted && !asked) { assert.ok(add({ t: 'assist', p, card: now().array[0] })); asked = true; }
     if (step(now()) === 'collection') add({ t: 'draw', p });
     if (now().phase !== 'over' && !add({ t: 'end', p }) && !add({ t: 'finish', p })) assert.fail('stuck: ' + JSON.stringify(check(now(), { t: 'end', p })));
   }
@@ -38,6 +40,14 @@ test('the only person is Sam whatever name was typed, and the figures add up', (
   const text = noteFor(game, f, 20);
   assert.match(text, /The figures are consistent/); assert.doesNotMatch(text, /zzz|undefined|null|NaN/);
   assert.deepEqual([rowFor(f, 20).place, rowFor(f, 20).against], ['4th', '3 computers, Strong'], 'the second seat went first');
+});
+
+test('computer-assisted Collection is identifiable in generated write-ups', () => {
+  const game = pickGame(play(bots, { assisted: true }), 1); const f = facts(game);
+  assert.equal(f.assists, 1);
+  const text = noteFor(game, f, 20);
+  assert.match(text, /assisted: computer Collection recommendation \(1\)/);
+  assert.match(text, /\*\*Computer-assisted:\*\* 1 Collection recommendation requested/);
 });
 
 test('one person in every seat has no Sam to score', () => {

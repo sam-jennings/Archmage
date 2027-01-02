@@ -71,7 +71,7 @@ export function facts(game, me = null) {
   };
   const turns = (i, dry) => h.turns.filter((x) => x.p === i && !x.rift && x.dry === dry).length;
   const started = new Date(s.startedAt); const pad = (x) => String(x).padStart(2, '0');
-  return { s, who, n, r, h, order, totals, finish, turns, deck: fullDeck(n, s.rules || []).length,
+  return { s, who, n, r, h, order, totals, finish, turns, deck: fullDeck(n, s.rules || []).length, assists: s.log.filter((e) => e.k === 'assist').length,
     date: `${started.getFullYear()}-${pad(started.getMonth() + 1)}-${pad(started.getDate())}`, place: who.sam == null ? null : order.indexOf(who.sam) + 1,
     level: who.bots ? S.computer.levels[game.level || 'steady'][0] : null };
 }
@@ -153,10 +153,12 @@ export function noteFor(game, f, session, code = '') {
     '---', `title: ${title}`, 'type: playtest-session', `date: ${f.date}`,
     `players: ${n} (${who.alone ? 'Sam played every seat' : ['Sam', ...who.names.filter((x) => /^Player /.test(x)), ...(who.bots ? [`${plural(who.bots, 'computer player')}, ${f.level} level`] : [])].join(', ')})`,
     `version: rulebook v${RULES.version}, online card table, ${gameName(s).replace('Plain game', 'plain game')}`,
+    ...(f.assists ? [`assisted: computer Collection recommendation (${f.assists})`] : []),
     `goal: ${gameName(s)} at ${n} players${f.place ? ` from the ${f.place === n ? 'last' : ['first', 'second', 'third', 'fourth', 'fifth'][f.place - 1]} seat` : ''}`,
     `verdict: ${verdict}`, '---', '',
     `# Session ${session} — ${f.date}`, '',
     'Source: the saved game, written up by `tools/game-write-up/write-up.mjs`.', '',
+    ...(f.assists ? [`**Computer-assisted:** ${plural(f.assists, 'Collection recommendation')} requested during the game.`, ''] : []),
     ...(who.people.length === 1 || who.alone ? ['**Solo, so keep it apart from games against other people.**', ''] : []),
     '## Result', '', story1, '', ...table(['', ...order.map(name)], rows), '',
     '### Score by round', '', ...table(['', ...h.rounds.map((_, i) => (h.droughtRound != null && i + 1 > h.droughtRound ? `${i + 1} (Drought)` : String(i + 1)))], order.map((i) => [name(i), ...h.rounds.map((x) => x[i])])), '',

@@ -4,7 +4,7 @@
 // The thinking is done by computer.wasm, built from tools/computer-player/ (the simulated players
 // used to test rules). This file tells it what its seat can see, and turns its answer into moves.
 // It never gets another player's hand or the order of the Source: only what has been seen openly.
-import { ENERGIES, actor, apply, card, check, countersLeft, hasRule, inPlay, step } from './game.js';
+import { ENERGIES, actor, apply, asGrown, card, check, countersLeft, enchMaxFor, hasRule, inPlay, readings, step } from './game.js';
 
 export const LEVELS = ['gentle', 'steady', 'strong'];
 /** Rules on trial that change how to play, in player.cpp's order: 10 more on the level for the first, then 20, 40 and so on. The others only change the deal. */
@@ -57,6 +57,44 @@ export function describe(steps, p, phase, level, seed) {
 
 /** Every way to take `n` of these. */
 const combos = (ids, n) => (n === 0 ? [[]] : ids.flatMap((id, i) => combos(ids.slice(i + 1), n - 1).map((rest) => [id, ...rest])));
+
+const assistedThisTurn = (s, p) => {
+  const from = s.log.findLastIndex((e) => e.k === 'turn' || e.k === 'begins');
+  return s.log.slice(from + 1).some((e) => e.k === 'assist' && e.p === p);
+};
+/** Whether asking for a Collection recommendation is relevant now. */
+export function canAskComputer(s, p) {
+  if (s.expansion || s.phase !== 'main' || actor(s) !== p || step(s) !== 'collection' || s.peek || s.rift || s.trade || assistedThisTurn(s, p)) return false;
+  return s.array.some((id) => id && apply(s, { t: 'take', p, card: id }, 0) !== s);
+}
+/** A short fact about how the recommended card relates to this player's visible cards. */
+export function collectionReason(s, p, id) {
+  const me = s.players[p];
+  const max = enchMaxFor(s.players.length, s.rules);
+  const rank = (list) => list.sort((a, b) => b.pts - a.pts || a.size - b.size)[0];
+  const grown = rank(me.book.flatMap((sp) => readings([...sp.cards, id], asGrown(sp, me.school), max).map((r) => ({ ...r, size: sp.cards.length + 1 }))));
+  if (grown) return { k: 'grow', kind: grown.kind, n: grown.size };
+  // shortcut: explain immediate 3- or 4-card spells; the Strong model still makes the recommendation.
+  const made = rank([2, 3].flatMap((n) => combos(me.hand, n).flatMap((held) => readings([...held, id], null, max).map((r) => ({ ...r, size: n + 1 })))));
+  if (made) return { k: 'make', kind: made.kind, n: made.size };
+  const picked = card(id);
+  if (picked.e !== 'wild') {
+    const energy = me.hand.filter((x) => card(x).e === picked.e).length + 1;
+    if (energy >= 3) return { k: 'energy', energy: picked.e, n: energy };
+    const number = me.hand.filter((x) => card(x).v === picked.v && card(x).e !== 'wild').length + 1;
+    if (number >= 3) return { k: 'number', v: picked.v, n: number };
+  }
+  return { k: 'model' };
+}
+/** Ask the Strong player for one Array card. Null means the state is not eligible; a null card means it prefers the Source. */
+export async function collectionAdvice(next, steps, p) {
+  const { s } = steps.at(-1);
+  if (!canAskComputer(s, p)) return null;
+  const move = await next(steps, p, 'strong');
+  if (move?.t !== 'take' || !s.array.includes(move.card) || apply(s, move, 0) === s) return { card: null, reason: { k: 'source' } };
+  return { card: move.card, reason: collectionReason(s, p, move.card) };
+}
+
 const plain = (ids) => ids.filter((id) => !isWild(id)).map(codeOf).sort((a, b) => a - b);
 const sign = (kind, lo, codes) => [kind, lo ?? '', codes.slice().sort((a, b) => a - b).join(',')].join('/');
 const signOf = (sp) => sign(sp.kind, sp.lo, sp.cards.map(codeOf));

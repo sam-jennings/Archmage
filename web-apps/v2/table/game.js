@@ -877,6 +877,14 @@ export function apply(before, m, n) {
     return s;
   }
   if (!inPlay(s)) return before;
+  if (m.t === 'assist') {
+    const from = s.log.findLastIndex((e) => e.k === 'turn' || e.k === 'begins');
+    const already = s.log.slice(from + 1).some((e) => e.k === 'assist' && e.p === m.p);
+    if (s.expansion || s.phase !== 'main' || s.turn !== m.p || step(s) !== 'collection' || s.peek || s.rift || s.trade || already) return before;
+    if (m.card != null && !s.array.includes(m.card)) return before;
+    log('assist', { card: m.card || null });
+    return s;
+  }
   if (s.peek) return choose(s, m, n) ? s : before;
   if (s.turn !== m.p) return before;
   if (s.rift) return riftMove(s, m, n) ? s : before;

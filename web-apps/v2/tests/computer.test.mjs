@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createComputer, describe, known, loadPlayer } from '../table/computer.js';
+import { canAskComputer, collectionAdvice, collectionReason, createComputer, describe, known, loadPlayer } from '../table/computer.js';
 import { SWITCHES, TEST_RULES, rulesFor, apply, check, deal, fullDeck, pastGames, replay, score, totalCards, versionFor } from '../table/game.js';
 
 const play = await loadPlayer(readFileSync(new URL('../table/computer.wasm', import.meta.url)));
@@ -26,6 +26,50 @@ async function game(seats, seed, levels, rules = []) {
   assert.deepEqual(lost, [], 'every planned step could be made');
   return steps;
 }
+
+function collectionState(seed = 19) {
+  let s = deal({ seed, first: 0, at: 1 }, 2);
+  s = apply(s, { t: 'bind', p: 0, card: s.players[0].hand[0] }, 1);
+  s = apply(s, { t: 'bind', p: 1, card: s.players[1].hand[0] }, 2);
+  return { s, steps: [{ n: 2, s }] };
+}
+
+test('Collection advice asks Strong once and is gated to a relevant private turn', async () => {
+  const { s, steps } = collectionState();
+  const p = s.turn;
+  const card = s.array[0];
+  let asked = 0;
+  const hint = await collectionAdvice(async (_steps, q, level) => { asked++; assert.deepEqual([q, level], [p, 'strong']); return { t: 'take', p: q, card }; }, steps, p);
+  assert.equal(hint.card, card);
+  assert.equal(asked, 1);
+  assert.ok(canAskComputer(s, p));
+
+  const logged = apply(s, { t: 'assist', p, card }, 3);
+  assert.deepEqual(logged.log.at(-1), { p, k: 'assist', card });
+  assert.equal(canAskComputer(logged, p), false, 'one recommendation per Collection');
+  assert.equal(apply(logged, { t: 'assist', p, card }, 4), logged, 'a second assistance move is ignored');
+
+  for (const nearby of [
+    { ...s, collected: true },
+    { ...s, turn: 1 - p },
+    { ...s, phase: 'drought', released: s.source.slice(), source: [], array: [] },
+    { ...s, expansion: 'schools' },
+    { ...s, array: [] },
+  ]) assert.equal(canAskComputer(nearby, p), false);
+  assert.equal(await collectionAdvice(async () => { assert.fail('not asked'); }, [{ n: 2, s: { ...s, array: [] } }], p), null);
+});
+
+test('Collection advice can prefer the Source and gives a factual immediate-spell reason', async () => {
+  const { s, steps } = collectionState();
+  const p = s.turn;
+  const source = await collectionAdvice(async () => ({ t: 'draw', p }), steps, p);
+  assert.deepEqual(source, { card: null, reason: { k: 'source' } });
+
+  const explained = structuredClone(s);
+  explained.players[p].hand = ['void-05', 'void-06'];
+  explained.players[p].book = [];
+  assert.deepEqual(collectionReason(explained, p, 'void-07'), { k: 'make', kind: 'perfect', n: 3 });
+});
 
 test('plays whole games within the rules, at every level and table size', async () => {
   for (const seats of [2, 3, 4, 5, 6]) for (let seed = 1; seed <= 4; seed++) await game(seats, seed * 31 + seats, ['gentle', 'steady']);

@@ -176,3 +176,22 @@ Sam chose these after a review of the table:
 - **Hints.** Off by default and remembered on each device. When on, Array cards that fit the picked cards are marked. The playtest log doesn't record whether hints were on.
 - **Points.** A tab at the right edge pulls out what each spell type scores at each size. Everyone's scores are already on the table, so Sam didn't want them there too.
 - **The site's menu** is hidden during a game (More has the rulebook and the theme). For 12 hours after a table was open on a device, the other pages show "Back to your table". The table is still not linked for anyone else.
+
+## Strong Collection recommendation (2027-01-02)
+
+Sam asked for a stronger, deliberately secondary Collection hint. During a player's own Collection
+in the plain game, **More** offers a quiet **Ask the computer** action. It is one-shot, off until tapped,
+and absent while waiting, in the Drought, in expansion games, after Collection, or when no Array card
+can legally be taken. It asks the existing Strong computer player to compare the visible Array with an
+unseen Source card. A recommended card gets a short fact about its immediate fit with that player's
+own cards; the existing opt-in fit markers do not change.
+
+The Strong player still receives only what that seat may know. The recommendation dialog is local, so
+its explanation cannot expose a hand to the other players. The public move log records that help was
+requested and the public card recommended (or that the Source was preferred). Copied logs and generated
+playtest write-ups flag assisted games, so their evidence can be kept separate.
+
+### Propagation
+
+- [x] `web-apps/v2/table/computer.js`, `app.js`, `game.js`, `strings.en.js`, `table.css`
+- [x] `web-apps/v2/tests/computer.test.mjs`, `tools/game-write-up/note.mjs` and its tests
