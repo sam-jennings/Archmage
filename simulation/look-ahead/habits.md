@@ -43,4 +43,4 @@ After session 17 (8 games): "card taken" has been costly in 6 separate games (10
 
 After session 18 (9 games): "spell rebuilt or not" is at 3 games (10, 14, 18), so it counts as a habit, though each time it was a different spell. "Last turn" is at 2 (10, 18). "Card taken" stays at 6 games, and session 18 can't add to it or clear it, because Sam took the computer's suggestion every time.
 
-After session 19 (10 games): "last turn" is at 3 games (10, 18, 19), so it counts as a habit: each time a longer run was there to be learned. "Card taken" is at 7 (10, 11, 13, 14, 16, 17, 19).
+After session 19 (10 games): "last turn" is at 3 games (10, 18, 19), so it meets the count for a habit, but Sam says the one in session 19 was a slip they would not usually make. Each time a longer run was there to be learned. "Card taken" is at 7 (10, 11, 13, 14, 16, 17, 19).
