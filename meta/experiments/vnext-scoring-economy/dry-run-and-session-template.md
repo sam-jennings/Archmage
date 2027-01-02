@@ -1,7 +1,7 @@
 ---
 title: First v3.2 playtest — solo dry-run script + session-log template
 type: playtest-plan
-updated: 2026-11-13
+updated: 2027-01-02
 experiment: meta/experiments/vnext-scoring-economy/RECORD.md
 decision: meta/decisions/2026-11-13-v3-2-designer-approval.md
 ---
@@ -20,21 +20,20 @@ quoted are from `rulebook/Archmage Ascension - Complete Rulebook.md` and
 
 ## Order of work
 
-1. **Scene assembly + save** (Tabletopia, ~10 min, manual) — follow Step 4 + Verification in
-   `card-design/export-tabletopia/TABLETOPIA_BUILD_GUIDE.md`. That is already the checklist; tick
-   the open box in `meta/decisions/2026-07-20-tabletopia-switch.md` once saved and verified.
+1. **Table** — the online card table (`web-apps/v2/table/`), or in person. (Tabletopia was
+   dropped 2027-01-02, never finished.)
 2. **Solo dry-run** (this file, Part A, ~60–90 min) — two seats, hot-seat, 2–4p deck.
 3. **Recruit** 1–3 others — `_review/STRANGER_RECRUITMENT_AND_LOGISTICS_2026-07.md` (channels, ask
-   wording); measures in `_review/STRANGER_EVIDENCE_PLAN_2026-07.md`. Testers need a free
-   Tabletopia account. Fallback table: Screentop `@samjennings/Arcane-Drought`.
+   wording); measures in `_review/STRANGER_EVIDENCE_PLAN_2026-07.md`. Fallback table: Screentop
+   `@samjennings/Arcane-Drought`.
 4. **Live session** — play v3.2 **clean** (no Array Attunement, no Trials). Log with Part B.
 
 ---
 
 ## Part A — solo dry-run script
 
-Goal: prove the table works and that each changed rule can be executed and *seen* on Tabletopia,
-before strangers are watching. Use the Tabletopia table (not the digital build) so table friction
+Goal: prove the table works and that each changed rule can be executed and *seen* on the table,
+before strangers are watching. Use the table you will play on (not the digital build) so table friction
 shows up too. Setup per rulebook: 7 cards each, bind 1 to Reserve, Array 5, **1 counter each**.
 
 ### A1 — Table mechanics (one normal round)

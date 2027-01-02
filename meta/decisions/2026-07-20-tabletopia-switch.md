@@ -2,8 +2,14 @@
 title: Online playtest platform switch — Screentop.gg → Tabletopia
 type: decision
 date: 2026-07-20
-status: canon
+status: superseded
 ---
+
+> **SUPERSEDED 2027-01-02.** Sam dropped Tabletopia: it was never finished and has been
+> replaced by the project's own online card table (`web-apps/v2/table/`, decision
+> `2026-12-27-shared-card-table.md`). The asset pack `card-design/export-tabletopia/` was
+> deleted from the repo the same day (it stays in git history). Nothing on tabletopia.com
+> was touched.
 
 # 2026-07-20 — Switch online playtest platform to Tabletopia
 

@@ -32,12 +32,16 @@ add its `<script>` tag back into `playtable.html`.
         arcana.js             ← the primary art. Procedural per-suit ritual diagrams.
                                 Renders all five currents (radiance/void/flux/aether/echo)
                                 and the wild card. No bitmap assets required.
-      export-cs3/             ← Component Studio export (node project, defaults to beacon + arcana).
-      export-printenbind/     ← print-ready output (final bundles only; per-card PDFs gitignored).
-      printenbind/            ← printenbind session working files.
-      generated/              ← generated review/style/production boards + their uploaded PNGs.
+      export-cs3/             ← Component Studio export tool (node project, defaults to beacon + arcana).
+                                Its per-card output (svg-cards/, pdf-cards/) is generated, not tracked.
+      export-printenbind/     ← card backs of the printed prototype deck (the June 2026 print bundles
+                                are kept locally only, under _archive/).
       incoming/               ← landing zone for standalone LLM-generated HTML files.
-      snapshots/              ← dated one-file snapshots (frozen history).
+
+Removed 2027-01-02 (still in git history): `generated/` (May 2026 style/review/production
+boards drawn with the retired sigil art), `snapshots/`, `printenbind/` (the June print
+session prompt), `RESTRUCTURE-PLAN.md` (April 2026 restructure notes) and `export-tabletopia/`
+(the Tabletopia pack; online play now runs on the card table, `web-apps/v2/table/`).
 
 ## How a card is drawn
 
@@ -78,11 +82,10 @@ If you want to explore a new visual direction:
 The dropdown updates automatically. If it earns its place, promote it here in
 the README and archive the previous primary.
 
-## Canonical vs snapshot
+## Canonical vs history
 
 - `playtable.html` is the **living** viewer.
-- `snapshots/` holds **frozen** single-file HTMLs from moments worth keeping
-  (e.g. the version that was sent to print).
+- Earlier versions live in git history, not in frozen copies.
 
 ## Archive
 

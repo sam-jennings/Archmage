@@ -1,7 +1,7 @@
 ---
 title: Stranger playtest plan — one printed set (Nov 2026)
 type: plan
-updated: 2026-11-13
+updated: 2027-01-02
 status: draft
 thread: rules-and-teaching
 sources: _review/STRANGER_EVIDENCE_PLAN_2026-07.md (TS1–TS6) · _review/STRANGER_RECRUITMENT_AND_LOGISTICS_2026-07.md · pitch/PLAYTEST_EVIDENCE_PLAN.md · meta/experiments/vnext-scoring-economy/dry-run-and-session-template.md · _review/FR_6P_SESSION_2026-08/
@@ -35,7 +35,8 @@ reference (`web-apps/archmage-reference.html`) on a phone or tablet. Counters: a
 | **(c) Second set (print-and-play)** | Print the existing deck file again (`card-design/export-printenbind/`) as-is, plus the v3.1 board image | Print + cut, or one order | Home printing, or a print order | Parallel tables, or a copy to lend to a friend who hosts without Sam (the cleanest replay signal) |
 
 Notes:
-- **Tabletopia is on hold** (Sam, 2026-11-13). Route (b) uses Screentop only.
+- **Tabletopia was dropped** (Sam, 2027-01-02; it was on hold from 2026-11-13). Since
+  2026-12-27 the project's own online card table (`web-apps/v2/table/`) is also a route.
 - **Route (c) and F14.** The F14 hold (`meta/decisions/2026-07-06-f14-export-hold.md`, canon)
   forbids *regenerating* exports and *new print runs*, and allows "temporary test aids". A
   home-printed copy of the unchanged deck file looks like a test aid; ordering a new printed

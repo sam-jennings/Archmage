@@ -4,7 +4,6 @@
 
 root_files:
   - PROJECT.md
-  - USING_THE_SYSTEM.md
   - index.html
   - Playtest Guide - New Player Session.md
   - .gitattributes
@@ -33,8 +32,6 @@ folders:
   - .github/
   - .obsidian/
   - .vscode/
-  - .venv/
-  - .codex-viewport-check/
 
 # Filename patterns enforced inside specific folders (JS regex, applied to filenames)
 patterns:
@@ -87,4 +84,3 @@ purposes:
   _review/: items awaiting a decision; each must be referenced in meta/QUEUE.md
   _archive/: superseded material, gitignored, only grows
   outputs/: generated artifacts, gitignored
-  .codex-viewport-check/: viewport-test scratch; candidate for archiving
