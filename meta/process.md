@@ -1,14 +1,34 @@
 ---
 title: Working-System Process
 type: process
-updated: 2026-07-03
+updated: 2027-01-02
 ---
 
 # How this project runs
 
-This is the single source of process truth. The Cowork `aa-system` skill and the Kiro
+This is the single source of process truth. The `aa-system` skill package and the Kiro
 steering/hooks point here and add nothing of their own. If a rule changes, it changes
 here and nowhere else.
+
+## Who works here, and where
+
+Sam works on this repository with two agents: **Claude**, which works from GitHub, and
+**Kiro**, which works in Sam's local folder (a OneDrive folder on Sam's PC). Both follow
+this file. The repository is public (GitHub `sam-jennings/Archmage`), and pushing to `main`
+publishes the site at once (GitHub Pages).
+
+- **GitHub `main` is the source of truth.** At the start of every session, fetch and
+  fast-forward the local `main` from `origin/main` before reading or editing anything.
+- **Each change goes on its own branch, cut from fresh `origin/main`, and reaches `main`
+  through a pull request** that Sam reviews and merges. Nothing unfinished is pushed to
+  `main`.
+- **No uncommitted edits are left in the OneDrive folder.** Commit to the branch and push
+  it before the session ends.
+- **Nothing private in the repository:** no real names other than Sam's (other players are
+  "Player 2" and so on), no card-table codes, no testers' logs or the inbox key
+  (`meta/decisions/2026-12-27-shared-card-table.md`).
+- OneDrive can leave a stale `.git/*.lock` or `packed-refs.new`. If no git process is running,
+  delete the stale file and retry.
 
 Contract: **every capture rule below has a matching detection rule in
 `meta/checks/check.mjs`.** Sam never hand-edits anything in `meta/` — the agent
@@ -17,6 +37,7 @@ expected occasionally; the checker surfaces it at the start of the next session.
 
 ## 0 — Session start
 
+0. Fetch and fast-forward `main` from `origin/main` (see "Who works here, and where").
 1. Run `node meta/checks/check.mjs` from the project root. Its output IS the session
    brief: threads table, P1s, open decision propagation, drift flags. Orientation is
    computed, never stored — do not look for a dashboard file.
@@ -69,14 +90,17 @@ retired terms in `canon.yml` are grepped across content folders.
 
 ## 3a — Version control for canon files (mandatory, no exceptions)
 
-Git alone is **not** version control for this project — git ops time out in this
-OneDrive folder (§4) and are not relied on for recovery. Any edit that changes the
+Git history alone is **not** enough for canon files: every old version also gets a
+readable copy. Any edit that changes the
 substance of a canon-bearing file (rulebook, scoring reference, or any file carrying
 a `version:` front-matter field) must, **in the same turn as the edit**:
 
 1. Copy the pre-edit file byte-exact into `_archive/<basename>-v<old-version>-<YYYY-MM-DD>/`
    before overwriting it.
 2. Add an index line for that archive to `_archive/README.md`.
+   (`_archive/` is gitignored and exists only in Sam's local folder. A session working
+   from GitHub can't make the copy; it names the commit that holds the old text in the
+   decision instead, as `2026-12-27-trials-open-power.md` did.)
 3. Bump the `version:` front-matter field on the edited file, and update
    `meta/canon.yml`'s corresponding version field (e.g. `rulebook_version`) to match.
 4. Record the bump as a decision (§3) if it isn't already covered by one, noting old
@@ -97,8 +121,8 @@ touched: `meta/experiments/<slug>/RECORD.md` (what's tested, confirm/kill criter
 exact files to be touched) and `baseline/` — copies of each touched file as it was.
 Content files changed under an experiment get `status: under-test` in front-matter.
 
-**Revert = copy baseline back, set the decision to `reverted`, note why.** Do not
-rely on git for reverts (git ops time out in this OneDrive folder). When an
+**Revert = copy baseline back, set the decision to `reverted`, note why.** The baseline
+copy is the revert path; git history is a second copy, not a replacement. When an
 experiment is confirmed, set the decision to `canon`, delete the experiment folder,
 remove `under-test` markers.
 
@@ -131,13 +155,16 @@ even without notes.
 
 ## 8 — Tool adapters (change here, point there)
 
-- **Cowork:** `skills/aa-system.skill` — trigger description plus "read this file,
-  run the checker, follow the matching section". Domain skills (board-game
-  designer, playtest organiser, game-log review) stay, but their side-effect duties
-  are §1–§5 here. The rulebook manager and card designer were retired on 2027-01-01.
+- **Skill packages:** `skills/aa-system.skill` (first written for Cowork) — trigger
+  description plus "read this file, run the checker, follow the matching section".
+  Domain skills (board-game designer, playtest organiser, game-log review) stay, but
+  their side-effect duties are §1–§5 here. The rulebook manager and card designer were
+  retired on 2027-01-01.
+- **Claude (from GitHub):** follows this file too. The repository has no Claude-specific
+  pointer file; if one is added, it points here like the others.
 - **Kiro:** `.kiro/steering/working-system.md` (same pointer),
   `.kiro/hooks/` (checker on demand and after rulebook edits). The domain skills are
   installed as personal Kiro Crew skills from the packages in `skills/`; change the
   package first, then the installed copy.
-- Neither adapter may restate rules. If an adapter grows logic, that is drift —
+- No adapter may restate rules. If an adapter grows logic, that is drift —
   move it here.

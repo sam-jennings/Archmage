@@ -1,13 +1,25 @@
 ---
 thread: ascension-trials
 status: active
-updated: 2026-12-27
+updated: 2027-01-02
 goal: Reconcile and implement the Ascension Trials configuration model (advanced endgame variant) through the approved Kiro spec, without losing test-functional playability of the current rules.
 next: Run one finished game's Spellbooks through C1 and Undivided Duel (2p), or C1 and Undivided Power (3-4p), and log it.
 hypothesis: The hybrid rebuild (secret allocation retained, 2n-3 power formula, Enchantments 4/8/12, 7 trials) resolves D-AT1; D-AT2 (PT double-count) and D-AT3 (RP tuning) remain open, gated on a live 5-6p + AT playtest.
 ---
 
 # Ascension Trials
+
+## Where this stands - 2027-01-02
+
+- **One table result so far:** session 9 with the rulebook text package (below). No game has
+  been run through C1, Undivided Power or Undivided Duel yet, so `next` stands. Sessions 10-17
+  logged no Trials play.
+- **Companion:** the card table's scores screen opens the Trials companion with every Spellbook
+  entered, records a guess at the winner and whether the result felt fair, and puts the result
+  and each player's power allocation in the game log (`meta/decisions/2026-12-27-shared-card-table.md`).
+  It accepts Echo Spellbooks from three and four players (the Echo switches on trial). The current
+  rulebook text covers 2-5 players, so at six the companion asks for another package.
+- Session 9's result is weak evidence: one person allocated for every seat, so nothing was secret.
 
 ## Session 9 Trials result - 2026-12-27
 
@@ -92,7 +104,10 @@ point-in-time snapshots superseded by the live package. Full detail:
 
 ## Context needed to resume
 
-- **Parked 2026-11-13 (brief 6C, Sam confirmed explicitly). Resume trigger: the v3.1
+- **Update 2027-01-02: the thread is active again** (status `active` since the package review of
+  2026-12-27; the trigger below was met when v3.2 made the v3.1 bundle canon). The test list is the
+  rulebook text, C1, Undivided Power and Undivided Duel; the shortlist notes below are history.
+- *(History)* **Parked 2026-11-13 (brief 6C, Sam confirmed explicitly). Resume trigger: the v3.1
   confirm/kill is decided** (decision `meta/decisions/2026-07-09-v3-1-scoring-economy-bump.md`
   flips to `canon` or `reverted`) — v3.1 changes the scores Trials reads from, so no Trials
   playtest before then.
