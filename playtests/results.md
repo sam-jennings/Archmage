@@ -13,6 +13,7 @@ Kept up by `tools/game-write-up/write-up.mjs`, which rewrites this page. Only th
 
 | Players | Game | Against | Sam went | Games | Won | Came last | Sam's average | Best other score, average |
 |---|---|---|---|---|---|---|---|---|
+| 4 | Plain game, test rules, Echo at four players, Echo without 2 more wilds | 3 computers, Strong | 4th | 1 | 0 | 0 | 18 | 40 |
 | 4 | Plain game, test rules | 3 computers, Strong | 1st | 1 | 0 | 1 | 10 | 27 |
 | 4 | Plain game, test rules | 3 computers, Strong | 4th | 2 | 1 | 1 | 13.5 | 20.5 |
 | 6 | Plain game | 5 computers, Strong | 6th | 1 | 0 | 1 | 8 | 30 |
@@ -37,3 +38,4 @@ With fewer than about ten games in a line, read it as a tally, not a pattern. Le
 | 16 | 2027-01-01 | 4 | 3 computers, Strong | Plain game, test rules | 4th | 22 | won | 21, 11, 14, 22 | 6 + 1 | 10 |  |
 | 17 | 2027-01-01 | 4 | 3 computers, Strong | Plain game, test rules | 1st | 10 | last | 10, 27, 17, 23 | 5 + 2 | 11 |  |
 | 18 | 2027-01-02 | 4 | 3 computers, Strong | Plain game, test rules | 4th | 5 | last | 20, 9, 14, 5 | 6 + 1 | 12 | Followed the computer\'s hint for every card taken |
+| 19 | 2027-01-02 | 4 | 3 computers, Strong | Plain game, test rules, Echo at four players, Echo without 2 more wilds | 4th | 18 | 2nd | 15, 16, 40, 18 | 7 + 2 | 12 |  |
