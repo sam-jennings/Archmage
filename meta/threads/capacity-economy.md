@@ -3,11 +3,77 @@ thread: capacity-economy
 status: active
 updated: 2027-01-02
 goal: Make enchantment pursuit viable without collapsing Drought tension
-next: **Run the first v3.2 playtest — check how the approved rules feel (VENUE OPEN).** Sam approved the v3.1 bundle by designer decision on 2026-11-13; canon is rulebook **v3.2** (now **v3.3**, clarifications only, 2026-11-16) (`meta/decisions/2026-11-13-v3-2-designer-approval.md`; A4 amended so returned cards can be learned the same turn, A6 dropped, flexible wilds + 2–4p Enchantment cap and Source-emptying timing written in). No confirm/kill or rollback any more. Venue: the online card table (`web-apps/v2/table/`) or in person (Tabletopia and Screentop dropped 2027-01-02). Kit: `meta/experiments/vnext-scoring-economy/dry-run-and-session-template.md` (drills D4/D6/D8 updated, D9–D10 added). Play the baseline CLEAN; Array Attunement (`meta/decisions/2026-07-17-array-attunement-tf-gate.md`, proposed) stays a variant for a second half or follow-on session. Still open: Echo tunables (5–6p wild count 4 vs 6; Conjuration under suit dilution), and the four test questions in the kit.
+next: **Play the next game in the rules-on-trial order on the online card table — four players, test rules, with Echo and without the 2 extra wilds (set after session 16) — and log it.** The first v3.2/v3.3 games are played: sessions 5 and 6 live with Player 2, sessions 7–17 solo on the card table (7–9 Sam playing every seat, 10–17 against computer players). What they raised is four-player length and the gap between first and last seat, which the rules on trial (`meta/decisions/2027-01-01-rule-switches.md`, experiment) are testing; none is in the rulebook. Open for Sam: which rules on trial to keep, whether four-player length feels short with people, and whether to try Array Attunement now that plain baseline games exist (see "Where this stands").
 hypothesis: If the round-trip counter redesign (placing a counter casts a spell; picking one up pays for a learning action — Recall becomes the payment, not a step) is pre-validated in the solo rig alongside partial unlearn, then a single combined fix can be chosen on paper and the next live session spent confirming experience rather than exploring options.
 ---
 
 # Capacity economy
+
+## Where this stands — 2027-01-02
+
+**The first v3.2/v3.3 games have been played.** Sessions 5 and 6 (2026-12-26/27) were live
+two-player games with Player 2 on rulebook v3.3 (session 6 with The Schism). Sessions 7–17 were Sam
+alone on the online card table: 7–9 playing every seat, 10–17 against Strong computer players
+(four seats, except session 15 at six). Solo games are kept apart from games with people in every log.
+The confirm/kill is gone (v3.2 approved 2026-11-13), so this is evidence for normal rule changes.
+
+**Rules on trial (experiment, not in the rulebook).** After sessions 11–13 Sam found the Drought
+came too soon from the last seat at four players. The card table now has a switch for each rule
+on trial, behind "Designer options" (`meta/decisions/2027-01-01-rule-switches.md`): the test rules
+(five-card deal at 3–6 players, no wild in the opening Array, end check —
+`2027-01-01-test-rules-short-games.md`), Echo at three and at four players, with or without the
+2 extra wilds (`2027-01-01-echo-at-three.md`, `2027-01-01-echo-at-four.md`), the new
+Transfiguration trade, and one starting counter at 5–6 players. Default everywhere: today's
+rules. These decisions are filed under `thread: expansions`, but the rules are base-game rules.
+
+### Findings so far (most from solo games; one game each unless stated)
+
+- **Length.** Live two-player games took 35–40 minutes. Four-player games against the computer took
+  6–11 minutes with 4–5 turns each before the Drought; Sam rated session 10 "Too short" but
+  wasn't sure whether the computers' quick replies caused it.
+- **Seat.** Simulated Strong players at four win 38% / 25% / 23% / 14% by seat under today's rules;
+  the first seat comes last 15% of the time, the last seat 39%. With the test rules: 29% first,
+  21% last, and the last seat gets 4.6 turns before the Drought instead of 3.5. At the table the
+  last seat won once (session 16, good hand) and the first seat came last once (session 17, poor
+  deal). Session 15 (six players): the last seat had two turns before the Drought.
+- **Quiet turns.** The five-card deal raises turns with nothing learned from 10% to 16% in
+  simulations; always waiting wins 14% against an even 25% (session 14). Sessions 14 and 17
+  each had seats reach the Drought with 0 points.
+- **Computer fault.** The computer players skipped Learning after casting in sessions 10–14;
+  fixed 2027-01-01. Don't compare those scores directly with sessions 15–17.
+- **Enchantments.** In the live games both players built Enchantments (session 5: 4 + 3 cards
+  each). The Enchantment-first seat in session 9 reached 7 counters but had nothing to cast and
+  came last by 6: cards, not counters, were its limit.
+- **Drought length follows discards** (sessions 7–9): the Released Reserve sum matched the
+  Drought length every time; discards ranged 1–7 against the model's 2.
+- **Player 2's objections (Sam disagrees, no change proposed):** capacity changing in the Drought
+  when Enchantments change (sessions 5–6).
+- **Sam's costly choices** are tracked in `simulation/look-ahead/habits.md`: "card taken" has been
+  costly in six separate games and "card bound" in three.
+
+### Watch points from the v3.2 playtest plan, against sessions 5–17
+
+- *Transfiguration still worth playing:* Transfigurations are learned in most games, but are
+  rarely cast (0.07 casts each at three players in simulations). The new trade switch raises that
+  to 0.85. Not settled.
+- *End-game concentration controlled:* no spell longer than 11 cards in 13 games. Last-turn gains
+  were +14 and +13 (sessions 7–8, last turn suggested by Claude) and +16 (session 16). None looks
+  dominant yet.
+- *Low-end scores read sensibly:* 3-card Conjurations scored 0 (session 11); nobody commented.
+- *Enchantment uptake above 2 of 5:* met in the two live games; no five-player game with people yet.
+- *Trips over v3.2 changes:* Player 2 objected to Unlearn changing a spell's type (session 6);
+  Sam asked whether Unlearn can take back single cards (session 7, yes by ruling 1A). No recorded
+  trouble with wilds in runs or the Source running dry mid-turn.
+
+### Open questions for Sam
+
+1. Which rules on trial to keep, change or drop — and for Echo at three and four players, with or
+   without the 2 extra wilds (the decision leaves that choice to Sam).
+2. Does four-player length still feel short in a game with people?
+3. Array Attunement (`2026-07-17-array-attunement-tf-gate.md`, proposed) was held until a clean
+   baseline was played. Plain baseline games now exist: try it as a variant, or keep holding it?
+4. The four test questions at the end of the playtest kit
+   (`meta/experiments/vnext-scoring-economy/dry-run-and-session-template.md`) are still open.
 
 ## Session 9 — 2026-12-27 (Sam solo, three seats, online card table)
 
@@ -104,13 +170,15 @@ removed with a finite +1/+3/+5 ladder, RESHAPE = one counter per spell broken, p
 UNLEARN with proportional capacity loss, the F3 "cannot afford action + loss → blocked" gate,
 and the EMPOWER conversion restriction.
 
-The next step is the **live confirm/kill playtest** (criteria in "## Next playtest goal
+The next step then was the live confirm/kill playtest; v3.2's designer approval replaced it.
+
+## The v3.2 playtest plan (history; played as sessions 5–17, see "Where this stands")
 
 **First v3.2 playtest — check how the approved rules feel.** No verdict flips canon; findings feed
 normal rule changes (decision + version bump). Watch points, kept from the old confirm criteria:
 - **Transfiguration is still worth playing** live (not merely an end-game Reshape target).
 - **The end-game concentration ("T15") play is controlled** — no new dominant exploit replaces it.
-  The rig says RESHAPE-per-spell is a weak bound at 2p (≈+27, `simulation/SCORING_EV_vnext.md`).
+  The rig says RESHAPE-per-spell is a weak bound at 2p (≈+27, `simulation/SCORING_ANALYSIS_2026-07.md` (Part 3)).
 - **Low-end scores read sensibly as integers** (C3 = 0 floor, every other spell ≥ 1).
 - **Enchantment pursuit feels good without Unlimited Capacity** — uptake above 2 of 5 (the
   Session 3 low-water mark) and the Drought stays tense.
