@@ -24,9 +24,14 @@ One row for each choice that cost at least 1 point or 3 percentage points of win
 | 16 (test rules) | 4p, 4th, 22 (won) | 4 | Wild kept out of the Conjuration | 3-card Enchantment with the Wild instead of adding Radiance 4 and the Wild to the Radiance Conjuration | 4.2 points, 20% win |
 | 16 (test rules) | 4p, 4th, 22 (won) | 3 | Wild kept out of the Conjuration | Radiance 10 and 13 added without the Wild | 2.6 points, 4% win |
 | 16 (test rules) | 4p, 4th, 22 (won) | 4 | card taken | Radiance 4 instead of Flux 3 | 2.2 points, 4% win |
+| 17 (test rules) | 4p, 1st, 10 (last) | Bind | card bound | Void 11 instead of Radiance 15 | 1.9 points, 3% win |
+| 17 (test rules) | 4p, 1st, 10 (last) | 3 | card taken | drew from the Source instead of Flux 2 | 1.3 points |
+| 17 (test rules) | 4p, 1st, 10 (last) | 1 | card taken | Aether 2 instead of Aether 6 | 1.0 point, 6% win |
 
 **Re-checked on 2027-01-01** with the second version of the replay, where a Strong player finishes the game instead of a quick one. Every cost above is from that check. Two choices were taken out: the bound card in session 14 (Radiance 10 or Aether 6, too close to call) and the second Conjuration in session 13 (not costly). One was added: keeping the opening Enchantment in round 2 of session 10.
 
 After session 14 (5 games): "card taken" has been costly in 3 separate games (10, 13, 14), so it counts as a habit. In session 14 it was the same thing each time, drawing from the Source with a useful card in the Array. "Card bound" has been costly in 2 games (10, 13) and no longer counts. "Spell rebuilt or not" is at 2 games (10, 14). In all of these games the computers skipped Learning after casting (a table fault).
 
 After session 16 (7 games): "card taken" has been costly in 5 separate games (10, 11, 13, 14, 16). Session 11's was found when the replay began re-checking more choices. "Counter left unused" is at 2 games (14, 16), both in round 5 under the test rules. "Wild kept out of the Conjuration" is new, in 1 game.
+
+After session 17 (8 games): "card taken" has been costly in 6 separate games (10, 11, 13, 14, 16, 17). "Card bound" is at 3 (10, 13, 17), so it counts as a habit again, though binding is where the simulated player is weakest.
