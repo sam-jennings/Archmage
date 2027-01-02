@@ -35,7 +35,7 @@ folders:
 
 # Filename patterns enforced inside specific folders (JS regex, applied to filenames)
 patterns:
-  playtests/: ^(\d{4}-\d{2}-\d{2}-session-\d+\.md|\.gitkeep)$
+  playtests/: ^(\d{4}-\d{2}-\d{2}-session-\d+\.md|results\.md|\.gitkeep)$
   skills/: \.skill$
   meta/decisions/: ^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$
   meta/threads/: ^[a-z0-9-]+\.md$
@@ -56,6 +56,7 @@ sources_of_truth:
 purposes:
   meta/: all process state — agent-written, script-checked
   playtests/: one detail file per session; front-matter goal/verdict is the index
+  playtests/results.md: one row for every logged game and a tally by seat — written by tools/game-write-up/write-up.mjs; only its Note column is edited by hand
   playtests/plans/: forward-looking session plans (type: plan, status: draft|active|done) — not session logs, so outside the playtests/ filename pattern
   rulebook/: rules, glossary, scoring, trials variant, lore
   board/: physical components — A3 board PDF, printable reference cards
@@ -71,6 +72,7 @@ purposes:
   ascension-trials/design-history/: proposals, critiques, audits, selection plans and shortlists (the numbered ASCENSION_TRIALS_01..08 docs, formerly in _review/) — moved here since they're a dedicated, ongoing design trail, not generic pending-decision material
   tests/: property-based tests (hand-checker)
   tools/: designer-only analysis tools — never player-facing
+  tools/game-write-up/: turns a finished online game into a session note and a row in playtests/results.md, from its table code (never written down here, the repo is public)
   skills/: .skill packages (Cowork adapter + domain skills)
   course-knowledge/: read-only course material
   expansion/: expansion concepts at various stages (gate lifted 2026-07-16; only Ascension Trials confirmed, no settled sequencing); index EXPANSION_INDEX.md is the map
