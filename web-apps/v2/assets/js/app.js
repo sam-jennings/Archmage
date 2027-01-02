@@ -27,12 +27,18 @@ function themeButton() {
   return button;
 }
 
+// A card table opened on this device in the last 12 hours: a way back to it from every other page.
+const table = page === 'table' ? null : store.get('table:open', null);
+const tableLink = () => (table && /^[A-Z0-9]+$/.test(table.code) && Date.now() - table.at < 12 * 3600e3
+  ? h('a', { class: 'ax-totable', href: url('table/index.html') + '#' + table.code }, t('backToTable')) : null);
+
 const top = document.getElementById('top');
 if (top) {
   clear(top).append(
     h('a', { class: 'ax-skip', href: '#main' }, t('skip')),
     h('a', { class: 'ax-brand', href: url(SITE.home) }, SITE.title),
     versionBadge(),
+    ...[tableLink()].filter(Boolean),
     h('nav', { class: 'ax-nav', 'aria-label': t('navLabel') }, SITE.nav.map((item) => h('a', { href: url(item.href), 'aria-current': item.key === page ? 'page' : null }, t('nav.' + item.key)))),
     themeButton(),
   );

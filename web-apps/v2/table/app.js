@@ -3,7 +3,7 @@
 import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
-import { SWITCHES, TEST_RULES, rulesFor, hasRule, staying, handSizeFor, DECKS, worksAt, finalRound, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
+import { SWITCHES, TEST_RULES, rulesFor, hasRule, staying, handSizeFor, DECKS, worksAt, finalRound, turnsLeft, droughtNear, sinceTurn, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
 import { LEVELS, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
@@ -221,6 +221,45 @@ function latest(log) {
   const from = before.findLastIndex((e) => marks.includes(e.k));
   return before.slice(from + 1).map((e) => logLine(e)).join('. ') || logLine(last);
 }
+/** One player's turn as a line: "**Ben** took Void 8 · learned Conjuration (3)". */
+function sinceLine({ p, moves }) {
+  const name = who(p) + ' ';
+  const say = moves.filter((e) => e.k !== 'drought').map((e) => { const line = logLine(e); return e.p === p && line.startsWith(name) ? line.slice(name.length) : line; });
+  return h('li', null, h('b', null, who(p)), ' ' + (say.join(' · ') || S.since.nothing));
+}
+let recap = { at: null, open: true }; // open when your turn starts, until your first move; then a tap opens it again
+/** Under the title: what the others did since your last turn, or the latest move. */
+function lately(s, news) {
+  if (!news || s.players.length < 2 || !news.turns.length) return h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log));
+  // The turn being played now has nothing to show until its first move.
+  const turns = news.now || news.turns.at(-1).moves.length ? news.turns : news.turns.slice(0, -1);
+  const list = turns.length ? h('ul', { class: 'ct-since' }, turns.map(sinceLine)) : null;
+  if (!news.now) return h('div', { class: 'ct-last', 'aria-live': 'polite' }, list || latest(s.log));
+  const moved = s.log.length > news.at + 1;
+  const key = s.startedAt + ':' + news.at + ':' + moved;
+  if (recap.at !== key) recap = { at: key, open: !moved };
+  return h('div', { class: 'ct-last' },
+    moved ? h('p', { 'aria-live': 'polite' }, latest(s.log)) : null,
+    btn(S.since.title, () => { recap.open = !recap.open; paint(); }, 'quiet ct-sincebtn', { 'aria-expanded': String(recap.open), 'data-fk': 'since' }),
+    recap.open ? list : null);
+}
+/** The Drought: a warning when it's near, a notice when it starts, then how many turns are left. */
+function droughtNote(s, p, news) {
+  const D = S.dry;
+  const whose = isYou(p) ? D.your : fill(D.their, { name: who(p) });
+  if (s.phase === 'main') { const near = droughtNear(s, p); return near ? h('p', { class: 'ct-dry', role: 'status' }, fill(D[near], { n: s.source.length, whose })) : null; }
+  if (s.phase !== 'drought') return null;
+  const turns = turnsLeft(s);
+  const mine = turns.filter((q) => q === p).length;
+  const now = s.turn === p;
+  const say = [(news || sinceTurn(game.steps, p)).drought ? D.began : null];
+  if (turns.length) {
+    if (!solo()) say.push(!now && !mine ? D.none : now && mine === 1 ? D.lastNow : fill(now ? D.leftNow : D.left, { n: mine }));
+    if (turns.length > 1 || !now || solo()) say.push(fill(D.all, { n: turns.length }));
+    if (s.expansion) say.push(D.about);
+  }
+  return say.some(Boolean) ? h('p', { class: 'ct-dry', role: 'status', dataset: { on: say[0] ? '' : null } }, say.filter(Boolean).join(' ')) : null;
+}
 function showLog() {
   const lines = game.table.log.slice().reverse();
   const box = dialog(S.logTitle, [lines.length ? h('ol', { class: 'ct-log' }, lines.map((e) => h('li', { dataset: { k: e.k } }, logLine(e)))) : h('p', null, S.logEmpty), btn(S.close, () => box.close(''))]);
@@ -292,7 +331,10 @@ function showMore() {
       btn(S.more.finish, async () => { box.close(''); if (await confirmBox(S.ask.titleSoft, [S.more.finishAsk], S.ask.yes)) act({ t: 'finish' }); }),
     ] : null,
     earlier().length ? [h('h3', null, S.past.title), pastButtons(() => box.close(''))] : null,
-    h('a', { class: 'ax-btn', href: url('index.html') }, S.more.leave),
+    // The site's menu is out of the way during a game, so what it offered is here.
+    h('a', { class: 'ax-btn', href: url('rules/index.html'), target: '_blank', rel: 'noopener' }, S.more.rules),
+    btn(document.querySelector('.ax-theme').title, () => { document.querySelector('.ax-theme').click(); box.close(''); }),
+    h('a', { class: 'ax-btn', href: url('index.html'), onclick: () => store.set('table:open', null) }, S.more.leave),
     btn(S.close, () => box.close(''), 'primary'),
   ]);
 }
@@ -521,13 +563,37 @@ function pile(key, name, count, top, tappable) {
     ? h('button', { type: 'button', class: 'ct-pile', 'aria-label': say, 'aria-pressed': String(sel.pile === key), dataset: { fk: 'pile-' + key }, onclick: () => { sel = { ...none(), pile: sel.pile === key ? null : key }; paint(); } }, text)
     : h('div', { class: 'ct-pile', role: 'img', 'aria-label': say }, text);
 }
-function shared(s, mine) {
+let scoresOpen = false;
+let scoresMoved = false; // it slides in once, not every time the table is drawn again
+let tableOpen = false; // the score table at the foot of the panel
+function showScores(yes) { scoresOpen = yes; scoresMoved = yes; paint(); scoresMoved = false; main.querySelector(yes ? '.ct-pane h2' : '.ct-scoretab')?.focus({ preventScroll: true }); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scoresOpen && !document.querySelector('dialog[open]')) showScores(false); });
+/** The tab at the side of the table, and the panel it pulls out: everyone's score, spell by spell, highest first. */
+const scoreTab = () => btn(S.scores.tab, () => showScores(!scoresOpen), 'quiet ct-scoretab', { 'aria-expanded': String(scoresOpen), 'data-fk': 'scores' });
+function scorePane(s) {
+  if (!scoresOpen) return null;
+  const rows = s.players.map((q, i) => ({ q, i, all: score(s, i) })).sort((a, b) => b.all - a.all);
+  const line = (name, pts) => h('li', null, h('span', null, name), h('b', null, t('pts', { n: pts })));
+  const help = h('details', { class: 'ct-help', open: tableOpen || null }, h('summary', null, S.scores.table), scoreTable(groupFor(s.players.length, s.rules).id));
+  help.addEventListener('toggle', () => { tableOpen = help.open; });
+  return [h('div', { class: 'ct-scrim', onclick: () => showScores(false) }),
+    h('aside', { class: 'ct-pane', 'aria-label': S.scores.title, dataset: { slide: scoresMoved ? '' : null } },
+      h('header', null, h('h2', { tabindex: -1 }, S.scores.title), btn('×', () => showScores(false), 'quiet', { 'aria-label': S.scores.close, 'data-fk': 'scores-close' })),
+      rows.map(({ q, i, all }) => {
+        const other = all - q.book.reduce((n, sp) => n + spellPoints(sp), 0);
+        return h('section', { dataset: { you: isYou(i) ? '' : null } }, h('h3', null, h('span', null, who(i)), h('b', null, t('pts', { n: all }))),
+          q.book.length || other ? h('ul', null, q.book.map((sp) => line(spellName(sp, sp.cards.length), spellPoints(sp))), other ? line(S.scores.other, other) : null) : h('p', { class: 'ax-note' }, S.scores.none));
+      }), help)];
+}
+let hints = store.get('table:hints', false); // marks cards in the Array that fit what you have picked
+function shared(s, mine, p) {
   const next = mine && !sel.pile && !sel.hand.length && !sel.spell; // show where to tap
   const collect = next && step(s) === 'collection';
   const glow = (yes) => ({ go: yes ? '' : null });
   if (s.released) return h('section', { class: 'ct-shared ct-shared-dry', dataset: glow(collect), 'aria-label': S.released }, pile('source', S.released, s.released.length, null, mine));
+  const fits = hints && inPlay(s) ? fitting(s, p, s.array.filter(Boolean)) : [];
   const slot = (id) => (id
-    ? face(id, { fk: 'array-' + id, on: sel.pile === id, onclick: mine ? () => { sel = { ...none(), pile: sel.pile === id ? null : id }; paint(); } : null })
+    ? face(id, { fits: fits.includes(id), fk: 'array-' + id, on: sel.pile === id, onclick: mine ? () => { sel = { ...none(), pile: sel.pile === id ? null : id }; paint(); } : null })
     : h('span', { class: 'ct-card ct-none' }));
   // The frame holds what you can collect from. The Reserve stands outside it.
   return h('div', { class: 'ct-supply' }, h('section', { class: 'ct-shared', dataset: { ...glow(collect), array: next && s.trade && !s.trade.discard ? '' : null }, 'aria-label': S.array },
@@ -603,23 +669,25 @@ function rift(s, p) {
 const split = (r) => { const left = r.cards.filter((id) => id !== sel.tithe); return [left.filter((id) => !sel.moved.includes(id)), left.filter((id) => sel.moved.includes(id))]; };
 /** With three or more opponents a phone shows one line each; a tap opens that Spellbook. */
 let openBooks = [];
-function rival(s, p) {
+function rival(s, p, news) {
+  const tag = (sp) => (news?.spells[sp.id] ? h('span', { class: 'ct-mark', dataset: { news: '' } }, S.since[news.spells[sp.id]]) : null);
   const r = s.players[p];
   const many = s.players.length > 3;
   const isOpen = openBooks.includes(p);
+  const fresh = many && !isOpen && r.book.some((sp) => news?.spells[sp.id]);
   const on = s.turn === p ? s.casts : [];
   return h('section', { class: 'ct-rival', dataset: { on: s.players.length > 2 && inPlay(s) && actor(s) === p ? '' : null, open: isOpen ? '' : null } },
     many ? h('button', { type: 'button', class: 'ct-fold', 'aria-expanded': String(isOpen), 'aria-label': fill(S.openBook, { name: who(p) }), dataset: { fk: 'book-' + p }, onclick: () => { openBooks = toggle(openBooks, p); paint(); } }) : null,
-    label(who(p), badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: score(s, p) }))),
-    h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true), marks(s, p, sp))) : h('p', { class: 'ct-empty' }, S.theirBook)));
+    label(who(p), fresh ? h('span', { class: 'ct-news', role: 'img', 'aria-label': S.since.rival }) : null, badge(s, p), h('span', null, fill(S.theirHand, { n: r.hand.length })), h('span', null, t('counters', { n: r.counters }) + (r.soon ? ' (' + fill(S.soon, { n: r.soon }) + ')' : '')), h('b', null, t('pts', { n: score(s, p) }))),
+    h('div', { class: 'ct-book' }, r.book.length ? r.book.map((sp) => h('div', { class: 'ct-spell' }, spellView(sp, on.includes(sp.id) ? token('on') : null, true, tag(sp)), marks(s, p, sp))) : h('p', { class: 'ct-empty' }, S.theirBook)));
 }
-/** Hand cards that would make a spell with what is picked now. Silent until something is picked. */
-function fitting(s, p) {
+/** Cards (your hand, unless others are given) that would make a spell with what is picked now. Silent until something is picked. */
+function fitting(s, p, from = s.players[p].hand) {
   const m = s.players[p];
   const sp = m.book.find((x) => x.id === sel.spell);
   if (sel.part.length || (!sp && sel.hand.length < RULES.limits.minSpellSize - 1)) return [];
   const base = [...(sp ? sp.cards : []), ...sel.hand];
-  return m.hand.filter((id) => !sel.hand.includes(id) && readings([...base, id], sp ? asGrown(sp, m.school) : null, enchMax()).length);
+  return from.filter((id) => !sel.hand.includes(id) && readings([...base, id], sp ? asGrown(sp, m.school) : null, enchMax()).length);
 }
 function mine(s, p) {
   const m = s.players[p];
@@ -633,7 +701,7 @@ function mine(s, p) {
   const castable = (sp) => s.turn === p && step(s) === 'casting' && !s.trade && !s.peek && sp.kind && sp.kind !== 'enchantment' && !check(s, { t: 'cast', p, spell: sp.id }).length;
   const canTap = live || (s.phase === 'binding' && !m.bound);
   return [
-    h('section', { class: 'ct-mine' },
+    h('section', { class: 'ct-mine' }, live ? scoreTab() : null,
       label(S.book, badge(s, p), h('b', null, t('pts', { n: score(s, p) }))),
       h('div', { class: 'ct-book' }, m.book.length ? m.book.map((sp) => h(live ? 'button' : 'div', {
         type: live ? 'button' : null, class: 'ct-spell', 'data-ready': castable(sp) ? '' : null, 'aria-pressed': live ? String(sel.spell === sp.id) : null, dataset: { fk: sp.id },
@@ -692,8 +760,9 @@ function bar(s, p) {
     const list = n ? readings(all, spell && asGrown(spell, m.school), enchMax()) : [];
     const about = (r) => spellShort(r, all.length) + '. ' + RULES.spells[r.kind].pattern + '.';
     const fits = fitting(s, p).length;
+    const arrayFits = hints && s.array.some(Boolean) && fitting(s, p, s.array.filter(Boolean)).length;
     const few = !spell && n < RULES.limits.minSpellSize;
-    const made = (list[0] ? about(list[0]) : n ? (few ? fill(S.pickMore, { n: RULES.limits.minSpellSize - n }) : S.noSpellYet) : spell.kind ? about({ ...spell, pts: spellPoints(spell) }) : S.notSpell + '.') + (fits ? ' ' + S.marked : n >= RULES.limits.minSpellSize - 1 && few ? ' ' + S.noneFit : '');
+    const made = (list[0] ? about(list[0]) : n ? (few ? fill(S.pickMore, { n: RULES.limits.minSpellSize - n }) : S.noSpellYet) : spell.kind ? about({ ...spell, pts: spellPoints(spell) }) : S.notSpell + '.') + (fits ? ' ' + S.marked : arrayFits ? ' ' + S.hints.array : n >= RULES.limits.minSpellSize - 1 && few ? ' ' + S.noneFit : '');
     const change = list.length ? changeNote(s, { ...(spell ? { t: 'empower', spell: spell.id, ...(back ? { back } : {}) } : { t: 'learn' }), p, cards: sel.hand, pick: pickOf(list[0]) }) : null;
     if (!myTurn || s.rift) return out([made, change], clearBtn);
     const buttons = [];
@@ -762,7 +831,7 @@ function bar(s, p) {
   ];
   const say = s.trade ? (s.trade.discard ? fill(S.say.trade, { d: t('cards', { n: s.trade.discard }), t: t('cards', { n: s.trade.take }) }) : fill(S.say.tradeTake, { n: s.trade.take }))
     : s.swap ? S.say.swap : s.delayed && !s.collected && s.phase === 'main' ? S.say.delayed
-    : canContinue(s, p) ? S.seals.offer : now === 'collection' ? (s.released && m.aside ? S.say.aside : s.released && m.song === 'now' ? S.say.song : s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection)
+    : canContinue(s, p) ? S.seals.offer : now === 'collection' ? (s.released && m.aside ? S.say.aside : s.released && m.song === 'now' ? S.say.song : s.released ? fill(S.say.collectionDrought, { n: drawSize(s) }) : S.say.collection + (hints && m.hand.length ? ' ' + S.hints.pick : ''))
       : s.lastTurn ? (s.expansion && s.ending === 'rift' ? S.say.lastRift : S.say.lastTurn)
         : now === 'casting' ? (canCast ? S.say.casting : S.say.castingNone) : free > 0 ? S.say.learning : S.say.spent;
   return out(say, extra, btn(S.do.end, endTurn, s.collected && !canContinue(s, p) && !s.trade && !s.swap ? 'primary' : ''));
@@ -1206,7 +1275,8 @@ function table(s) {
   const [book, hand] = mine(s, p);
   const under = bar(s, p);
   // On a phone, what you tap comes first (the shared cards, then your Spellbook); the others' Spellbooks follow.
-  const rivals = s.phase === 'schools' ? null : h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i)));
+  const news = live && !solo() ? sinceTurn(game.steps, p) : null;
+  const rivals = s.phase === 'schools' ? null : h('div', { class: 'ct-rivals', dataset: { n: s.players.length - 1 } }, others(s, p).map((i) => rival(s, i, news)));
   noticed = notice(s);
   if (noticed) under.prepend(h('p', { class: 'ct-notice', role: 'status' }, noticed));
   const track = s.phase === 'drought' ? [get, 'learning'] : [get, 'casting', 'learning'];
@@ -1219,14 +1289,16 @@ function table(s) {
         live && ruleTag(s) ? h('span', { class: 'ct-variant' }, ruleTag(s)) : null,
         live && hasEcho(s) ? h('span', { class: 'ct-variant' }, S.switches.echo) : null,
         live ? h('ol', { class: 'ct-track' }, track.map((k) => h('li', { 'aria-current': k === now ? 'step' : null }, S.steps[k]))) : null),
-      h('p', { class: 'ct-last', 'aria-live': 'polite' }, latest(s.log)),
-      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !undoable() || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, btn(S.do.more, showMore, 'quiet'))),
+      lately(s, news),
+      h('div', { class: 'ct-tools' }, btn(S.do.undo, undo, 'quiet', { disabled: !undoable() || busy }), btn(S.do.notes, showNotes, 'quiet'), btn(S.do.spells, showSpells, 'quiet'), s.expansion === 'schools' && s.phase !== 'schools' ? btn(S.do.schools, showSchools, 'quiet') : null, s.rites ? btn(S.do.rites, showRites, 'quiet') : null, s.expansion === 'duels' ? btn(S.do.duels, showDuels, 'quiet') : null, s.expansion === 'seals' ? btn(S.do.rituals, showRituals, 'quiet') : null, live && !s.released ? btn(hints ? S.hints.on : S.hints.off, () => { hints = !hints; store.set('table:hints', hints); paint(); }, 'quiet', { title: S.hints.label, 'data-fk': 'hints' }) : null, btn(S.do.more, showMore, 'quiet'))),
+    live ? droughtNote(s, p, news) : null,
     solo() ? soloTabs(s, p) : null,
     ['binding', 'schools'].includes(s.phase) && earlier().length ? h('section', { class: 'ct-kept' }, h('p', null, S.past.kept), btn(S.past.last, () => look(earlier().at(-1).table.startedAt), 'quiet')) : null,
     s.phase === 'binding' && s.rules ? h('section', { class: 'ct-how' }, h('h2', null, S.switches.inGame), h('ul', null, ruleLines(s.rules))) : null,
     s.phase === 'binding' && !store.get('table:seen', false) ? h('section', { class: 'ct-how' }, h('h2', null, S.howTitle), howList(), btn(S.gotIt, () => { store.set('table:seen', true); paint(); })) : null,
-    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [narrow.matches ? null : rivals, h('div', { class: 'ct-mid' }, s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek) : null, book, narrow.matches ? rivals : hand)]),
-    narrow.matches ? h('div', { class: 'ct-dock' }, hand, under) : under);
+    h('div', { class: 'ct-table' }, s.phase === 'schools' ? market(s, p) : [narrow.matches ? null : rivals, h('div', { class: 'ct-mid' }, s.peek && live ? peekView(s, p) : null, s.rift && live ? rift(s, p) : null, s.duel && live && !(s.peek && s.peek.kind === 'spoils' && s.peek.p === p) ? duelView(s, p) : null, s.phase === 'binding' || live || lookBack ? shared(s, live && s.turn === p && !s.rift && !s.peek, p) : null, book, narrow.matches ? rivals : hand)]),
+    narrow.matches ? h('div', { class: 'ct-dock' }, hand, under) : under,
+    live ? scorePane(s) : null);
 }
 
 let wasMine = false;
@@ -1266,6 +1338,7 @@ function paint() {
       : !playing ? waiting() : board ? table(s) : results(s));
   if (down) { const hand = main.querySelector('.ct-dock .ct-hand'); if (hand) hand.scrollTop = down; }
   if (at) { const again = main.querySelector(`[data-fk="${CSS.escape(at)}"]`); if (again) again.focus({ preventScroll: true }); }
+  if (code && live.table && seat() >= 0) store.set('table:open', { code, at: Date.now() }); // the site's other pages then offer a way back
   document.title = (mineNow ? '● ' : '') + S.title + ' · ' + SITE.title;
 }
 

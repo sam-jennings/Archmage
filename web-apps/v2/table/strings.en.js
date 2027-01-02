@@ -191,6 +191,18 @@ export const S = {
   },
 
   bind: { say: 'Choose 1 card from your hand for the Arcane Reserve.', done: 'Waiting for {name} to choose a card.', go: 'Put {card} in the Reserve', theirs: 'Already chosen: {name}.' },
+  since: { title: 'Since your last turn', nothing: 'did nothing', new: 'New', changed: 'Changed', rival: 'New or changed spells' },
+  dry: {
+    began: 'The Drought has begun. Nothing can be cast from now on.',
+    now: 'The Source is down to its last card. Collecting it starts the Drought, so you can’t cast this turn.',
+    sure: ['{n} card left in the Source. The Drought will start before {whose} next turn.', '{n} cards left in the Source. The Drought will start before {whose} next turn.'],
+    maybe: ['{n} card left in the Source. If spells are cast, the Drought could start before {whose} next turn.', '{n} cards left in the Source. If spells are cast, the Drought could start before {whose} next turn.'],
+    your: 'your', their: '{name}’s',
+    lastNow: 'This is your last turn.', leftNow: 'You have {n} turns left, counting this one.', left: ['You have {n} turn left.', 'You have {n} turns left.'], none: 'You have no turns left.',
+    all: ['{n} turn left in the game.', '{n} turns left in the game.'], about: 'Some effects can change this.',
+  },
+  scores: { tab: 'Scores', title: 'Scores now', close: 'Close the scores', none: 'No spells yet', other: 'Other points', table: 'What each spell scores' },
+  hints: { on: 'Hints: on', off: 'Hints: off', label: 'Mark cards in the Array that fit what you pick', pick: 'Pick cards first to see what fits.', array: 'Nothing in your hand finishes this, but the marked Array cards would.' },
   say: {
     collection: 'Collect 1 card: tap the Source or a card in the Array.',
     collectionDrought: ['Collect {n} card: tap the Released Reserve.', 'Collect {n} cards: tap the Released Reserve.'],
@@ -258,7 +270,7 @@ export const S = {
   pick: { title: 'Which spell is it?', run: '{spell}, {lo} to {hi}' },
   reshape: { title: 'Reshape', pick: 'Choose the spells to break down. Each one costs 1 counter.', next: 'Break them down', sort: 'Pick cards for each new spell. Every card must be used.', make: 'Make {spell}', makeNone: 'Pick 3 or more cards', drop: 'Undo this one', left: ['{n} card left to place', '{n} cards left to place'], done: 'Finish reshape' },
 
-  more: { title: 'Table', code: 'Table code: {code}', counters: 'Your counters', countersNote: 'The table keeps count for you. Change it only if a rule you’re testing needs it.', finish: 'End the game now', discard: ['Discard the card you picked', 'Discard the {n} cards you picked'], leave: 'Leave (the game is kept)', finishAsk: 'End the game and add up the scores?', rules: 'Spells and points', less: 'One counter fewer', plus: 'One counter more' },
+  more: { rules: 'Rulebook (opens in a new tab)', title: 'Table', code: 'Table code: {code}', counters: 'Your counters', countersNote: 'The table keeps count for you. Change it only if a rule you’re testing needs it.', finish: 'End the game now', discard: ['Discard the card you picked', 'Discard the {n} cards you picked'], leave: 'Leave (the game is kept)', finishAsk: 'End the game and add up the scores?', rules: 'Spells and points', less: 'One counter fewer', plus: 'One counter more' },
   notes: { title: 'Your notes', heading: 'Notes', say: 'Write down a thought. Only you see your notes until the scores. Then everyone does, and they go into the playtest log, which any player can copy or send to the game’s designer.', save: 'Save note', saved: 'Saved.', remove: 'Delete', add: 'Add a note', none: 'No notes this game.', before: 'before the first turn', after: 'after the game' },
   past: { old: 'An earlier game at this table', title: 'Earlier games at this table', last: 'See the last game’s scores', kept: 'The last game is kept. You can still copy its log, or add notes and answers.', line: 'Game {n}: {scores}', back: 'Back to the table', backTurn: 'Back to the table: your turn' },
   logTitle: 'Moves', logEmpty: 'Nothing yet.', close: 'Close',

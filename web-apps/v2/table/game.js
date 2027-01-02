@@ -721,6 +721,77 @@ export function finalRound(s) {
   return s.released.length - toDraw < n;
 }
 
+/**
+ * The seats still to play in the Drought, this turn first: [2, 0, 1] is three more turns. It counts on everyone
+ * collecting, as they must. Empty outside the Drought, and in The Schism, which plays the Drought in its own way.
+ */
+export function turnsLeft(s) {
+  if (s.phase !== 'drought' || s.expansion === 'schism') return [];
+  const n = s.players.length;
+  const aside = s.players.map((x) => !!x.aside); // collected instead of a card from the pile
+  let left = s.released.length;
+  const turns = [];
+  for (let p = s.turn; ; p = (p + 1) % n) {
+    if (turns.length || !s.collected) { if (aside[p]) aside[p] = false; else left -= 1; }
+    turns.push(p);
+    if (left <= 0 || (hasRule(s, 'endcheck') && (p + 1) % n === s.first && left < n)) return turns;
+  }
+}
+/**
+ * How near the Drought is for player `p`: 'now' (collecting this turn starts it), 'sure' (it starts before their next
+ * turn even if nobody casts), 'maybe' (it does if the spells on the table are cast), or null.
+ */
+export function droughtNear(s, p) {
+  if (s.phase !== 'main' || s.expansion === 'schism' || s.rift || s.peek) return null;
+  const n = s.players.length;
+  const now = s.turn === p;
+  const cards = s.source.length;
+  if (now && !s.collected && !s.delayed && cards <= 1) return 'now';
+  const seats = Array.from({ length: now ? n : (p - s.turn + n) % n }, (_, i) => (s.turn + i) % n);
+  const collect = seats.filter((q) => q !== s.turn || !s.collected).length;
+  if (cards <= collect) return 'sure';
+  const casts = seats.reduce((sum, q) => {
+    const x = s.players[q];
+    const mine = q === s.turn;
+    if (mine && step(s) === 'learning') return sum;
+    const uses = x.book.filter((sp) => sp.kind && sp.kind !== 'enchantment' && !(mine && s.casts.includes(sp.id)))
+      .map((sp) => { const fx = castEffect(sp, x.school, { rules: s.rules }); return (fx.draw || 0) + (fx.take || 0); }).sort((a, b) => b - a);
+    return sum + uses.slice(0, mine ? countersLeft(s, q) : x.counters + x.soon).reduce((a, b) => a + b, 0);
+  }, 0);
+  return cards <= collect + casts ? 'maybe' : null;
+}
+/**
+ * What happened since player `p`'s last turn ended, read from replay().steps: the other turns in order, which spells
+ * are new or changed, and whether the Drought is news. It stays the same through the whole of `p`'s own turn.
+ */
+export function sinceTurn(steps, p) {
+  const s = steps.at(-1).s;
+  const { log } = s;
+  const opens = (e) => e.k === 'turn' || e.k === 'rift';
+  const mine = log.flatMap((e, i) => (e.k === 'turn' && e.p === p ? [i] : []));
+  const now = mine.length > 0 && !log.slice(mine.at(-1) + 1).some(opens);
+  const last = now ? mine.at(-2) : mine.at(-1);
+  let from = log.findIndex((e, i) => (last == null ? ['begins', 'severance'].includes(e.k) : i > last && opens(e)));
+  if (from < 0) from = log.length;
+  const turns = [];
+  for (const e of log.slice(from, now ? mine.at(-1) : log.length)) {
+    if (opens(e)) turns.push({ p: e.p, moves: [] });
+    else if (turns.length) turns.at(-1).moves.push(e);
+  }
+  const base = steps.find((x) => x.s.log.length > from)?.s || s;
+  const spells = {};
+  s.players.forEach((x, q) => {
+    if (q === p) return;
+    for (const sp of x.book) {
+      const old = base.players[q].book.find((y) => y.id === sp.id);
+      if (!old) spells[sp.id] = 'new';
+      else if (old.cards.length !== sp.cards.length || !old.cards.every((c) => sp.cards.includes(c))) spells[sp.id] = 'changed';
+    }
+  });
+  const dry = log.findIndex((e) => e.k === 'drought');
+  return { at: now ? mine.at(-1) : -1, now, turns, spells, drought: dry >= 0 && dry > (now ? from : last ?? -1) };
+}
+
 function startTurn(s, p) {
   s.turn = p; s.casts = []; s.used = 0;
   s.delayed = false; s.recalled = false; s.riteDone = false; s.dryTurn = s.phase === 'drought';

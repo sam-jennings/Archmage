@@ -15,7 +15,7 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 /* While playing, the table gets the screen. */
 .ct-playing .ax-top { position: static; }
 [data-page='table'] .ax-foot { display: none; }
-.ct-page { max-width: 34rem; min-height: calc(100dvh - var(--ax-top-h) - 1px); margin: 0 auto; padding: var(--ax-sp-2) var(--ax-sp-3) 0; display: flex; flex-direction: column; gap: var(--ax-sp-2); }
+.ct-page { max-width: 34rem; min-height: 100dvh; margin: 0 auto; padding: var(--ax-sp-2) var(--ax-sp-3) 0; display: flex; flex-direction: column; gap: var(--ax-sp-2); }
 .ct-turn { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--ax-sp-2); }
 .ct-turn h1 { font-size: 1.125rem; letter-spacing: 0.02em; }
 .ct-turn > span { font-size: var(--ax-fs-small); color: var(--ax-text-soft); }
@@ -23,6 +23,14 @@ textarea.ct-input { padding: var(--ax-sp-2); }
 .ct-track li { margin: 0; font-family: var(--ax-font-display); font-weight: 600; font-size: 0.75rem; color: var(--ax-text-dim); border-bottom: 2px solid transparent; }
 .ct-track li[aria-current] { color: var(--ax-gold); border-color: var(--ax-gold); }
 .ct-last { font-size: var(--ax-fs-small); line-height: 1.25; color: var(--ax-text-soft); }
+.ct-since { list-style: none; padding: 0; margin: 0; }
+.ct-since li { margin: 0; padding: 2px 0; }
+.ct-since b { color: var(--ax-text); font-weight: 600; }
+.ct-sincebtn { min-height: 0; padding: 4px 0; font-size: 0.75rem; }
+.ct-sincebtn::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ct-sincebtn[aria-expanded='true']::after { margin-bottom: 0; transform: rotate(-135deg); }
+.ct-dry { padding: 6px 10px; border: 1px solid var(--ax-line-strong); border-left: 3px solid var(--ax-gold); border-radius: var(--ax-r-sm); font-size: var(--ax-fs-small); line-height: 1.3; color: var(--ax-text); }
+.ct-dry[data-on] { border-color: var(--ax-gold); background: var(--ax-gold-wash); font-weight: 600; }
 .ct-tools { display: flex; justify-content: space-between; margin: 0 calc(-1 * var(--ax-sp-2)) -6px; }
 .ct-tools .ax-btn { letter-spacing: 0.05em; }
 
@@ -142,7 +150,11 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-spell-does { display: flex; flex-wrap: wrap; gap: 0 var(--ax-sp-2); width: 0; min-width: 100%; margin-top: 2px; font-size: 0.875rem; line-height: 1.15; color: var(--ax-text-soft); }
 .ct-spell[data-ready] .ct-spell-does span { color: var(--ax-gold); font-weight: 600; }
 .ct-spell-name { display: block; width: 0; min-width: 100%; margin-top: 5px; font-size: 0.9375rem; line-height: 1.1; color: var(--ax-text-soft); }
-.ct-spell-does b { color: var(--ax-gold); white-space: nowrap; }
+.ct-spell-does { align-items: center; row-gap: 3px; }
+.ct-spell-does b { padding: 1px 7px 2px; border-radius: 999px; background: var(--ax-gold); color: var(--ax-on-gold, #1a1330); font-size: 0.9375rem; white-space: nowrap; }
+.ct-spell-does .ct-mark { display: inline-block; margin: 0; }
+.ct-mark[data-news] { border-color: var(--ax-gold-bright); color: var(--ax-gold); font-weight: 600; }
+.ct-news { width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--ax-gold-bright); }
 .ct-rivals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ax-sp-2); }
 /* Two opponents: one line of spells each, which slides sideways, so your own cards stay in reach. */
 .ct-rivals[data-n='2'] .ct-rival { padding: 6px 8px; border: 1px solid var(--ax-line); border-radius: var(--ax-r-md); }
@@ -234,13 +246,35 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
 .ct-question > * + * { margin-top: var(--ax-sp-1); }
 .ct-ends { display: flex; justify-content: space-between; }
 
-/* On a phone the site menu gives its space to the table, and can't be tapped by accident. */
+/* The scores: a tab at the right edge pulls out a panel. */
+.ct-mine { position: relative; }
+.ct-scoretab { position: absolute; z-index: 5; right: calc(-1 * var(--ax-sp-3)); top: 34px; min-height: 84px; padding: 10px 4px; writing-mode: vertical-rl; border: 1px solid var(--ax-gold); border-right: 0; border-radius: var(--ax-r-sm) 0 0 var(--ax-r-sm); background: var(--ax-surface-2); color: var(--ax-gold); font-size: 0.75rem; }
+.ct-mine .ct-book { min-height: 92px; padding-right: 20px; }
+.ct-pane { position: fixed; z-index: 30; inset: 0 0 0 auto; width: min(20rem, 86vw); overflow-y: auto; display: grid; align-content: start; gap: var(--ax-sp-3); padding: var(--ax-sp-3) var(--ax-sp-4) calc(var(--ax-sp-4) + env(safe-area-inset-bottom)); background: var(--ax-surface-2); border-left: 2px solid var(--ax-gold); box-shadow: -12px 0 32px rgb(0 0 0 / 0.4); }
+.ct-pane[data-slide] { animation: ct-slide 0.2s ease-out; }
+@keyframes ct-slide { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .ct-pane[data-slide] { animation: none; } }
+.ct-pane header, .ct-pane h3, .ct-pane li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ax-sp-3); }
+.ct-pane header { align-items: center; }
+.ct-pane h2 { font-size: 1.125rem; outline: none; }
+.ct-pane header .ax-btn { font-size: 1.5rem; }
+.ct-pane section { padding-top: var(--ax-sp-2); border-top: 1px solid var(--ax-line-strong); }
+.ct-pane h3 { font-size: 1rem; }
+.ct-pane h3 b { font-family: var(--ax-font-body); font-size: 1.25rem; }
+.ct-pane section[data-you] h3, .ct-pane b { color: var(--ax-gold); }
+.ct-pane ul { list-style: none; margin: 0; padding: 0; }
+.ct-pane li { margin: 0; padding: 2px 0; font-size: var(--ax-fs-small); }
+.ct-pane b { white-space: nowrap; }
+.ct-pane summary::after { content: ''; width: 7px; height: 7px; margin: -4px 4px 0 auto; border: solid var(--ax-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ct-pane details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.ct-scrim { position: fixed; z-index: 29; inset: 0; background: rgb(0 0 0 / 0.5); }
+/* During a game the site menu gives its space to the table, and can't be tapped by accident. More has what it offered. */
+.ct-playing .ax-top { display: none; }
 @media (max-width: 719px) {
   /* Playing every seat yourself, the names at the top already lead to everyone's cards. */
   .ct-solo ~ .ct-table .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { display: none; }
   .ct-fold ~ .ct-book { display: none; }
   .ct-rival[data-open] .ct-fold ~ .ct-book { display: flex; margin-top: 6px; }
-  .ct-playing .ax-top { display: none; }
   /* Your hand stays in view, held above the buttons: the tops of the cards, number and energy. */
   .ct-dock { position: sticky; bottom: 0; z-index: 10; margin: 0 calc(-1 * var(--ax-sp-3)); background: var(--ax-surface-2); border-top: 1px solid var(--ax-line-strong); }
   .ct-page[data-turn='mine'] .ct-dock { border-top: 2px solid var(--ax-gold); }
@@ -268,7 +302,11 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-rivals[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ct-rivals[data-n='2'] .ct-rival { --w: 40px; }
   .ct-rivals[data-n='2'] .ct-book { flex-wrap: wrap; }
-  .ct-fold { display: none; }
+  .ct-fold, .ct-news { display: none; }
+  .ct-scoretab { position: fixed; z-index: 11; right: 0; top: calc(50% - 42px); }
+  .ct-mine .ct-book { min-height: 0; padding-right: 0; }
+  .ct-pane { top: 64px; border-top: 2px solid var(--ax-gold); border-top-left-radius: var(--ax-r-md); } /* the buttons at the top stay in reach */
+  .ct-scrim { display: none; }
   .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ax-sp-2); }
   .ct-rivals[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ct-rivals:is([data-n='3'], [data-n='4'], [data-n='5']) .ct-rival { --w: 34px; padding: 6px 8px; }
@@ -284,7 +322,7 @@ img.ct-symbol { display: inline-block; width: 18px; height: 18px; vertical-align
   .ct-tools { position: absolute; right: 0; top: 0; margin: 0; }
   .ct-status { position: relative; }
   .ct-track { margin-left: 0; }
-  .ct-last { padding-right: 24rem; }
+  .ct-last { padding-right: 27rem; }
 }
 /* Four or more on a wide screen: opponents down the side, so your hand stays in view. */
 @media (min-width: 1080px) {

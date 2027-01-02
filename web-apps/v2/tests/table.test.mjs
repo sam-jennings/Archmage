@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SWITCHES, TEST_RULES, rulesFor, groupFor, hasRule, finalRound, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
+import { SWITCHES, TEST_RULES, rulesFor, groupFor, hasRule, finalRound, turnsLeft, droughtNear, sinceTurn, pastGames, neighbours, enchMaxFor, canReplay, fitsForm, SEALS, sealChoices, sealsClash, holdsSeal, canContinue, ritualFits, FORMS, canDuel, canImprint, versionFor, SCHOOLS, RITES, lean, score, actor, paysFor, card, deal, apply, check, replay, readings, fullDeck, totalCards, DECK_SIZE, castEffect, countersLeft, step, summary, story, winner, TABLE_VERSION, inPlay } from '../table/game.js';
 
 const T0 = 1_700_000_000_000;
 const start = (seed = 5, first = 0) => deal({ seed, first, at: T0 });
@@ -1047,4 +1047,69 @@ test('an earlier game keeps its log, and can still be added to, after the next d
   // A game dealt over before it ended has no scores to keep.
   moves.push({ ...next, at: T0 + 180000 });
   assert.equal(pastGames(moves).length, 1);
+});
+
+/** Plays whole games with simple legal moves, giving every step. */
+function playOut(seats, seed, rules) {
+  let s = deal({ seed, first: seed % seats, at: T0, rules }, seats);
+  const steps = [{ s, n: 0 }];
+  const go = (m) => { const next = apply(s, { ...m, at: T0 }, steps.length + 1); assert.notEqual(next, s, JSON.stringify(m)); s = next; steps.push({ s, n: steps.length, p: m.p }); };
+  for (let p = 0; p < seats; p++) go({ t: 'bind', p, card: s.players[p].hand[0] });
+  while (s.phase !== 'over') {
+    const p = s.turn;
+    go({ t: 'draw', p });
+    const casty = s.phase === 'main' && s.players[p].book.find((x) => x.kind === 'conjuration');
+    if (casty && !check(s, { t: 'cast', p, spell: casty.id }).length) go({ t: 'cast', p, spell: casty.id });
+    const h = s.players[p].hand;
+    const three = h.flatMap((a, i) => h.slice(i + 1).flatMap((b, j) => h.slice(i + j + 2).map((c) => [a, b, c]))).find((c) => readings(c).length);
+    if (three && countersLeft(s, p) > 0) { const r = readings(three)[0]; go({ t: 'learn', p, cards: three, pick: { kind: r.kind, lo: r.lo } }); }
+    go({ t: 'end', p });
+  }
+  return steps;
+}
+test('counts the turns left in the Drought, and warns before it starts', () => {
+  for (const seats of [2, 3, 4, 6]) for (const rules of [undefined, ['endcheck']]) for (const seed of [3, 8]) {
+    const steps = playOut(seats, seed, rules);
+    const at = `${seats} players, ${rules}, seed ${seed}`;
+    // Who really played, from each step of the Drought on.
+    steps.forEach(({ s }, i) => {
+      if (s.phase !== 'drought') { assert.deepEqual(turnsLeft(s), []); return; }
+      const real = steps.slice(i + 1).filter((x, j) => steps[i + j].s.phase !== 'over' && (x.s.phase === 'over' || x.s.turn !== steps[i + j].s.turn)).map((x) => x.p);
+      assert.deepEqual(turnsLeft(s), real, at);
+    });
+    const dry = steps.findIndex((x) => x.s.phase === 'drought');
+    steps.slice(0, dry).forEach(({ s }, i) => {
+      if (s.phase !== 'main') return;
+      for (let p = 0; p < seats; p++) {
+        const near = droughtNear(s, p);
+        // Did it start before p's next turn began?
+        const next = steps.slice(i + 1).findIndex((x, j) => x.s.turn === p && steps[i + j].s.turn !== p);
+        const came = next < 0 || dry <= i + 1 + next;
+        if (near === 'sure' || near === 'now') assert.ok(came, at + ' ' + near);
+        if (!near && !surprise(steps, i, dry)) assert.ok(!came || next < 0, at + ' silent');
+      }
+    });
+  }
+});
+/** Something was learned between here and the Drought, which nobody could have counted on. */
+const surprise = (steps, i, dry) => steps.slice(i, dry + 1).some((x) => x.s.log.at(-1).k === 'learn');
+
+test('remembers what the others did since your last turn', () => {
+  const steps = playOut(4, 3);
+  for (let p = 0; p < 4; p++) {
+    // The start of each of p's turns, from the second on.
+    const starts = steps.flatMap((x, i) => (i && ['main', 'drought'].includes(x.s.phase) && x.s.turn === p && steps[i - 1].s.turn !== p && steps[i - 1].s.phase !== 'binding' ? [i] : []));
+    for (const i of starts.slice(1)) {
+      const news = sinceTurn(steps.slice(0, i + 1), p);
+      assert.ok(news.now);
+      assert.deepEqual(news.turns.map((x) => x.p), [1, 2, 3].map((d) => (p + d) % 4));
+      const learned = news.turns.flatMap((x) => x.moves).filter((e) => e.k === 'learn').length;
+      assert.equal(Object.values(news.spells).filter((x) => x === 'new').length, learned);
+      const later = steps[i + 1].s.turn === p ? sinceTurn(steps.slice(0, i + 2), p) : news;
+      assert.deepEqual([later.turns, later.spells], [news.turns, news.spells], 'the same all through the turn');
+    }
+  }
+  const dry = steps.findIndex((x) => x.s.phase === 'drought');
+  assert.ok([0, 1, 2, 3].every((p) => sinceTurn(steps.slice(0, dry + 1), p).drought));
+  assert.ok([0, 1, 2, 3].every((p) => !sinceTurn(steps.slice(0, dry), p).drought));
 });

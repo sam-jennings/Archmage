@@ -8,6 +8,7 @@ export const STRINGS = {
 
   nav: { play: 'Companion', learn: 'Learn', rules: 'Rules', expansions: 'Expansions', home: 'Home', studio: 'Studio' },
   navLabel: 'Site',
+  backToTable: 'Back to your table',
   skip: 'Skip to content',
   theme: { toDay: 'Switch to daylight theme', toDark: 'Switch to dark theme' },
   badge: { 'under-test': 'Rules v{version} · under test', canon: 'Rules v{version}' },
