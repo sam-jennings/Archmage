@@ -32,7 +32,7 @@ counters as you have spells.
 
 ## Rig finding (2026-07-09) — this bound is WEAK under the +1/+3/+5 ladder
 Tested faithfully as `reshape_cost` in `scoring_ev.py` (break ≤ `counters` spells; artifacts
-`simulation/SCORING_EV_vnext.md`, seed 42). Under the vnext enchantment ladder, counters accrue
+`simulation/SCORING_ANALYSIS_2026-07.md` Part 3, seed 42). Under the vnext enchantment ladder, counters accrue
 faster than spells (2p ≈ 7 counters vs ≈ 6 spells; a whole-book break is affordable in 63–81% of
 games), so the per-spell cost barely undercuts a *free* Reshape (2p +26.7 vs +27.7 over the
 as-played book). If the end-game consolidation needs a firmer bound, the lever is a leaner counter

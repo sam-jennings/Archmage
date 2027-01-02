@@ -4,10 +4,9 @@ type: expansion-ruleset
 status: shelf-ready-untested
 version: 0.1
 created: 2026-07-16
-salvaged_from: "[[old-expansion-thread-review]] §2a"
+salvaged_from: "[[EXPANSION_INDEX]] (Salvage from the old expansion thread)"
 relates_to:
   - "[[EXPANSION_INDEX]]"
-  - "[[Expansion Concepts - Player Interaction]]"
   - "[[Archmage Ascension - Complete Rulebook]]"
   - "[[Ascension Trials]]"
 ---

@@ -47,8 +47,10 @@ action economy both assume — which is why they're one version.
 
 ## Analysis backing it (kept in place, not moved)
 
-- `simulation/PER_DECK_ANALYSIS_2026-07.md` — per-deck over/under-power (priced WITH wilds)
-- `simulation/SCORING_EV.md`, `simulation/SCORING_EV_candidate.md` — Part A pricing + Part B exploit
+- `simulation/SCORING_ANALYSIS_2026-07.md` — Part 2: per-deck over/under-power (priced WITH
+  wilds); Part 3: Part A pricing + Part B exploit on the v3.0, candidate and vnext tables.
+  (Merged 2027-01-02 from `PER_DECK_ANALYSIS_2026-07.md`, `SCORING_EV.md`,
+  `SCORING_EV_candidate.md`, `SCORING_EV_vnext.md` and `SCORING_REBALANCE.md`; in git history.)
 - `simulation/results/combined_candidate_tf_half.json` — earlier candidate table (superseded)
 - `tools/scoring models/recorded_target_tables.json` + `utility-model-input-sets.md` — current
   shared table (machine form), derived from the utility scoring model
@@ -151,7 +153,7 @@ When Sam says "ready to playtest", apply the whole bundle at once:
   `--tier3/4/5-counters` + `--no-uc` ladder, `--configs all` (adds Deck B 5/6p), and two Part-B
   variants — `reshape_free` (unlimited breaks = free-reshape ceiling) and `reshape_cost` (break
   ≤ `counters` spells = the rule under test), both keep-some/forge-one. Self-checks pass
-  (added a reshape-cost monotonicity property). Artifacts: `simulation/SCORING_EV_vnext.md`
+  (added a reshape-cost monotonicity property). Artifacts: `simulation/SCORING_ANALYSIS_2026-07.md` Part 3 (was `SCORING_EV_vnext.md`)
   + `simulation/results/scoring_ev_vnext.json` (seed 42, 10k/50k trials, all 5 player counts).
 
   **Findings (2p headline; pattern holds 2–6p):**
@@ -183,7 +185,7 @@ When Sam says "ready to playtest", apply the whole bundle at once:
      UC/capacity reprice.
 
   Reproduce (from `simulation/`):
-  `python scoring_ev.py analyze --trials 10000 --hand-trials 50000 --seed 42 --score-table ../meta/experiments/vnext-scoring-economy/proposed/score-table.json --tier3-counters 1 --tier4-counters 3 --tier5-counters 5 --no-uc --configs all --json results/scoring_ev_vnext.json --md SCORING_EV_vnext.md`
+  `python scoring_ev.py analyze --trials 10000 --hand-trials 50000 --seed 42 --score-table ../meta/experiments/vnext-scoring-economy/proposed/score-table.json --tier3-counters 1 --tier4-counters 3 --tier5-counters 5 --no-uc --configs all --json results/scoring_ev_vnext.json --md results/scoring_ev_vnext.md`
   Table-effect control (canon table, same ladder): drop `--score-table`.
 - 2026-07-09 (follow-up, prompted by Sam) — **The ~7-counter figure is a sim artifact, and the
   reshape rule's bite is counter-sensitive — so the "weak bound" claim above is conditional, not
@@ -204,7 +206,7 @@ When Sam says "ready to playtest", apply the whole bundle at once:
   trims the reshape, and my earlier "F3 barely matters" was wrong.** Under F3 breaking an Enchantment
   destroys the capacity it granted, so its reshape cost is 1 (action) + grant (tier-3 → 2, tier-4 → 4,
   tier-5 → 6), not a flat 1; Conjurations stay 1 (they grant nothing). `reshape_cost_best` now takes a
-  per-spell `break_cost`; the `reshape_cost` variant uses the F3 cost. Re-run (`SCORING_EV_vnext.md`,
+  per-spell `break_cost`; the `reshape_cost` variant uses the F3 cost. Re-run (now `SCORING_ANALYSIS_2026-07.md` Part 3,
   10k): 2p reshape_cost **+26.7 → +21.0** (→TF share 0.44 → 0.32 — Enchantment cards, the scattered
   single values that pad TF runs, are now dear to free); 3p +12.1→+9.0; 4/5/6p +5.4/+4.5/+3.5.
   Isolation check (2p diagnostic): if Enchantments could *never* be broken the marginal is **+12.6** —

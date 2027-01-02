@@ -6,7 +6,7 @@ created: 2026-06-04
 updated: 2026-06-08
 relates_to:
   - "[[Expansion B - Spell Duels (Deep Dive)]]"
-  - "[[Expansion Concepts - Player Interaction]]"
+  - "[[EXPANSION_INDEX]]"
   - "[[Archmage Ascension - Complete Rulebook]]"
 ---
 

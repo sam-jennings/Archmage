@@ -8,7 +8,6 @@ supersedes:
   - "[[Expansion B - Spell Duels Alternative (Resonance Gambits)]]"
   - "[[Expansion B - Spell Duels (Bold Effect Directions)]]"
 relates_to:
-  - "[[Expansion Concepts - Player Interaction]]"
   - "[[Archmage Ascension - Complete Rulebook]]"
   - "[[EXPANSION_INDEX]]"
 ---
