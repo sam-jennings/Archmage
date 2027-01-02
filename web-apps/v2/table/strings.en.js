@@ -31,6 +31,14 @@ export const S = {
     add: 'Computer players', addNote: 'They fill empty seats, and play only the plain game. Any of your devices can make their moves, so the game goes on if someone drops out.', addOne: 'Add a computer player', removeOne: 'Remove a computer player', count: ['{n} computer player', '{n} computer players'],
     invite: 'Someone else can join too. Send the link and wait for them before you deal.', trialsNote: 'The Ascension Trials are the advanced ending. Your Spellbooks go with you, and the result comes back into this log. You place the computer’s power for it.',
   },
+  advice: {
+    ask: 'Ask the computer', title: 'Computer recommendation', thinking: 'The Strong computer is comparing the Array with an unseen Source card…', close: 'Close',
+    grow: 'It can be added to a spell you already have, making a {n}-card {spell}.',
+    make: 'With cards in your hand, it can make a {n}-card {spell}.',
+    energy: 'It gives you {n} {energy} cards in hand.', number: 'It gives you {n} cards numbered {v} across different energies.',
+    model: 'The Strong computer prefers it to an unseen Source card.', source: 'The Strong computer prefers an unseen Source card to every card in the Array.',
+    log: ['Computer help: {n} Collection recommendation requested', 'Computer help: {n} Collection recommendations requested'],
+  },
   // Rules on trial in the plain game
   switches: {
     which: 'Which rules?', today: 'Today’s rules', todayNote: 'As in the rulebook.', test: 'Test rules', testNote: 'Three changes being tried: the deal, the opening Array and how the game ends.',
@@ -281,7 +289,7 @@ export const S = {
     sealsSet: '{who} set {seals}', sealsLost: '{who} broke a shape and lost {seals}', sealsDry: '{who} lost {seals} to the Drought', flameUnder: '{who} put the top card on the bottom', continued: '{who} put 1 card under the Source and drew 1', breadth: '{who} took {card} from the Reserve and moved {give} there',
     duel: '{who} challenged {other} with {form}', duelWon: '{who} won the duel, {card} against {give}', duelBluff: '{who} won the duel, because {give} didn’t match its form', duelYield: '{who} yielded to {card}', duelFizzle: '{who} yielded to {card}, which didn’t match its form', spoils: '{who} took {card} from the duel', imprinted: '{who} put an Imprint on a spell belonging to {other}', imprintPaid: '{who} drew 1 for their Imprint',
     severance: '{who} started with the Severance', rift: 'Round {round}: a Rift of {n} opened', severed: '{who} put {card} in the Reserve and split the rest {split}', severedOnly: '{who} split the Rift {split}', claimed: '{who} chose {cards}', given: '{who} got {cards}',
-    took: '{who} took {card}', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',
+    took: '{who} took {card}', assist: '{who} asked the computer; it recommended {card}', assistSource: '{who} asked the computer; it preferred the Source', discarded: '{who} discarded {cards}', cast: '{who} cast {spell}', castDrew: '{who} cast {spell} and drew {drew}',
     learn: '{who} learned {spell}', empower: '{who} grew a spell into {spell}', unlearn: '{who} took back {back} from {a} {was}, leaving {spell}', unlearnAll: '{who} took back a whole {was}', reshape: '{who} reshaped {broke} into {spell}',
     soon: ', +{n} capacity next turn', loss: ', −{n} capacity', drought: 'The Source ran dry. The Drought began', ended: 'The Released Reserve ran out', endedShort: 'The game ended, a card short of another full round', finish: '{who} ended the game', cap: '{who} set their counters to {n}',
   },

@@ -41,6 +41,9 @@ rules. These decisions are filed under `thread: expansions`, but the rules are b
   each had seats reach the Drought with 0 points.
 - **Computer fault.** The computer players skipped Learning after casting in sessions 10–14;
   fixed 2027-01-01. Don't compare those scores directly with sessions 15–17.
+- **Assisted Collection evidence.** The table now offers a one-shot Strong-player recommendation
+  under More during a player's own Collection. Its use is marked in the move log and generated
+  write-up, so assisted games can be kept separate from unassisted results.
 - **Enchantments.** In the live games both players built Enchantments (session 5: 4 + 3 cards
   each). The Enchantment-first seat in session 9 reached 7 counters but had nothing to cast and
   came last by 6: cards, not counters, were its limit.

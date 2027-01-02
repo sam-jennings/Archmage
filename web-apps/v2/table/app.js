@@ -4,7 +4,7 @@ import '../assets/js/app.js';
 import { h, put, clear, store, segmented, energy, symbolUrl, cardName, url, castTier, effectRows, scoreTable, t, RULES, SITE } from '../assets/js/ui.js';
 import { S } from './strings.en.js';
 import { SWITCHES, TEST_RULES, rulesFor, hasRule, staying, handSizeFor, DECKS, worksAt, finalRound, turnsLeft, droughtNear, sinceTurn, pastGames, versionFor, canReplay, canSit, MAX_SEATS, NOTE_MAX, ENERGIES, groupFor, enchMaxFor, neighbours, card, readings, castEffect, spellPoints, score, lean, countersLeft, step, actor, printed, asGrown, canDrawThree, RITES, RITE_LIMIT, paysFor, riteBlock, riteSpell, canShift, inPlay, drawSize, drawsInstead, SCHISM, FORMS, fitsForm, canImprint, canDuel, duelValue, SEALS, SEAL_LIMIT, sealChoices, holdsSeal, sealsClash, sealsLost, canContinue, check, apply, replay, summary, story, QUESTIONS, winner } from './game.js';
-import { LEVELS, createComputer } from './computer.js';
+import { LEVELS, canAskComputer, collectionAdvice, createComputer } from './computer.js';
 import { toHash } from '../trials/from-table.js';
 import { openRoom, newCode, newId, newSeed, cleanCode } from './net.js';
 import { sendLog } from './inbox.js';
@@ -203,6 +203,7 @@ function logLine(e, name = null) {
   const call = name || who;
   const v = { ...e, who: call(e.p), card: e.card && nameOf(e.card), school: e.school && S.schools[e.school].name, rite: e.rite && S.rites[e.rite].name, target: e.target && S.rites[e.target].name, give: e.give && nameOf(e.give), seals: e.seals && e.seals.map((k) => S.seals.list[k].seal).join(', '), form: e.form && S.duels.forms[e.form].name, other: e.q != null && (!name && isYou(e.q) ? S.youObject : call(e.q)), cards: e.cards && (e.cards.map(nameOf).join(', ') || S.noCards), split: e.split && e.split.join(' + ') };
   const list = (made) => made.map((x) => (x.kind ? RULES.spells[x.kind].name + ' (' + x.size + ')' : S.notSpellLog)).join(', ');
+  if (e.k === 'assist') return fill(e.card ? S.log.assist : S.log.assistSource, v);
   if (e.k === 'cast') { v.spell = list([e]); return fill(e.drew ? S.log.castDrew : S.log.cast, v); }
   if (e.made) {
     v.spell = list(e.made); v.was = e.was ? RULES.spells[e.was].name : S.notSpell; v.broke = fill(S.spells, { n: e.broke });
@@ -314,12 +315,36 @@ function showNotes() {
 /** One button for each earlier game: "Game 1: Ana 75, Ben 65". */
 const pastButtons = (done = () => {}) => earlier().map((x, i) => ({ x, i })).filter(({ x }) => x.table.startedAt !== viewing).reverse()
   .map(({ x, i }) => btn(fill(S.past.line, { n: i + 1, scores: summary(x.table).players.map((q, j) => x.seats[j].name + ' ' + q.total).join(', ') }), () => { done(); look(x.table.startedAt); }));
+const adviceReason = (reason) => fill(S.advice[reason.k], { ...reason, spell: reason.kind && RULES.spells[reason.kind].name, energy: reason.energy && energy(reason.energy).name });
+async function askForAdvice() {
+  const p = seat();
+  const top = game.steps.at(-1);
+  if (!top || !canAskComputer(top.s, p)) return;
+  const waiting = dialog(S.advice.title, h('p', { role: 'status' }, S.advice.thinking));
+  const still = () => game.steps.at(-1)?.n === top.n && game.table.startedAt === top.s.startedAt && canAskComputer(game.table, p);
+  try {
+    think ||= startThinking();
+    const hint = await collectionAdvice(think, game.steps, p);
+    if (!hint || !still()) { waiting.close(''); return; }
+    const recorded = await send({ t: 'assist', p, card: hint.card }, still);
+    waiting.close('');
+    const result = dialog(S.advice.title, [
+      hint.card ? [h('p', null, h('b', null, fill(S.do.take, { card: nameOf(hint.card) }))), h('div', { class: 'ct-share-cards ct-advice-card' }, face(hint.card)), h('p', null, adviceReason(hint.reason))] : h('p', null, S.advice.source),
+      recorded ? null : h('p', { class: 'ct-error' }, S.failed),
+      btn(S.advice.close, () => result.close(''), 'primary'),
+    ]);
+  } catch {
+    waiting.close('');
+    const box = dialog(S.advice.title, [h('p', { class: 'ct-error' }, S.computer.stuck), btn(S.advice.close, () => box.close(''), 'primary')]);
+  }
+}
 function showMore() {
   const s = game.table;
   const p = seat();
   const cap = (d) => { box.close(''); act({ t: 'cap', d }); };
   const box = dialog(S.more.title, [
     btn(S.do.log, () => { box.close(''); showLog(); }),
+    canAskComputer(s, p) ? btn(S.advice.ask, () => { box.close(''); askForAdvice(); }, '', { disabled: busy, 'data-fk': 'advice' }) : null,
     h('details', { class: 'ct-help' }, h('summary', null, S.howTitle), howList()),
     solo() ? null : [h('p', null, fill(S.more.code, { code })), h('div', { class: 'ct-buttons' }, shareButtons())],
     s.expansion === 'schism' ? h('details', { class: 'ct-help' }, h('summary', null, S.rules[0]), h('ul', null, [...S.rules[1], S.rulesEnding[s.ending]].map((x) => h('li', null, x)))) : null,
@@ -1118,6 +1143,7 @@ function showQuestions(s) {
 function resultText(s) {
   const r = summary(s);
   const H = story(game.steps);
+  const assists = s.log.filter((e) => e.k === 'assist').length;
   const answers = answerRows(s);
   const names = game.seats.slice(0, s.players.length).map((x) => x.name);
   const O = S.over;
@@ -1125,6 +1151,7 @@ function resultText(s) {
     SITE.title + ' · rules v' + RULES.version + ' · ' + new Date(s.startedAt).toISOString().slice(0, 10),
     fill(S.over.code, { code, n: game.deals.length }),
     gameName(s), solo() ? S.solo.log : bots().length ? fill(S.computer.log, { names: joined(bots().filter((p) => p < names.length).map((p) => names[p])), level: S.computer.levels[game.level || 'steady'][0] }) : null,
+    assists ? fill(S.advice.log, { n: assists }) : null,
     switchLine(s), s.rules ? S.switches.inGame + ': ' + ruleWords(s.rules).join(' ') : null,
     names.map((n, i) => n + ' ' + r.players[i].total).join(', '),
     r.minutes ? O.time + ': ' + fill(O.minutes, { n: r.minutes }) : null,
