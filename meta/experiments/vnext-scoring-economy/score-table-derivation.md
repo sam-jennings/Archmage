@@ -408,5 +408,10 @@ All under `tools/scoring models/` (kept for rebalancing):
 - `_matchB.py` — re-tune Deck B to hug Deck A; `_shared_table.py` — shows a single shared input
   set is infeasible; `_ench.py` — Enchantment diagnostic; `_doc_data.py` — data behind this doc.
 
+> **2027-01-02:** `_m2b.py`, `_matchB.py`, `_shared_table.py` and `_ench.py` (plus `_m2c.py`,
+> `_blend.py` and the older workbooks) were deleted from the repo at Sam's request; they are in
+> git history. Kept: the v4 workbook, `_m2.py` (imported by `record_target_tables.py`),
+> `record_target_tables.py`, `recorded_target_tables.json` and `_doc_data.py`.
+
 Per-deck input sets and the shared-table construction are recorded in `utility-model-input-sets.md`;
 the current candidate table is `proposed/score-table.md`.
